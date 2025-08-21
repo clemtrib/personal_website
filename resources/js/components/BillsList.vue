@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
-import { Download, Eraser, Paperclip } from 'lucide-vue-next';
+import { AlertTriangle, Download, Eraser, Paperclip } from 'lucide-vue-next';
 import { ref } from 'vue';
 import Pager from '../components/Pager.vue';
 
@@ -17,6 +17,9 @@ const props = defineProps<{
             end_date: string;
             total: string;
             is_send: boolean;
+            is_paid: boolean;
+            is_overdue: boolean;
+            bill_date_display: string;
         }>;
         current_page: number;
         last_page: number;
@@ -64,6 +67,20 @@ const debouncedApply = () => {
 const openDeleteModal = (id: number) => {
     emit('open-delete-modal', id);
 };
+
+// Toggle du statut de paiement
+const togglePaymentStatus = (billId: number, currentStatus: boolean) => {
+    router.patch(
+        route('bills.togglePayment', billId),
+        { is_paid: !currentStatus },
+        {
+            preserveState: true,
+            onSuccess: () => {
+                // La page se rechargera automatiquement avec les nouvelles données
+            },
+        },
+    );
+};
 </script>
 
 <template>
@@ -109,11 +126,46 @@ const openDeleteModal = (id: number) => {
 
             <!-- Liste des factures -->
             <ul class="space-y-4">
-                <li v-for="bill in props.bills.data" :key="bill.id" class="rounded-lg bg-white p-4 shadow dark:bg-gray-800">
-                    <p>Du {{ new Date(bill.start_date).toLocaleDateString('fr-FR') }} au {{ new Date(bill.end_date).toLocaleDateString('fr-FR') }}</p>
-                    <h3 class="text-2xl">Facture #{{ bill.id }} - {{ bill.customer_name }}</h3>
-                    <p>Total : {{ bill.total }} $</p>
-                    <div class="mt-4 flex gap-2">
+                <li
+                    v-for="bill in props.bills.data"
+                    :key="bill.id"
+                    class="rounded-lg bg-white p-4 shadow dark:bg-gray-800"
+                    :class="{ 'border-l-4 border-red-500': bill.is_overdue && !bill.is_paid }"
+                >
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <div class="mb-2 flex items-center gap-2">
+                                <p>{{ bill.bill_date_display }}</p>
+                                <!-- Flag de retard -->
+                                <div v-if="bill.is_overdue && !bill.is_paid" class="flex items-center gap-1 text-sm font-medium text-red-600">
+                                    <AlertTriangle class="h-4 w-4" />
+                                    En retard
+                                </div>
+                            </div>
+                            <h3 class="mb-2 text-2xl">Facture #{{ bill.id }} - {{ bill.customer_name }}</h3>
+                            <p class="mb-3">Total : {{ bill.total }} $</p>
+                        </div>
+
+                        <!-- Switch Payé/Non payé -->
+                        <div class="flex items-center gap-3">
+                            <label class="flex items-center gap-2 text-sm">
+                                <span class="text-gray-600 dark:text-gray-400">Non payé</span>
+                                <button
+                                    @click="togglePaymentStatus(bill.id, bill.is_paid)"
+                                    class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
+                                    :class="bill.is_paid ? 'bg-green-600' : 'bg-gray-300 dark:bg-gray-600'"
+                                >
+                                    <span
+                                        class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
+                                        :class="bill.is_paid ? 'translate-x-6' : 'translate-x-1'"
+                                    ></span>
+                                </button>
+                                <span class="text-gray-600 dark:text-gray-400">Payé</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 flex flex-wrap gap-2">
                         <a
                             :href="route('bills.download', bill.id)"
                             class="flex items-center gap-2 rounded-lg bg-blue-100 px-3 py-2 text-sm transition hover:bg-blue-200 dark:bg-blue-900/30 dark:hover:bg-blue-900/50"
@@ -133,7 +185,7 @@ const openDeleteModal = (id: number) => {
                             class="flex items-center gap-2 rounded-lg bg-red-100 px-3 py-2 text-sm transition hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50"
                         >
                             <Eraser class="h-4 w-4" />
-                            Supprimer
+                            Annuler
                         </button>
                     </div>
                 </li>

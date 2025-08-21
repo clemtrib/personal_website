@@ -10,8 +10,10 @@ import Toast from '../components/Toast.vue';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
+        title: 'CRM',
+    },
+    {
         title: 'Facturation',
-        href: '/dashboard/bills/list',
     },
 ];
 

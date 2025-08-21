@@ -8,8 +8,11 @@ import { Calendar, Mail, Receipt, Recycle, Database } from 'lucide-vue-next';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
+        title: 'CMS',
+        href: route('dashboard'),
+    },
+    {
         title: 'Dashboard',
-        href: '/dashboard',
     },
 ];
 

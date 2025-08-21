@@ -56,6 +56,7 @@ const onSearch = () => {
             </div>
             <ul class="space-y-4">
                 <li v-for="customer in props.customers.data" :key="customer.id" class="rounded-lg bg-white p-4 shadow dark:bg-gray-800">
+                    <h3 class="text-1xl">{{ customer.company }}</h3>
                     <h3 class="text-2xl">{{ customer.name }}</h3>
                     <p>{{ customer.address_line_1 }}</p>
                     <p>{{ customer.address_line_2 }}</p>

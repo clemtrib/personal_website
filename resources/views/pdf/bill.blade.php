@@ -48,8 +48,7 @@ use Illuminate\Support\Str;
 <body>
     <div class="header">
         <h2>Facture #{{ $bill->id }}</h2>
-        <p>Date : {{ \Carbon\Carbon::parse($bill->created_at)->format('d/m/Y') }}</p>
-        <p>Période du {{ \Carbon\Carbon::parse($bill->start_date)->format('d/m/Y') }} au {{ \Carbon\Carbon::parse($bill->end_date)->format('d/m/Y') }}</p>
+        <p>{{ $bill->bill_date_display }}</p>
     </div>
 
     <h3>De :</h3>

@@ -27,6 +27,7 @@ const form = useForm({
     country: props.customer?.country || '',
     tjm: props.customer?.tjm || '',
     email: props.customer?.email || '',
+    emails_cc: props.customer?.emails_cc || '',
 });
 
 // Mode édition seulement si l'expérience existe
@@ -53,7 +54,7 @@ const page = usePage();
         <form @submit.prevent="onSubmit">
             <!-- Email -->
             <div class="mb-4">
-                <Label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Email</Label>
+                <Label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Adresse Courriel principale</Label>
                 <Input
                     id="email"
                     type="email"
@@ -63,6 +64,19 @@ const page = usePage();
                     class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                 />
                 <p v-if="form.errors.email" class="mt-1 text-sm text-red-600">{{ form.errors.email }}</p>
+            </div>
+
+            <!-- Emails CC -->
+            <div class="mb-4">
+                <Label for="emails_cc" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Adresses Courriel secondaires</Label>
+                <Input
+                    id="emails_cc"
+                    type="text"
+                    tabindex="1"
+                    v-model="form.emails_cc"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                />
+                <p v-if="form.errors.emails_cc" class="mt-1 text-sm text-red-600">{{ form.errors.emails_cc }}</p>
             </div>
 
             <!-- Fullname or company -->
