@@ -11,10 +11,12 @@ return new class extends Migration
         Schema::dropIfExists('task_messages');
         Schema::create('task_messages', function (Blueprint $table) {
             $table->id();
-            $table->unsignedInteger('task_id');
+
+            // tasks.id est BIGINT UNSIGNED
+            $table->unsignedBigInteger('task_id');
             $table->foreign('task_id')->references('id')->on('tasks')->onDelete('cascade');
 
-            // Solution pour table users avec id de type INT
+            // users.id est INT
             $table->unsignedInteger('user_id');
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
 
