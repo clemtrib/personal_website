@@ -11,6 +11,10 @@ import { usePage } from '@inertiajs/vue3';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
+        title: 'CMS',
+        href: route('dashboard'),
+    },
+    {
         title: 'Compétences',
         href: '/dashboard/skills/list',
     },

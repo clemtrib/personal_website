@@ -25,6 +25,10 @@ const closeDeleteModal = () => {
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
+        title: 'CMS',
+        href: route('dashboard'),
+    },
+    {
         title: 'Pages',
         href: '/dashboard/pages/list',
     },

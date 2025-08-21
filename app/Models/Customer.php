@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Contact;
+use App\Models\TaskProject;
 use Illuminate\Database\Eloquent\Model;
 
 class Customer extends Model
@@ -21,7 +23,8 @@ class Customer extends Model
         'province',
         'country',
         'tjm',
-        'email'
+        'email',
+        'emails_cc'
     ];
 
     /**
@@ -43,4 +46,15 @@ class Customer extends Model
             'updated_at' => 'datetime',
         ];
     }
+
+    public function contacts()
+    {
+        return $this->hasMany(Contact::class);
+    }
+
+    public function taskProjects()
+    {
+        return $this->hasMany(TaskProject::class);
+    }
+
 }

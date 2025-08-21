@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\BillDetail;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 class Bill extends Model
 {
@@ -41,6 +42,9 @@ class Bill extends Model
         'total',
         'id_tps',
         'id_tvq',
+        'is_paid',
+        'is_send',
+        'is_cancelled',
     ];
 
     /**
@@ -53,6 +57,14 @@ class Bill extends Model
     ];
 
     /**
+     *
+     */
+    protected $appends = [
+        'bill_date_display',
+        'is_overdue',
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -62,6 +74,11 @@ class Bill extends Model
         return [
             'created_at' => 'datetime',
             'updated_at' => 'datetime',
+            'start_date' => 'datetime',
+            'end_date' => 'datetime',
+            'is_paid' => 'boolean',
+            'is_send' => 'boolean',
+            'is_cancelled' => 'boolean',
         ];
     }
 
@@ -79,5 +96,39 @@ class Bill extends Model
     public function details()
     {
         return $this->hasMany(BillDetail::class);
+    }
+
+    /**
+     * Accesseur qui vérifie si la facture est en retard de paiement
+     * (45 jours écoulés, non payée et non annulée)
+     */
+    protected function isOverdue(): Attribute
+    {
+        return Attribute::make(
+            get: fn() => now()->gte($this->created_at->addDays(45))
+                && $this->is_paid === false
+                && $this->is_cancelled === false
+        );
+    }
+
+    /**
+     * Accesseur qui retourne la période et la date de facturation
+     *
+     */
+    protected function billDateDisplay(): Attribute
+    {
+        return Attribute::make(
+            get: fn() => $this->start_date && $this->end_date
+                ? sprintf(
+                    'Date : %s (période du %s au %s)',
+                    $this->created_at->format('d/m/Y'),
+                    $this->start_date->format('d/m/Y'),
+                    $this->end_date->format('d/m/Y')
+                )
+                : sprintf(
+                    'Date : %s',
+                    $this->created_at->format('d/m/Y')
+                )
+        );
     }
 }

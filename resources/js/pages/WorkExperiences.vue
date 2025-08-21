@@ -11,6 +11,10 @@ import { CirclePlus } from 'lucide-vue-next';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
+        title: 'CMS',
+        href: route('dashboard'),
+    },
+    {
         title: 'Expériences',
         href: '/dashboard/experiences/list',
     },

@@ -20,6 +20,7 @@ class CustomerController extends Controller
         'country' => 'nullable|string|max:2',
         'tjm' => 'nullable|decimal:0,2',
         'email' => 'nullable|string|max:255',
+        'emails_cc' => 'nullable|string|max:255',
     ];
 
     /**
@@ -58,6 +59,7 @@ class CustomerController extends Controller
         $customer->country = $validatedData['country'];
         $customer->tjm = $validatedData['tjm'];
         $customer->email = $validatedData['email'];
+        $customer->emails_cc = $validatedData['emails_cc'];
 
         try {
             $customer->save();
@@ -76,7 +78,7 @@ class CustomerController extends Controller
             abort(404, "Client non trouvée");
         }
         return Inertia::render('CustomersForm', [
-            'customer' => $customer->only(['id', 'name', 'company', 'address_line_1', 'address_line_2', 'zip_code', 'city', 'province', 'country', 'tjm', 'email'])
+            'customer' => $customer->only(['id', 'name', 'company', 'address_line_1', 'address_line_2', 'zip_code', 'city', 'province', 'country', 'tjm', 'email', 'emails_cc'])
         ]);
     }
 

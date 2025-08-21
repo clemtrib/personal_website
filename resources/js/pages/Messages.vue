@@ -6,10 +6,16 @@ import MessagesList from '../components/MessagesList.vue';
 import Toast from '../components/Toast.vue';
 import { computed } from 'vue';
 
-const breadcrumbs: BreadcrumbItem[] = [{
-    title: 'Messages',
-    href: '/dashboard/messages/list',
-}, ];
+const breadcrumbs: BreadcrumbItem[] = [
+    {
+        title: 'CMS',
+        href: route('dashboard'),
+    },
+    {
+        title: 'Messages',
+        href: '/dashboard/messages/list',
+    }
+];
 
 // Récupération des props envoyées par Inertia
 const page = usePage();

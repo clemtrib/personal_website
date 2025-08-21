@@ -14,4 +14,5 @@ Route::prefix('dashboard/bills')->middleware('auth')->group(function () {
     Route::get('/send_by_mail/{bill}', [BillController::class, 'sendByMail'])->name('bills.sendByMail');
     Route::delete('/{bill}', [BillController::class, 'destroy'])->name('bills.destroy');
     Route::get('/bills/export/{year}', [BillController::class, 'exportYearlyCsv'])->name('bills.exportYearlyCsv');
+    Route::patch('/bills/{bill}/toggle-payment', [BillController::class, 'togglePayment'])->name('bills.togglePayment');
 });

@@ -12,8 +12,11 @@ import { usePage } from '@inertiajs/vue3';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
+        title: 'CRM',
+    },
+    {
         title: 'Facturation',
-        href: '/dashboard/bills/list',
+        href: route('bills'),
     },
     {
         title: 'Édition',

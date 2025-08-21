@@ -4,14 +4,28 @@ import { type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
 import type { Component } from 'vue';
 
-interface NavItem {
+interface NavItemCms {
+    title: string;
+    url: string;
+    icon: Component;
+}
+
+interface NavItemCrm {
+    title: string;
+    url: string;
+    icon: Component;
+}
+
+interface NavItemBM {
     title: string;
     url: string;
     icon: Component;
 }
 
 defineProps<{
-    items: NavItem[];
+    itemsCms: NavItemCms[];
+    itemsCrm: NavItemCrm[];
+    itemsBM: NavItemBM[];
 }>();
 
 const page = usePage<SharedData>();
@@ -19,9 +33,35 @@ const page = usePage<SharedData>();
 
 <template>
     <SidebarGroup class="px-2 py-0">
-        <SidebarGroupLabel>Platform</SidebarGroupLabel>
+        <SidebarGroupLabel>CMS</SidebarGroupLabel>
         <SidebarMenu>
-            <SidebarMenuItem v-for="item in items" :key="item.title">
+            <SidebarMenuItem v-for="item in itemsCms" :key="item.title">
+                <SidebarMenuButton as-child :is-active="item.url === page.url">
+                    <Link :href="item.url">
+                        <component :is="item.icon" />
+                        <span>{{ item.title }}</span>
+                    </Link>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+        </SidebarMenu>
+    </SidebarGroup>
+    <SidebarGroup>
+        <SidebarGroupLabel>CRM</SidebarGroupLabel>
+        <SidebarMenu>
+            <SidebarMenuItem v-for="item in itemsCrm" :key="item.title">
+                <SidebarMenuButton as-child :is-active="item.url === page.url">
+                    <Link :href="item.url">
+                        <component :is="item.icon" />
+                        <span>{{ item.title }}</span>
+                    </Link>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+        </SidebarMenu>
+    </SidebarGroup>
+    <SidebarGroup>
+        <SidebarGroupLabel>Projets</SidebarGroupLabel>
+        <SidebarMenu>
+            <SidebarMenuItem v-for="item in itemsBM" :key="item.title">
                 <SidebarMenuButton as-child :is-active="item.url === page.url">
                     <Link :href="item.url">
                         <component :is="item.icon" />

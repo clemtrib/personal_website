@@ -121,7 +121,6 @@ class BillController extends Controller
             $billDetail->save();
 
             return to_route('bills')->with('success', 'Facture créée avec succès');
-            //return to_route('bills')->with('success', 'Facture créée avec succès');
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -153,7 +152,14 @@ class BillController extends Controller
         $bill->is_send = true;
         try {
             $pdfPath = $pdfService->generate($bill);
-            $r = Mail::to($bill->customer->email)->send(new BillMailable($bill, $pdfPath));
+            $r = Mail::to($bill->customer->email);
+            if ($bill->customer->emails_cc) {
+                $r->cc(explode(';', $bill->customer->emails_cc));
+            }
+            if (getenv('BILLING_EMAIL')) {
+                $r->bcc(getenv('BILLING_EMAIL'));
+            }
+            $r->send(new BillMailable($bill, $pdfPath));
             if ($r) {
                 $bill->save();
             }
@@ -188,6 +194,21 @@ class BillController extends Controller
             return to_route('bills')->with('success', 'Facture annulée avec succès');
         } catch (\Exception $e) {
             return back()->with('error',  $e->getMessage());
+        }
+    }
+
+    /**
+     * Toggle payment status of a bill
+     */
+    public function togglePayment(Request $request, Bill $bill)
+    {
+        $bill->is_paid = $request->boolean('is_paid');
+
+        try {
+            $bill->save();
+            return back()->with('success', $bill->is_paid ? 'Facture marquée comme payée' : 'Facture marquée comme non payée');
+        } catch (\Exception $e) {
+            return back()->with('error', $e->getMessage());
         }
     }
 

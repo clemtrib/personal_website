@@ -5,12 +5,29 @@ import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/vue3';
-import { Briefcase, Calendar, CircleCheckBig, Earth, FileText, Folder, Gamepad2, GraduationCap, LayoutGrid, Mail, Receipt, Users } from 'lucide-vue-next';
+import {
+    Briefcase,
+    Calendar,
+    Circle,
+    CircleCheckBig,
+    Earth,
+    FileText,
+    Folder,
+    FolderKanban,
+    Gamepad2,
+    Gauge,
+    GraduationCap,
+    LayoutGrid,
+    Mail,
+    Receipt,
+    User,
+    Users,
+} from 'lucide-vue-next';
 import AppLogo from './AppLogo.vue';
 
-const mainNavItems: NavItem[] = [
+const mainNavItemsCms: NavItem[] = [
     {
-        title: 'Dashboard',
+        title: 'Tableau de bord',
         url: '/dashboard',
         icon: LayoutGrid,
     },
@@ -49,15 +66,52 @@ const mainNavItems: NavItem[] = [
         url: '/dashboard/meets/list',
         icon: Calendar,
     },
+];
+
+const mainNavItemsCrm: NavItem[] = [
     {
         title: 'Clients',
         url: '/dashboard/customers/list',
-        icon: Users,
+        icon: User,
     },
     {
         title: 'Facturation',
         url: '/dashboard/bills/list',
         icon: Receipt,
+    },
+];
+
+const mainNavItemsBM: NavItem[] = [
+    //
+    {
+        title: 'Tableau de bord',
+        url: '/projects_manager/dashboard',
+        icon: Gauge,
+    },
+    {
+        title: 'Contacts',
+        url: '/projects_manager/contacts',
+        icon: Users,
+    },
+    {
+        title: 'Projets',
+        url: '/projects_manager/projects',
+        icon: FolderKanban,
+    },
+    {
+        title: 'Tâches à effectuer',
+        url: '/projects_manager/tasks',
+        icon: Circle,
+    },
+    {
+        title: 'Créer une facture',
+        url: '/projects_manager/invoices/create',
+        icon: Receipt,
+    },
+    {
+        title: 'Tâches facturées',
+        url: '/projects_manager/tasks/archives',
+        icon: CircleCheckBig,
     },
 ];
 
@@ -90,7 +144,7 @@ const footerNavItems: NavItem[] = [
         </SidebarHeader>
 
         <SidebarContent>
-            <NavMain :items="mainNavItems" />
+            <NavMain :itemsCms="mainNavItemsCms" :itemsCrm="mainNavItemsCrm" :itemsBM="mainNavItemsBM" />
         </SidebarContent>
 
         <SidebarFooter>
