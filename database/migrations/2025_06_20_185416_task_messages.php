@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    public function up()
+    public function up(): void
     {
         Schema::dropIfExists('task_messages');
         Schema::create('task_messages', function (Blueprint $table) {
@@ -16,8 +16,8 @@ return new class extends Migration
             $table->unsignedBigInteger('task_id');
             $table->foreign('task_id')->references('id')->on('tasks')->onDelete('cascade');
 
-            // users.id est INT
-            $table->unsignedInteger('user_id');
+            // users.id est BIGINT UNSIGNED aussi (par défaut avec ->id())
+            $table->unsignedBigInteger('user_id');
             $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
 
             $table->text('content');
@@ -28,7 +28,7 @@ return new class extends Migration
         });
     }
 
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('task_messages');
     }
