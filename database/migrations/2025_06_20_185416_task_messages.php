@@ -12,6 +12,9 @@ return new class extends Migration
         // Vérifier le type de la colonne users.id
         $userIdColumn = DB::select("SHOW COLUMNS FROM users WHERE Field = 'id'")[0];
 
+        // Supprimer la table si elle existe
+        Schema::dropIfExists('task_messages');
+
         Schema::create('task_messages', function (Blueprint $table) use ($userIdColumn) {
             $table->id();
 
