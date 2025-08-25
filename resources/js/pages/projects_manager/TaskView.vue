@@ -170,7 +170,7 @@ const breadcrumbs = [
                         </p>
                         <!-- Lien en vert -->
                         <a
-                            :href="`/projects_manager/projects/${task.project?.id}/view`"
+                            :href="`/projects_manager/projects/${task.project?.id}/stats`"
                             class="mt-2 inline-block text-xs text-gray-500 hover:underline dark:text-green-400"
                         >
                             Voir projet &rarr;
