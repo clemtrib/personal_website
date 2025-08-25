@@ -14,7 +14,7 @@ interface User {
 }
 interface Message {
     id: number;
-    content: string;
+    message: string;
     created_at: string;
     user: User;
 }
@@ -55,7 +55,7 @@ const showMessages = ref(false);
 const newMessage = ref('');
 const isSubmitting = ref(false);
 const editingMessage = ref<number | null>(null);
-const editContent = ref('');
+const editMessage = ref('');
 
 const currentUser = computed(() => page.props.auth?.user);
 
@@ -86,7 +86,7 @@ const handleSubmitMessage = async () => {
     try {
         await router.post(
             `/projects_manager/tasks/${props.task.id}/messages`,
-            { content: newMessage.value },
+            { message: newMessage.value },
             { preserveScroll: true, onSuccess: () => (newMessage.value = '') },
         );
     } finally {
@@ -95,18 +95,18 @@ const handleSubmitMessage = async () => {
 };
 const handleEditMessage = (m: Message) => {
     editingMessage.value = m.id;
-    editContent.value = m.content;
+    editMessage.value = m.message;
 };
 const handleUpdateMessage = async (id: number) => {
-    if (!editContent.value.trim()) return;
+    if (!editMessage.value.trim()) return;
     await router.put(
         `/projects_manager/tasks/${props.task.id}/messages/${id}`,
-        { content: editContent.value },
+        { message: editMessage.value },
         {
             preserveScroll: true,
             onSuccess: () => {
                 editingMessage.value = null;
-                editContent.value = '';
+                editMessage.value = '';
             },
         },
     );
@@ -117,7 +117,7 @@ const handleDeleteMessage = async (id: number) => {
 };
 const cancelEdit = () => {
     editingMessage.value = null;
-    editContent.value = '';
+    editMessage.value = '';
 };
 
 // === Actions Tâche ===
@@ -296,7 +296,7 @@ const breadcrumbs = [
                             </div>
                             <div v-if="editingMessage === m.id" class="space-y-2">
                                 <textarea
-                                    v-model="editContent"
+                                    v-model="editMessage"
                                     class="w-full rounded border border-gray-300 bg-white p-2 text-sm text-gray-900 placeholder-gray-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400"
                                 />
                                 <div class="flex gap-2">
@@ -311,7 +311,7 @@ const breadcrumbs = [
                                     </button>
                                 </div>
                             </div>
-                            <div v-else class="text-sm text-gray-800 dark:text-gray-200" v-html="m.content" />
+                            <div v-else class="text-sm text-gray-800 dark:text-gray-200" v-html="m.message" />
                         </div>
                     </div>
                     <div v-else class="mt-8 text-center text-gray-500">Aucun message</div>

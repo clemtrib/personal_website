@@ -12,7 +12,7 @@ class TaskMessage extends Model
 	protected $fillable = [
 		'task_id',
 		'user_id',
-		'content',
+		'message',
 	];
 
 	protected $casts = [
