@@ -154,9 +154,21 @@ class GoogleMeetController extends Controller
             ->orderBy('start_datetime')
             ->first();
         if ($user_meet) {
+            /*
             return back()->with([
                 'flash' =>
                 ['failure_meeting' => sprintf('Nous avons déjà rendez-vous le %s à %s.', new \DateTime($user_meet->start_datetime, new \DateTimeZone(getenv('TIME_ZONE')))->format('d/m/Y'), new \DateTime($user_meet->start_datetime, new \DateTimeZone(getenv('TIME_ZONE')))->format('H:i'))]
+            ]);
+            */
+            $date = new \DateTime($user_meet->start_datetime, new \DateTimeZone(getenv('TIME_ZONE')));
+            return back()->with([
+                'flash' => [
+                    'failure_meeting' => sprintf(
+                        'Nous avons déjà rendez-vous le %s à %s.',
+                        $date->format('d/m/Y'),
+                        $date->format('H:i')
+                    )
+                ]
             ]);
         }
 

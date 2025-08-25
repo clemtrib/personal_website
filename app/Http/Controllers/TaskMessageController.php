@@ -39,7 +39,7 @@ class TaskMessageController extends Controller
     public function store(Request $request, Task $task): \Illuminate\Http\RedirectResponse
     {
         $validator = Validator::make($request->all(), [
-            'content' => 'required|string|min:1',
+            'message' => 'required|string|min:1',
         ]);
         if ($validator->fails()) {
             return back()->with('error', $validator->errors());
@@ -49,7 +49,7 @@ class TaskMessageController extends Controller
             $message = TaskMessage::create([
                 'task_id' => $task->id,
                 'user_id' => Auth::id(),
-                'content' => $request->content,
+                'message' => $request->message,
             ]);
 
             // Charger les relations pour la réponse
@@ -101,7 +101,7 @@ class TaskMessageController extends Controller
         }
 
         $validator = Validator::make($request->all(), [
-            'content' => 'required|string|min:1',
+            'message' => 'required|string|min:1',
         ]);
 
         if ($validator->fails()) {
@@ -109,7 +109,7 @@ class TaskMessageController extends Controller
         }
         try {
             $message->update([
-                'content' => $request->content,
+                'message' => $request->message,
             ]);
             $message->load('user:id,name,email');
             return back()->with('success', 'Message modifié avec succès');
