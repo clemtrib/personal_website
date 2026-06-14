@@ -13,10 +13,10 @@ class Education extends Model
      * @var list<string>
      */
     protected $fillable = [
-        //'location',
+        'user_id',
         'school',
         'graduation',
-        'date'
+        'date',
     ];
 
     /**

@@ -15,11 +15,24 @@ use Inertia\Response;
 
 class RegisteredUserController extends Controller
 {
+    private function stripeIsConfigured(): bool
+    {
+        return filled(env('STRIPE_KEY'))
+            && filled(env('STRIPE_SECRET'))
+            && filled(env('STRIPE_WEBHOOK_SECRET'))
+            && filled(env('STRIPE_PRICE_STARTER_MONTHLY'))
+            && filled(env('STRIPE_PRICE_STARTER_ANNUAL'));
+    }
+
     /**
      * Show the registration page.
      */
-    public function create(): Response
+    public function create(): Response|RedirectResponse
     {
+        if (!$this->stripeIsConfigured()) {
+            return redirect()->route('login')->with('error', 'Les inscriptions ne sont pas disponibles pour le moment.');
+        }
+
         return Inertia::render('auth/Register');
     }
 
@@ -30,6 +43,8 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        abort_unless($this->stripeIsConfigured(), 503);
+
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,

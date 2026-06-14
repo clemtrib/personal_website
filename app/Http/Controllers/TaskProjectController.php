@@ -11,14 +11,19 @@ use Inertia\Inertia;
 
 class TaskProjectController extends Controller
 {
+    private function userCustomers(): \Illuminate\Database\Eloquent\Collection
+    {
+        return Customer::where('user_id', auth()->id())->get();
+    }
 
-    /**
-     *
-     * @param Request $request
-     */
+    private function authorizeProject(TaskProject $project): void
+    {
+        abort_if($project->customer->user_id !== auth()->id(), 403);
+    }
+
     public function index(Request $request)
     {
-        $query = TaskProject::with(['customer', 'contact', 'tasks']);
+        $query = TaskProject::with(['customer', 'contact', 'tasks'])->forUser(auth()->id());
 
         if ($request->has('customer_id')) {
             $query->where('customer_id', $request->customer_id);
@@ -28,30 +33,26 @@ class TaskProjectController extends Controller
             $query->where('status', $request->status);
         }
 
+        $customerIds = $this->userCustomers()->pluck('id');
+
         return Inertia::render('projects_manager/Projects', [
             'projects' => $query->get(),
-            'customers' => Customer::all(),
-            'contacts' => Contact::all(),
+            'customers' => $this->userCustomers(),
+            'contacts' => Contact::whereIn('customer_id', $customerIds)->get(),
         ]);
     }
 
-    /**
-     *
-     * @param TaskProject $project
-     */
     public function form()
     {
+        $customerIds = $this->userCustomers()->pluck('id');
+
         return Inertia::render('projects_manager/ProjectForm', [
             'project' => null,
-            'customers' => Customer::all(),
-            'contacts' => Contact::all(),
+            'customers' => $this->userCustomers(),
+            'contacts' => Contact::whereIn('customer_id', $customerIds)->get(),
         ]);
     }
 
-    /**
-     *
-     * @param Request $request
-     */
     public function store(Request $request)
     {
         try {
@@ -62,8 +63,15 @@ class TaskProjectController extends Controller
                 'contact_id' => 'required|exists:contacts,id',
                 'description' => 'nullable|string',
                 'total_budget' => 'nullable|numeric|min:0',
-                'status' => 'sometimes|in:active,completed,on_hold,cancelled'
+                'status' => 'sometimes|in:active,completed,on_hold,cancelled',
             ]);
+
+            // Vérifie que le client appartient à l'utilisateur
+            abort_if(
+                !Customer::where('id', $validated['customer_id'])->where('user_id', auth()->id())->exists(),
+                403
+            );
+
             TaskProject::create($validated);
             return to_route('project.list')->with('success', 'Projet créé avec succès');
         } catch (\Exception $e) {
@@ -71,35 +79,32 @@ class TaskProjectController extends Controller
         }
     }
 
-    /**
-     *
-     * @param TaskProject $project
-     */
     public function show(TaskProject $project)
     {
+        $this->authorizeProject($project);
+
+        $customerIds = $this->userCustomers()->pluck('id');
+
         return Inertia::render('projects_manager/ProjectForm', [
             'project' => $project->load(['customer', 'contact', 'tasks.users']),
-            'customers' => Customer::all(),
-            'contacts' => Contact::all(),
+            'customers' => $this->userCustomers(),
+            'contacts' => Contact::whereIn('customer_id', $customerIds)->get(),
         ]);
     }
 
-    /**
-     *
-     * @param Request $request
-     * @param TaskProject $project
-     */
     public function update(Request $request, TaskProject $project)
     {
+        $this->authorizeProject($project);
+
         try {
             $validated = $request->validate([
                 'name' => 'sometimes|string|max:255',
-                'contract_number' => 'sometimes|string|unique:task_projects,contract_number,' . $project->id, // ✅ Nom de table corrigé
-                'customer_id' => 'sometimes|exists:customers,id', // ✅ Corrigé
+                'contract_number' => 'sometimes|string|unique:task_projects,contract_number,' . $project->id,
+                'customer_id' => 'sometimes|exists:customers,id',
                 'contact_id' => 'sometimes|exists:contacts,id',
                 'description' => 'nullable|string',
                 'total_budget' => 'nullable|numeric|min:0',
-                'status' => 'sometimes|in:active,completed,on_hold,cancelled'
+                'status' => 'sometimes|in:active,completed,on_hold,cancelled',
             ]);
             $project->update($validated);
             return to_route('project.list')->with('success', 'Projet modifié avec succès');
@@ -108,12 +113,10 @@ class TaskProjectController extends Controller
         }
     }
 
-    /**
-     *
-     * @param TaskProject $project
-     */
     public function destroy(TaskProject $project)
     {
+        $this->authorizeProject($project);
+
         try {
             $project->delete();
             return to_route('project.list')->with('success', 'Projet supprimé avec succès');
@@ -122,18 +125,14 @@ class TaskProjectController extends Controller
         }
     }
 
-    /**
-     *
-     * @param TaskProject $project
-     */
     public function stats(TaskProject $project)
     {
+        $this->authorizeProject($project);
+
         $tasks = $project->tasks;
 
         return Inertia::render('projects_manager/Project', [
-            'project' => [
-                'name' => $project->name,
-            ],
+            'project' => ['name' => $project->name],
             'stats' => [
                 'total_tasks' => $tasks->count(),
                 'completed_tasks' => $tasks->where('status', 'completed')->count(),

@@ -72,10 +72,10 @@ onMounted(async () => {
     <div class="font-sans scroll-smooth">
         <Navigation :home=home :config=config :readyToLoad=readyToLoad :meetings=meetings />
         <HeroSection :home=home :readyToLoad=readyToLoad />
-        <SchoolsSection :schools=schools :readyToLoad=readyToLoad />
-        <SkillsSection :skills=skills :readyToLoad=readyToLoad />
-        <ExperienceSection :experiences=experiences :readyToLoad=readyToLoad />
-        <HobbiesSection :home=home :hobbies=hobbies :readyToLoad=readyToLoad />
+        <SchoolsSection v-if="schools.length" :schools=schools :readyToLoad=readyToLoad />
+        <SkillsSection v-if="skills.length" :skills=skills :readyToLoad=readyToLoad />
+        <ExperienceSection v-if="experiences.length" :experiences=experiences :readyToLoad=readyToLoad />
+        <HobbiesSection v-if="hobbies.length" :home=home :hobbies=hobbies :readyToLoad=readyToLoad />
         <TJMSection :config=config :readyToLoad=readyToLoad />
         <ContactForm :readyToLoad=readyToLoad />
         <Meets v-if="readyToLoad" :readyToLoad=readyToLoad :meetings=meetings :googleauth=googleauth :googleauthurl=googleauthurl :usermeet=usermeet />

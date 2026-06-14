@@ -25,6 +25,23 @@ class User extends Authenticatable
         'is_admin',
         'no_tps',
         'no_tvq',
+        'slug',
+        'headline',
+        'bio',
+        'freelancer_location',
+        'profile_visible',
+        'billing_name',
+        'billing_address_line_1',
+        'billing_address_line_2',
+        'billing_zip_code',
+        'billing_city',
+        'billing_province',
+        'billing_country',
+        'billing_phone',
+        'billing_website',
+        'billing_logo',
+        'billing_product_name',
+        'onboarding_completed_at',
     ];
 
     /**
@@ -46,8 +63,11 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'onboarding_completed_at' => 'datetime',
+            'trial_ends_at' => 'datetime',
             'password' => 'hashed',
             'is_admin' => 'boolean',
+            'profile_visible' => 'boolean',
         ];
     }
 

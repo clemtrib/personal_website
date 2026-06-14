@@ -46,8 +46,8 @@ class GoogleMeetController extends Controller
     {
         $validatedData = $request->validate(self::VALIDATION_RULES_GENERATE_MEETS);
 
-        $start = new \DateTime($validatedData['datetime_range'][0], new \DateTimeZone(getenv('TIME_ZONE')));
-        $end = new \DateTime($validatedData['datetime_range'][1], new \DateTimeZone(getenv('TIME_ZONE')));
+        $start = new \DateTime($validatedData['datetime_range'][0], new \DateTimeZone(config('app.timezone')));
+        $end = new \DateTime($validatedData['datetime_range'][1], new \DateTimeZone(config('app.timezone')));
         $duration = (int) $validatedData['duration'];
         $targetDays = array_map('intval', $validatedData['days_multiple']); // convertit ["3", "4", "5"] en [3, 4, 5]
 
@@ -157,10 +157,10 @@ class GoogleMeetController extends Controller
             /*
             return back()->with([
                 'flash' =>
-                ['failure_meeting' => sprintf('Nous avons déjà rendez-vous le %s à %s.', new \DateTime($user_meet->start_datetime, new \DateTimeZone(getenv('TIME_ZONE')))->format('d/m/Y'), new \DateTime($user_meet->start_datetime, new \DateTimeZone(getenv('TIME_ZONE')))->format('H:i'))]
+                ['failure_meeting' => sprintf('Nous avons déjà rendez-vous le %s à %s.', new \DateTime($user_meet->start_datetime, new \DateTimeZone(config('app.timezone')))->format('d/m/Y'), new \DateTime($user_meet->start_datetime, new \DateTimeZone(config('app.timezone')))->format('H:i'))]
             ]);
             */
-            $date = new \DateTime($user_meet->start_datetime, new \DateTimeZone(getenv('TIME_ZONE')));
+            $date = new \DateTime($user_meet->start_datetime, new \DateTimeZone(config('app.timezone')));
             return back()->with([
                 'flash' => [
                     'failure_meeting' => sprintf(
@@ -175,8 +175,8 @@ class GoogleMeetController extends Controller
         $timeslot->recipient_email = $guser->google_email;
         $timeslot->recipient_fullname = $guser->google_name;
 
-        $startDt = new \DateTimeImmutable($timeslot->start_datetime, new \DateTimeZone(getenv('TIME_ZONE')));
-        $endDt = new \DateTimeImmutable($timeslot->end_datetime, new \DateTimeZone(getenv('TIME_ZONE')));
+        $startDt = new \DateTimeImmutable($timeslot->start_datetime, new \DateTimeZone(config('app.timezone')));
+        $endDt = new \DateTimeImmutable($timeslot->end_datetime, new \DateTimeZone(config('app.timezone')));
 
         $event = $meet->createEvent(
             $validatedData['summary'],

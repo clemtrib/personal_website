@@ -3,7 +3,9 @@
 use App\Http\Controllers\{
     BillPaymentController,
     DashboardController,
+    FreelancerController,
     LegalController,
+    OnboardingController,
     OvhController,
     SPAController,
     GoogleAuthController,
@@ -27,7 +29,15 @@ Route::get('/', [SPAController::class, 'load'])->name('home');
 
 Route::get('/download', [SPAController::class, 'download'])->name('cv.download');
 
-Route::prefix('dashboard')->middleware(['auth', 'verified', 'subscribed'])->group(function () {
+/* Onboarding */
+Route::middleware(['auth', 'verified', 'subscribed'])->group(function () {
+    Route::get('/onboarding', [OnboardingController::class, 'show'])->name('onboarding');
+    Route::post('/onboarding/billing', [OnboardingController::class, 'saveBilling'])->name('onboarding.billing');
+    Route::post('/onboarding/customer', [OnboardingController::class, 'saveCustomer'])->name('onboarding.customer');
+    Route::post('/onboarding/complete', [OnboardingController::class, 'complete'])->name('onboarding.complete');
+});
+
+Route::prefix('dashboard')->middleware(['auth', 'verified', 'subscribed', 'onboarded'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/clear-cache', [DashboardController::class, 'clearCache'])->name('dashboard.cache');
     Route::get('/clear-timeslots-table', [DashboardController::class, 'clearTimeslotsTable'])->name('dashboard.clearTimeslotsTable');
@@ -56,7 +66,7 @@ require __DIR__ . '/customers.php';
 require __DIR__ . '/bills.php';
 
 /** TASKS MANAGER */
-Route::prefix('projects_manager')->middleware(['auth', 'verified', 'subscribed'])->group(function () {
+Route::prefix('projects_manager')->middleware(['auth', 'verified', 'subscribed', 'onboarded'])->group(function () {
 	// Dashboard
 	Route::get('/dashboard', [TaskDashboardController::class, 'index'])->name('projects_manager.dashboard');
 
@@ -129,6 +139,10 @@ Route::get('/pay/{hash}/confirm', [BillPaymentController::class, 'confirm'])->na
 /* Pages légales */
 Route::get('/conditions-utilisation', [LegalController::class, 'terms'])->name('legal.terms');
 Route::get('/politique-confidentialite', [LegalController::class, 'privacy'])->name('legal.privacy');
+
+/* Répertoire public de freelancers */
+Route::get('/freelancers', [FreelancerController::class, 'index'])->name('freelancers.index');
+Route::get('/freelancers/{slug}', [FreelancerController::class, 'show'])->name('freelancers.show');
 
 Route::get('/google/redirect', [GoogleAuthController::class, 'redirect']);
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');

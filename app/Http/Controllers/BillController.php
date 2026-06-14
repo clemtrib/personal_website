@@ -20,6 +20,7 @@ class BillController extends Controller
         'customer_id' => 'required|integer|min:0',
         'label' => 'required|string|max:255',
         'hours' => 'required|integer|min:0',
+        'rate' => 'required|numeric|min:0',
         'date_range' => ['required', 'array', 'size:2'],
         'date_range.*' => ['required', 'date_format:Y-m-d'],
     ];
@@ -62,7 +63,8 @@ class BillController extends Controller
     public function create()
     {
         return Inertia::render('BillsForm', [
-            'customers' => Customer::where('user_id', auth()->id())->orderBy('name', 'ASC')->get()
+            'customers' => Customer::where('user_id', auth()->id())->orderBy('name', 'ASC')->get(),
+            'default_label' => auth()->user()->billing_product_name,
         ]);
     }
 
@@ -82,23 +84,24 @@ class BillController extends Controller
 
         try {
 
+            $user = auth()->user();
             $bill = new Bill();
-            $bill->user_id = auth()->id();
+            $bill->user_id = $user->id;
             $bill->customer_id = $customer->id;
             $bill->hash = $hash;
             $bill->start_date = $validatedData['date_range'][0];
             $bill->end_date = $validatedData['date_range'][1];
-            $bill->provider_name = getenv('BILLING_FULLNAME') ?? '';
-            $bill->provider_address_line_1 = getenv('BILLING_ADDRESS_LINE_1') ?? '';
-            $bill->provider_address_line_2 = getenv('BILLING_ADDRESS_LINE_2') ?? '';
-            $bill->provider_zip_code = getenv('BILLING_ZIP_CODE') ?? '';
-            $bill->provider_city = getenv('BILLING_CITY') ?? '';
-            $bill->provider_province = getenv('BILLING_PROVINCE') ?? '';
-            $bill->provider_country = getenv('BILLING_COUNTRY') ?? '';
-            $bill->provider_logo = getenv('BILLING_LOGO') ?? '';
-            $bill->provider_phone = getenv('BILLING_PHONE') ?? '';
-            $bill->provider_mail = getenv('BILLING_EMAIL') ?? '';
-            $bill->provider_website = getenv('BILLING_WEBSITE') ?? '';
+            $bill->provider_name = $user->billing_name ?: $user->name;
+            $bill->provider_address_line_1 = $user->billing_address_line_1 ?? '';
+            $bill->provider_address_line_2 = $user->billing_address_line_2 ?? '';
+            $bill->provider_zip_code = $user->billing_zip_code ?? '';
+            $bill->provider_city = $user->billing_city ?? '';
+            $bill->provider_province = $user->billing_province ?? '';
+            $bill->provider_country = $user->billing_country ?? '';
+            $bill->provider_logo = $user->billing_logo ?? '';
+            $bill->provider_phone = $user->billing_phone ?? '';
+            $bill->provider_mail = $user->email;
+            $bill->provider_website = $user->billing_website ?? '';
             $bill->customer_name = $customer->name;
             $bill->customer_company = $customer->company ?? '';
             $bill->customer_address_line_1 = $customer->address_line_1 ?? '';
@@ -107,8 +110,8 @@ class BillController extends Controller
             $bill->customer_city = $customer->city ?? '';
             $bill->customer_province = $customer->province ?? '';
             $bill->customer_country = $customer->country ?? '';
-            $user = auth()->user();
-            $bill->subtotal = $validatedData['hours'] * $customer->tjm;
+            $rate = $validatedData['rate'];
+            $bill->subtotal = $validatedData['hours'] * $rate;
             $bill->id_tps = $user->no_tps ?: null;
             $bill->id_tvq = $user->no_tvq ?: null;
             $bill->tps = $bill->id_tps && $bill->id_tvq ? round($bill->subtotal * 0.05, 2) : null;
@@ -119,9 +122,9 @@ class BillController extends Controller
             $billDetail = new BillDetail();
             $billDetail->bill_id = $bill->id;
             $billDetail->product = $validatedData['label'];
-            $billDetail->price = $customer->tjm;
+            $billDetail->price = $rate;
             $billDetail->quantity = $validatedData['hours'];
-            $billDetail->total = $validatedData['hours'] * $customer->tjm;
+            $billDetail->total = $validatedData['hours'] * $rate;
             $billDetail->save();
 
             return to_route('bills')->with('success', 'Facture créée avec succès');

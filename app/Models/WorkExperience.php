@@ -13,12 +13,13 @@ class WorkExperience extends Model
      * @var list<string>
      */
     protected $fillable = [
+        'user_id',
         'location',
         'company',
         'job',
         'description',
         'begin_at',
-        'end_at'
+        'end_at',
     ];
 
     /**

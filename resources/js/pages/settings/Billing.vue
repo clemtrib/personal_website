@@ -1,0 +1,198 @@
+<script setup lang="ts">
+import { TransitionRoot } from '@headlessui/vue';
+import { Head, useForm } from '@inertiajs/vue3';
+import { ref } from 'vue';
+
+import HeadingSmall from '@/components/HeadingSmall.vue';
+import InputError from '@/components/InputError.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import AppLayout from '@/layouts/AppLayout.vue';
+import SettingsLayout from '@/layouts/settings/Layout.vue';
+import { type BreadcrumbItem } from '@/types';
+
+interface Props {
+    status?: string;
+    no_tps?: string | null;
+    no_tvq?: string | null;
+    billing_name?: string | null;
+    billing_address_line_1?: string | null;
+    billing_address_line_2?: string | null;
+    billing_zip_code?: string | null;
+    billing_city?: string | null;
+    billing_province?: string | null;
+    billing_country?: string | null;
+    billing_phone?: string | null;
+    billing_website?: string | null;
+    billing_logo_url?: string | null;
+    billing_product_name?: string | null;
+}
+
+const props = defineProps<Props>();
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Facturation', href: '/settings/billing' },
+];
+
+const form = useForm({
+    no_tps: props.no_tps ?? '',
+    no_tvq: props.no_tvq ?? '',
+    billing_name: props.billing_name ?? '',
+    billing_address_line_1: props.billing_address_line_1 ?? '',
+    billing_address_line_2: props.billing_address_line_2 ?? '',
+    billing_zip_code: props.billing_zip_code ?? '',
+    billing_city: props.billing_city ?? '',
+    billing_province: props.billing_province ?? 'QC',
+    billing_country: props.billing_country ?? 'CA',
+    billing_phone: props.billing_phone ?? '',
+    billing_website: props.billing_website ?? '',
+    billing_product_name: props.billing_product_name ?? '',
+});
+
+const logoForm = useForm({ logo: null as File | null });
+const logoPreview = ref<string | null>(props.billing_logo_url ?? null);
+
+function onLogoChange(e: Event) {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    logoForm.logo = file;
+    logoPreview.value = URL.createObjectURL(file);
+}
+
+function submitLogo() {
+    logoForm.post(route('profile.logo'), { forceFormData: true });
+}
+
+function deleteLogo() {
+    logoForm.delete(route('profile.logo.delete'), {
+        onSuccess: () => { logoPreview.value = null; },
+    });
+}
+</script>
+
+<template>
+    <AppLayout :breadcrumbs="breadcrumbs">
+        <Head title="Facturation" />
+
+        <SettingsLayout>
+            <HeadingSmall title="Facturation" description="Ces informations apparaissent dans la section « DE » de vos factures." />
+
+            <form @submit.prevent="form.patch(route('billing.update'))" class="mt-6 space-y-6">
+
+                <!-- Taxes -->
+                <div>
+                    <p class="mb-1 text-sm font-medium">Numéros de taxes</p>
+                    <p class="mb-4 text-xs text-muted-foreground">
+                        Si renseignés, la TPS (5&nbsp;%) et la TVQ (9,975&nbsp;%) seront calculées sur vos factures. Laissez vide pour « Non applicable ».
+                    </p>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div class="grid gap-2">
+                            <Label for="no_tps">Numéro TPS</Label>
+                            <Input id="no_tps" class="mt-1 block w-full" v-model="form.no_tps" placeholder="ex. 123456789 RT0001" autocomplete="off" />
+                            <InputError class="mt-1" :message="form.errors.no_tps" />
+                        </div>
+                        <div class="grid gap-2">
+                            <Label for="no_tvq">Numéro TVQ</Label>
+                            <Input id="no_tvq" class="mt-1 block w-full" v-model="form.no_tvq" placeholder="ex. 1234567890 TQ0001" autocomplete="off" />
+                            <InputError class="mt-1" :message="form.errors.no_tvq" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coordonnées -->
+                <div class="border-t pt-4">
+                    <p class="mb-4 text-sm font-medium">Coordonnées du prestataire</p>
+                    <div class="grid gap-4">
+                        <div class="grid gap-2">
+                            <Label for="billing_name">Nom / Raison sociale</Label>
+                            <Input id="billing_name" class="mt-1 block w-full" v-model="form.billing_name" placeholder="Jean Dupont" autocomplete="off" />
+                            <InputError class="mt-1" :message="form.errors.billing_name" />
+                        </div>
+                        <div class="grid gap-2">
+                            <Label for="billing_address_line_1">Adresse (ligne 1)</Label>
+                            <Input id="billing_address_line_1" class="mt-1 block w-full" v-model="form.billing_address_line_1" autocomplete="off" />
+                        </div>
+                        <div class="grid gap-2">
+                            <Label for="billing_address_line_2">Adresse (ligne 2)</Label>
+                            <Input id="billing_address_line_2" class="mt-1 block w-full" v-model="form.billing_address_line_2" autocomplete="off" />
+                        </div>
+                        <div class="grid gap-4 sm:grid-cols-3">
+                            <div class="grid gap-2">
+                                <Label for="billing_city">Ville</Label>
+                                <Input id="billing_city" class="mt-1 block w-full" v-model="form.billing_city" autocomplete="off" />
+                            </div>
+                            <div class="grid gap-2">
+                                <Label for="billing_province">Province</Label>
+                                <select id="billing_province" v-model="form.billing_province" class="mt-1 block h-10 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm">
+                                    <option value="QC">Québec</option>
+                                    <option value="ON">Ontario</option>
+                                    <option value="BC">Colombie-Britannique</option>
+                                    <option value="AB">Alberta</option>
+                                    <option value="MB">Manitoba</option>
+                                    <option value="SK">Saskatchewan</option>
+                                    <option value="NS">Nouvelle-Écosse</option>
+                                    <option value="NB">Nouveau-Brunswick</option>
+                                    <option value="PE">Î.-P.-É.</option>
+                                    <option value="NL">T.-N.-L.</option>
+                                </select>
+                            </div>
+                            <div class="grid gap-2">
+                                <Label for="billing_zip_code">Code postal</Label>
+                                <Input id="billing_zip_code" class="mt-1 block w-full" v-model="form.billing_zip_code" autocomplete="off" />
+                            </div>
+                        </div>
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div class="grid gap-2">
+                                <Label for="billing_phone">Téléphone</Label>
+                                <Input id="billing_phone" class="mt-1 block w-full" v-model="form.billing_phone" placeholder="514-555-0000" autocomplete="off" />
+                            </div>
+                            <div class="grid gap-2">
+                                <Label for="billing_website">Site web</Label>
+                                <Input id="billing_website" class="mt-1 block w-full" v-model="form.billing_website" placeholder="https://monsite.com" autocomplete="off" />
+                            </div>
+                        </div>
+                        <div class="grid gap-2">
+                            <Label for="billing_product_name">Libellé produit par défaut</Label>
+                            <Input id="billing_product_name" class="mt-1 block w-full" v-model="form.billing_product_name" placeholder="ex. Services de développement web" autocomplete="off" />
+                            <p class="text-xs text-muted-foreground">Pré-rempli automatiquement lors de la création d'une facture.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <Button :disabled="form.processing">Enregistrer</Button>
+                    <TransitionRoot :show="form.recentlySuccessful" enter="transition ease-in-out" enter-from="opacity-0" leave="transition ease-in-out" leave-to="opacity-0">
+                        <p class="text-sm text-neutral-600">Enregistré.</p>
+                    </TransitionRoot>
+                </div>
+            </form>
+
+            <!-- Logo — formulaire multipart séparé -->
+            <div class="border-t pt-6">
+                <p class="mb-1 text-sm font-medium">Logo de facturation</p>
+                <p class="mb-4 text-xs text-muted-foreground">Apparaîtra en haut à droite de vos factures. Formats acceptés&nbsp;: JPG, PNG, WebP, SVG. Max&nbsp;2&nbsp;Mo.</p>
+                <div class="flex items-start gap-4">
+                    <div v-if="logoPreview" class="flex-shrink-0">
+                        <img :src="logoPreview" alt="Logo" class="h-20 w-auto rounded border object-contain" />
+                    </div>
+                    <div v-else class="flex h-20 w-32 flex-shrink-0 items-center justify-center rounded border border-dashed text-xs text-muted-foreground">
+                        Aucun logo
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <input type="file" accept="image/*" class="text-sm" @change="onLogoChange" />
+                        <div class="flex gap-2">
+                            <Button type="button" size="sm" :disabled="!logoForm.logo || logoForm.processing" @click="submitLogo">
+                                Enregistrer le logo
+                            </Button>
+                            <Button v-if="logoPreview" type="button" size="sm" variant="outline" :disabled="logoForm.processing" @click="deleteLogo">
+                                Supprimer
+                            </Button>
+                        </div>
+                        <p v-if="logoForm.errors.logo" class="text-xs text-red-600">{{ logoForm.errors.logo }}</p>
+                    </div>
+                </div>
+            </div>
+        </SettingsLayout>
+    </AppLayout>
+</template>

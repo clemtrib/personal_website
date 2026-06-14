@@ -28,6 +28,15 @@ abstract class Controller
         }
     }
 
+    // N'invalide le cache public que si l'utilisateur connecté est l'admin
+    // (les autres utilisateurs modifient leur propre profil, pas la vitrine publique)
+    protected function forgetCacheIfAdmin(): void
+    {
+        if (auth()->user()?->isAdmin()) {
+            $this->forgetCache();
+        }
+    }
+
     /**
      *
      */

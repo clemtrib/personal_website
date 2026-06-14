@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Bill;
 use Illuminate\Support\Facades\Storage;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Str;
 
 class BillPdfService
 {
@@ -19,7 +20,7 @@ class BillPdfService
 
         // Vérifier la présence de provider_logo et préparer les chemins
         $providerLogo = $bill->provider_logo ?? null;
-        $logoPath = $providerLogo ? public_path($providerLogo) : null;
+        $logoPath = $providerLogo ? Storage::disk('public')->path($providerLogo) : null;
         $logoExists = $logoPath && file_exists($logoPath);
 
         // Préparer les données pour la vue

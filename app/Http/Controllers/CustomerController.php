@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Inertia\Inertia;
 use App\Models\Customer;
+use App\Models\CustomerRate;
 use Illuminate\Http\Request;
 
 class CustomerController extends Controller
@@ -23,9 +24,6 @@ class CustomerController extends Controller
         'emails_cc' => 'nullable|string|max:255',
     ];
 
-    /**
-     * Display a listing of the resource.
-     */
     public function index(Request $request)
     {
         $customers = Customer::query()
@@ -42,9 +40,6 @@ class CustomerController extends Controller
         ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $validatedData = $request->validate(self::VALIDATION_RULES);
@@ -65,49 +60,64 @@ class CustomerController extends Controller
 
         try {
             $customer->save();
+
+            if (!empty($validatedData['tjm'])) {
+                CustomerRate::create([
+                    'user_id' => auth()->id(),
+                    'customer_id' => $customer->id,
+                    'rate' => $validatedData['tjm'],
+                    'effective_date' => now()->toDateString(),
+                ]);
+            }
+
             return to_route('customers')->with('success', 'Client créé avec succès');
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function edit(Customer $customer)
     {
         abort_if($customer->user_id !== auth()->id(), 403);
         return Inertia::render('CustomersForm', [
-            'customer' => $customer->only(['id', 'name', 'company', 'address_line_1', 'address_line_2', 'zip_code', 'city', 'province', 'country', 'tjm', 'email', 'emails_cc'])
+            'customer' => $customer->only(['id', 'name', 'company', 'address_line_1', 'address_line_2', 'zip_code', 'city', 'province', 'country', 'tjm', 'email', 'emails_cc']),
+            'rate_history' => $customer->rates()->get(['rate', 'effective_date']),
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Customer $customer)
     {
         abort_if($customer->user_id !== auth()->id(), 403);
         $validatedData = $request->validate(self::VALIDATION_RULES);
+
+        $rateChanged = !empty($validatedData['tjm']) && (float) $validatedData['tjm'] !== (float) $customer->tjm;
+
         try {
             $customer->update($validatedData);
+
+            if ($rateChanged) {
+                CustomerRate::create([
+                    'user_id' => auth()->id(),
+                    'customer_id' => $customer->id,
+                    'rate' => $validatedData['tjm'],
+                    'effective_date' => now()->toDateString(),
+                ]);
+            }
+
             return to_route('customers')->with('success', 'Client modifié avec succès');
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Customer $customer)
     {
         abort_if($customer->user_id !== auth()->id(), 403);
         try {
             $customer->delete();
-            return to_route('customers')->with('success', 'Client supprimé  avec succès');
+            return to_route('customers')->with('success', 'Client supprimé avec succès');
         } catch (\Exception $e) {
-            return back()->with('error',  $e->getMessage());
+            return back()->with('error', $e->getMessage());
         }
     }
 }

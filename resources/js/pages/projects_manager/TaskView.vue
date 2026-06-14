@@ -165,9 +165,7 @@ const breadcrumbs = [
                 <div class="flex items-start justify-between">
                     <div>
                         <h1 class="text-3xl font-bold">{{ task.name }}</h1>
-                        <p class="mt-2 text-lg leading-relaxed text-gray-800 dark:text-gray-200">
-                            {{ task.details }}
-                        </p>
+                        <div class="prose dark:prose-invert mt-2 max-w-none" v-html="task.details" />
                         <!-- Lien en vert -->
                         <a
                             :href="`/projects_manager/projects/${task.project?.id}/stats`"

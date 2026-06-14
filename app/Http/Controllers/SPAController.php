@@ -7,6 +7,7 @@ use App\Models\Education;
 use App\Models\Hobby;
 use App\Models\Skill;
 use App\Models\Page;
+use App\Models\User;
 use App\Models\Timeslot;
 use App\Models\Guser;
 use App\Services\CvPdfService;
@@ -111,6 +112,7 @@ class SPAController extends Controller
      */
     private function getContent(): array
     {
+        $adminId = User::where('is_admin', true)->value('id');
         return [
             'config' => [
                 'social_networks' => [
@@ -120,10 +122,10 @@ class SPAController extends Controller
                 ],
                 'tjm' => getenv('TJM') ?? null,
             ],
-            'experiences' => WorkExperience::orderByRaw('end_at IS NOT NULL, end_at DESC')->get(),
-            'schools' => Education::orderByRaw('date IS NOT NULL, date DESC')->get(),
-            'hobbies' => Hobby::orderBy('order', 'asc')->get(),
-            'skills' => Skill::orderBy('order', 'asc')->get(),
+            'experiences' => WorkExperience::where('user_id', $adminId)->orderByRaw('end_at IS NOT NULL, end_at DESC')->get(),
+            'schools' => Education::where('user_id', $adminId)->orderByRaw('date IS NOT NULL, date DESC')->get(),
+            'hobbies' => Hobby::where('user_id', $adminId)->orderBy('order', 'asc')->get(),
+            'skills' => Skill::where('user_id', $adminId)->orderBy('order', 'asc')->get(),
             'content' => Page::where('page_slug', 'home')->first(),
             'google_auth_url' => route('google.auth'),
             'address' => [

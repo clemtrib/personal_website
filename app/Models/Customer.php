@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Contact;
+use App\Models\CustomerRate;
 use App\Models\TaskProject;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -62,6 +63,11 @@ class Customer extends Model
     public function taskProjects()
     {
         return $this->hasMany(TaskProject::class);
+    }
+
+    public function rates()
+    {
+        return $this->hasMany(CustomerRate::class)->orderBy('effective_date', 'DESC')->orderBy('id', 'DESC');
     }
 
 }

@@ -12,21 +12,13 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { type BreadcrumbItem, type SharedData, type User } from '@/types';
 
-interface Props {
+defineProps<{
     mustVerifyEmail: boolean;
     status?: string;
-    className?: string;
-    no_tps?: string | null;
-    no_tvq?: string | null;
-}
-
-const props = defineProps<Props>();
+}>();
 
 const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Profile settings',
-        href: '/settings/profile',
-    },
+    { title: 'Profil', href: '/settings/profile' },
 ];
 
 const page = usePage<SharedData>();
@@ -35,108 +27,48 @@ const user = page.props.auth.user as User;
 const form = useForm({
     name: user.name,
     email: user.email,
-    no_tps: props.no_tps ?? '',
-    no_tvq: props.no_tvq ?? '',
 });
-
-const submit = () => {
-    form.patch(route('profile.update'));
-};
 </script>
 
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
-        <Head title="Profile settings" />
+        <Head title="Profil" />
 
         <SettingsLayout>
-            <div class="flex flex-col space-y-6">
-                <HeadingSmall title="Profile information" description="Update your name and email address" />
+            <HeadingSmall title="Informations de base" description="Votre nom et adresse email" />
 
-                <form @submit.prevent="submit" class="space-y-6">
-                    <div class="grid gap-2">
-                        <Label for="name">Name</Label>
-                        <Input id="name" class="mt-1 block w-full" v-model="form.name" required autocomplete="name" placeholder="Full name" />
-                        <InputError class="mt-2" :message="form.errors.name" />
+            <form @submit.prevent="form.patch(route('profile.update'))" class="mt-6 space-y-6">
+                <div class="grid gap-2">
+                    <Label for="name">Nom</Label>
+                    <Input id="name" class="mt-1 block w-full" v-model="form.name" required autocomplete="name" placeholder="Nom complet" />
+                    <InputError class="mt-2" :message="form.errors.name" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="email">Adresse email</Label>
+                    <Input id="email" type="email" class="mt-1 block w-full" v-model="form.email" required autocomplete="username" placeholder="email@exemple.com" />
+                    <InputError class="mt-2" :message="form.errors.email" />
+                </div>
+
+                <div v-if="mustVerifyEmail && !($page.props.auth.user as User).email_verified_at">
+                    <p class="mt-2 text-sm text-neutral-800">
+                        Votre adresse email n'est pas vérifiée.
+                        <Link :href="route('verification.send')" method="post" as="button" class="rounded-md text-sm text-neutral-600 underline hover:text-neutral-900">
+                            Renvoyer l'email de vérification.
+                        </Link>
+                    </p>
+                    <div v-if="status === 'verification-link-sent'" class="mt-2 text-sm font-medium text-green-600">
+                        Un nouveau lien a été envoyé à votre adresse email.
                     </div>
+                </div>
 
-                    <div class="grid gap-2">
-                        <Label for="email">Email address</Label>
-                        <Input
-                            id="email"
-                            type="email"
-                            class="mt-1 block w-full"
-                            v-model="form.email"
-                            required
-                            autocomplete="username"
-                            placeholder="Email address"
-                        />
-                        <InputError class="mt-2" :message="form.errors.email" />
-                    </div>
-
-                    <div class="border-t pt-4">
-                        <p class="mb-3 text-sm font-medium">Taxes (facturation)</p>
-                        <p class="mb-4 text-xs text-muted-foreground">
-                            Si ces numéros sont renseignés, la TPS (5&nbsp;%) et la TVQ (9,975&nbsp;%) seront calculées et affichées sur vos factures. Laissez vide pour afficher « Non applicable ».
-                        </p>
-                        <div class="grid gap-4 sm:grid-cols-2">
-                            <div class="grid gap-2">
-                                <Label for="no_tps">Numéro TPS</Label>
-                                <Input
-                                    id="no_tps"
-                                    class="mt-1 block w-full"
-                                    v-model="form.no_tps"
-                                    placeholder="ex. 123456789 RT0001"
-                                    autocomplete="off"
-                                />
-                                <InputError class="mt-1" :message="form.errors.no_tps" />
-                            </div>
-                            <div class="grid gap-2">
-                                <Label for="no_tvq">Numéro TVQ</Label>
-                                <Input
-                                    id="no_tvq"
-                                    class="mt-1 block w-full"
-                                    v-model="form.no_tvq"
-                                    placeholder="ex. 1234567890 TQ0001"
-                                    autocomplete="off"
-                                />
-                                <InputError class="mt-1" :message="form.errors.no_tvq" />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div v-if="mustVerifyEmail && !user.email_verified_at">
-                        <p class="mt-2 text-sm text-neutral-800">
-                            Your email address is unverified.
-                            <Link
-                                :href="route('verification.send')"
-                                method="post"
-                                as="button"
-                                class="focus:outline-hidden rounded-md text-sm text-neutral-600 underline hover:text-neutral-900 focus:ring-2 focus:ring-offset-2"
-                            >
-                                Click here to re-send the verification email.
-                            </Link>
-                        </p>
-
-                        <div v-if="status === 'verification-link-sent'" class="mt-2 text-sm font-medium text-green-600">
-                            A new verification link has been sent to your email address.
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-4">
-                        <Button :disabled="form.processing">Save</Button>
-
-                        <TransitionRoot
-                            :show="form.recentlySuccessful"
-                            enter="transition ease-in-out"
-                            enter-from="opacity-0"
-                            leave="transition ease-in-out"
-                            leave-to="opacity-0"
-                        >
-                            <p class="text-sm text-neutral-600">Saved.</p>
-                        </TransitionRoot>
-                    </div>
-                </form>
-            </div>
+                <div class="flex items-center gap-4">
+                    <Button :disabled="form.processing">Enregistrer</Button>
+                    <TransitionRoot :show="form.recentlySuccessful" enter="transition ease-in-out" enter-from="opacity-0" leave="transition ease-in-out" leave-to="opacity-0">
+                        <p class="text-sm text-neutral-600">Enregistré.</p>
+                    </TransitionRoot>
+                </div>
+            </form>
 
             <DeleteUser />
         </SettingsLayout>

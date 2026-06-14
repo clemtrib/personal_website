@@ -2,7 +2,8 @@
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { router } from '@inertiajs/vue3';
-import { reactive } from 'vue';
+import { reactive, watch } from 'vue';
+import RichEditor from '@/components/RichEditor.vue';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -22,6 +23,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 interface Project {
     id: number;
     name: string;
+    customer?: { id: number; tjm: number | null } | null;
 }
 interface User {
     id: number;
@@ -65,6 +67,14 @@ const formData = reactive<TaskFormData>({
     due_date: props.task?.due_date || '',
     user_ids: props.task?.user_ids || [],
     responsible_user_id: props.task?.responsible_user_id?.toString() || '',
+});
+
+// Pré-remplir le taux horaire depuis le client du projet sélectionné
+watch(() => formData.project_id, (id) => {
+    const project = props.projects.find(p => p.id === Number(id));
+    if (project?.customer?.tjm) {
+        formData.hourly_rate = String(project.customer.tjm);
+    }
 });
 
 const handleSubmit = () => {
@@ -123,7 +133,7 @@ const handleCancel = () => router.get('/projects_manager/tasks/');
 
                 <div class="md:col-span-2">
                     <label class="mb-2 block text-gray-700 dark:text-gray-300">Détails</label>
-                    <textarea v-model="formData.details" class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+                    <RichEditor v-model="formData.details" />
                 </div>
 
                 <div>

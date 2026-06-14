@@ -20,7 +20,8 @@ class AuthenticatedSessionController extends Controller
     {
         return Inertia::render('auth/Login', [
             'canResetPassword' => Route::has('password.request'),
-            'status' => $request->session()->get('status'),
+            'canRegister' => filled(env('STRIPE_KEY')) && filled(env('STRIPE_PRICE_STARTER_MONTHLY')),
+            'status' => $request->session()->get('status') ?? $request->session()->get('error'),
         ]);
     }
 

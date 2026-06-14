@@ -27,6 +27,21 @@ class ProfileUpdateRequest extends FormRequest
             ],
             'no_tps' => ['nullable', 'string', 'max:50'],
             'no_tvq' => ['nullable', 'string', 'max:50'],
+            'slug' => ['nullable', 'string', 'max:100', 'alpha_dash', Rule::unique(User::class)->ignore($this->user()->id)],
+            'headline' => ['nullable', 'string', 'max:255'],
+            'bio' => ['nullable', 'string', 'max:2000'],
+            'freelancer_location' => ['nullable', 'string', 'max:255'],
+            'profile_visible' => ['boolean'],
+            'billing_name' => ['nullable', 'string', 'max:255'],
+            'billing_address_line_1' => ['nullable', 'string', 'max:255'],
+            'billing_address_line_2' => ['nullable', 'string', 'max:255'],
+            'billing_zip_code' => ['nullable', 'string', 'max:10'],
+            'billing_city' => ['nullable', 'string', 'max:255'],
+            'billing_province' => ['nullable', 'string', 'max:2'],
+            'billing_country' => ['nullable', 'string', 'max:2'],
+            'billing_phone' => ['nullable', 'string', 'max:50'],
+            'billing_website' => ['nullable', 'string', 'max:255'],
+            'billing_product_name' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

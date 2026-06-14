@@ -3,19 +3,33 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
-import '@vueup/vue-quill/dist/vue-quill.snow.css';
 import { LoaderCircle } from 'lucide-vue-next';
 import { computed } from 'vue';
 import Toast from '../components/Toast.vue';
 
-const props = defineProps({
-    customer: {
-        type: Object,
-        default: () => null,
-    },
-});
+interface Rate {
+    rate: string;
+    effective_date: string;
+}
 
-// Initialisation conditionnelle du formulaire
+const props = defineProps<{
+    customer?: {
+        id?: number;
+        name?: string;
+        company?: string;
+        address_line_1?: string;
+        address_line_2?: string;
+        zip_code?: string;
+        city?: string;
+        province?: string;
+        country?: string;
+        tjm?: string | number;
+        email?: string;
+        emails_cc?: string;
+    } | null;
+    rate_history?: Rate[];
+}>();
+
 const form = useForm({
     name: props.customer?.name || '',
     company: props.customer?.company || '',
@@ -23,27 +37,26 @@ const form = useForm({
     address_line_2: props.customer?.address_line_2 || '',
     zip_code: props.customer?.zip_code || '',
     city: props.customer?.city || '',
-    province: props.customer?.province || '',
-    country: props.customer?.country || '',
+    province: props.customer?.province || 'QC',
+    country: props.customer?.country || 'CA',
     tjm: props.customer?.tjm || '',
     email: props.customer?.email || '',
     emails_cc: props.customer?.emails_cc || '',
 });
 
-// Mode édition seulement si l'expérience existe
 const isEditMode = computed(() => !!props.customer?.id);
 
 const onSubmit = () => {
-    // Utiliser form directement pour PUT/POST
     isEditMode.value
-        ? form.put(route('customers.update', props.customer.id))
-        : form.post(route('customers.store'), {
-              preserveScroll: true,
-              onSuccess: () => form.reset(),
-          });
+        ? form.put(route('customers.update', props.customer!.id))
+        : form.post(route('customers.store'), { preserveScroll: true, onSuccess: () => form.reset() });
 };
 
 const page = usePage();
+
+function formatDate(d: string) {
+    return new Date(d).toLocaleDateString('fr-CA', { year: 'numeric', month: 'long', day: 'numeric' });
+}
 </script>
 
 <template>
@@ -54,159 +67,111 @@ const page = usePage();
         <form @submit.prevent="onSubmit">
             <!-- Email -->
             <div class="mb-4">
-                <Label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Adresse Courriel principale</Label>
-                <Input
-                    id="email"
-                    type="email"
-                    required
-                    tabindex="1"
-                    v-model="form.email"
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                />
+                <Label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Adresse courriel principale</Label>
+                <Input id="email" type="email" required tabindex="1" v-model="form.email"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
                 <p v-if="form.errors.email" class="mt-1 text-sm text-red-600">{{ form.errors.email }}</p>
             </div>
 
             <!-- Emails CC -->
             <div class="mb-4">
-                <Label for="emails_cc" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Adresses Courriel secondaires</Label>
-                <Input
-                    id="emails_cc"
-                    type="text"
-                    tabindex="1"
-                    v-model="form.emails_cc"
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                />
+                <Label for="emails_cc" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Adresses courriel secondaires <span class="text-xs text-gray-400">(séparées par ;)</span></Label>
+                <Input id="emails_cc" type="text" tabindex="2" v-model="form.emails_cc"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
                 <p v-if="form.errors.emails_cc" class="mt-1 text-sm text-red-600">{{ form.errors.emails_cc }}</p>
             </div>
 
-            <!-- Fullname or company -->
+            <!-- Nom -->
             <div class="mb-4">
                 <Label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Nom ou société</Label>
-                <Input
-                    id="name"
-                    type="text"
-                    required
-                    tabindex="1"
-                    v-model="form.name"
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                />
+                <Input id="name" type="text" required tabindex="3" v-model="form.name"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
                 <p v-if="form.errors.name" class="mt-1 text-sm text-red-600">{{ form.errors.name }}</p>
             </div>
 
-            <!-- Company -->
+            <!-- Société -->
             <div class="mb-4">
                 <Label for="company" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Société</Label>
-                <Input
-                    id="company"
-                    type="text"
-                    required
-                    tabindex="1"
-                    v-model="form.company"
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                />
+                <Input id="company" type="text" tabindex="4" v-model="form.company"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
                 <p v-if="form.errors.company" class="mt-1 text-sm text-red-600">{{ form.errors.company }}</p>
             </div>
 
-            <!-- Adresse (ligne 1) -->
+            <!-- Adresse -->
             <div class="mb-4">
                 <Label for="address_line_1" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Adresse (ligne 1)</Label>
-                <Input
-                    id="address_line_1"
-                    type="text"
-                    tabindex="1"
-                    v-model="form.address_line_1"
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                />
-                <p v-if="form.errors.address_line_2" class="mt-1 text-sm text-red-600">{{ form.errors.address_line_1 }}</p>
+                <Input id="address_line_1" type="text" tabindex="5" v-model="form.address_line_1"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
             </div>
 
-            <!-- Adresse (ligne 2) -->
             <div class="mb-4">
                 <Label for="address_line_2" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Adresse (ligne 2)</Label>
-                <Input
-                    id="address_line_2"
-                    type="text"
-                    tabindex="1"
-                    v-model="form.address_line_2"
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                />
-                <p v-if="form.errors.address_line_2" class="mt-1 text-sm text-red-600">{{ form.errors.address_line_2 }}</p>
+                <Input id="address_line_2" type="text" tabindex="6" v-model="form.address_line_2"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
             </div>
 
             <!-- Ville / Province / Code postal -->
             <div class="mb-4 flex flex-col gap-4 md:flex-row">
-                <!-- Ville -->
                 <div class="w-full">
                     <Label for="city" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Ville</Label>
-                    <Input
-                        id="city"
-                        type="text"
-                        tabindex="1"
-                        v-model="form.city"
-                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                    />
-                    <p v-if="form.errors.city" class="mt-1 text-sm text-red-600">{{ form.errors.city }}</p>
+                    <Input id="city" type="text" tabindex="7" v-model="form.city"
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
                 </div>
-
-                <!-- Province -->
                 <div class="w-full">
                     <Label for="province" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Province</Label>
-                    <select
-                        id="province"
-                        v-model="form.province"
-                        class="mt-1 block h-[42px] w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                    >
-                        <option value="QC" selected>Québec</option>
+                    <select id="province" v-model="form.province"
+                        class="mt-1 block h-[42px] w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+                        <option value="QC">Québec</option>
                     </select>
                 </div>
-
-                <!-- Code postal -->
                 <div class="w-full">
                     <Label for="zip_code" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Code postal</Label>
-                    <Input
-                        id="zip_code"
-                        type="text"
-                        tabindex="1"
-                        v-model="form.zip_code"
-                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                    />
-                    <p v-if="form.errors.zip_code" class="mt-1 text-sm text-red-600">{{ form.errors.zip_code }}</p>
+                    <Input id="zip_code" type="text" tabindex="8" v-model="form.zip_code"
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
                 </div>
             </div>
 
             <!-- Pays -->
             <div class="mb-4">
-                <Label for="Country" class="block text-sm font-medium text-gray-700 dark:text-gray-300"> Pays </Label>
-                <select
-                    id="country"
-                    v-model="form.country"
-                    class="mt-1 block h-[42px] w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                >
-                    <option value="CA" selected>Canada</option>
+                <Label for="country" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Pays</Label>
+                <select id="country" v-model="form.country"
+                    class="mt-1 block h-[42px] w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+                    <option value="CA">Canada</option>
                 </select>
             </div>
 
             <!-- Taux horaire -->
             <div class="mb-4">
-                <Label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Taux horaire</Label>
-                <Input
-                    id="tjm"
-                    type="number"
-                    min="0"
-                    step=".25"
-                    required
-                    tabindex="1"
-                    v-model="form.tjm"
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                />
+                <Label for="tjm" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Taux horaire actuel ($/h)</Label>
+                <Input id="tjm" type="number" min="0" step=".25" tabindex="9" v-model="form.tjm"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+                <p class="mt-1 text-xs text-gray-400">Toute modification crée une nouvelle entrée dans l'historique.</p>
                 <p v-if="form.errors.tjm" class="mt-1 text-sm text-red-600">{{ form.errors.tjm }}</p>
             </div>
 
-            <!-- Bouton -->
+            <!-- Historique des taux -->
+            <div v-if="rate_history && rate_history.length > 0" class="mb-6 rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-600 dark:bg-gray-700">
+                <p class="mb-2 text-sm font-medium text-gray-700 dark:text-gray-200">Historique des taux</p>
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="text-left text-xs text-gray-500 dark:text-gray-400">
+                            <th class="pb-1">Date d'entrée en vigueur</th>
+                            <th class="pb-1 text-right">Taux ($/h)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="(r, i) in rate_history" :key="i" class="border-t border-gray-100 dark:border-gray-600">
+                            <td class="py-1 text-gray-600 dark:text-gray-300">{{ formatDate(r.effective_date) }}</td>
+                            <td class="py-1 text-right font-medium">{{ Number(r.rate).toFixed(2) }} $</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
             <div class="mt-6">
-                <Button type="submit" class="mt-2 w-full" tabindex="5" :disabled="form.processing">
+                <Button type="submit" class="mt-2 w-full" tabindex="10" :disabled="form.processing">
                     <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
-                    Envoyer
+                    Enregistrer
                 </Button>
             </div>
         </form>

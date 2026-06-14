@@ -12,6 +12,14 @@ Route::middleware('auth')->group(function () {
     Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('settings/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    Route::get('settings/billing', [ProfileController::class, 'editBilling'])->name('billing.edit');
+    Route::patch('settings/billing', [ProfileController::class, 'updateBilling'])->name('billing.update');
+    Route::post('settings/billing/logo', [ProfileController::class, 'updateLogo'])->name('profile.logo');
+    Route::delete('settings/billing/logo', [ProfileController::class, 'deleteLogo'])->name('profile.logo.delete');
+
+    Route::get('settings/freelancer', [ProfileController::class, 'editFreelancer'])->name('freelancer.edit');
+    Route::patch('settings/freelancer', [ProfileController::class, 'updateFreelancer'])->name('freelancer.update');
+
     Route::get('settings/password', [PasswordController::class, 'edit'])->name('password.edit');
     Route::put('settings/password', [PasswordController::class, 'update'])->name('password.update');
 

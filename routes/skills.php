@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\SkillController;
 
-Route::prefix('dashboard/skills')->middleware(['auth', 'admin'])->group(function () {
+Route::prefix('dashboard/skills')->middleware(['auth', 'subscribed'])->group(function () {
     Route::get('/list', [SkillController::class, 'index'])->name('skills');
     Route::get('/create', function () {
         return Inertia::render('SkillsForm');

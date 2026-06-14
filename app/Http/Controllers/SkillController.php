@@ -19,64 +19,45 @@ class SkillController extends Controller
      */
     public function index(bool $json = true)
     {
-        $skills = Skill::orderBy('order', 'ASC')->get();
-        return Inertia::render('Skills', [
-            'skills' => $skills
-        ]);
+        $skills = Skill::where('user_id', auth()->id())->orderBy('order', 'ASC')->get();
+        return Inertia::render('Skills', ['skills' => $skills]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $validatedData = $request->validate(self::VALIDATION_RULES);
-
         $skill = new Skill();
+        $skill->user_id = auth()->id();
         $skill->label = $validatedData['label'];
         $skill->order = $validatedData['order'];
-
         try {
             $skill->save();
-            $this->forgetCache();
-            return to_route('skills', ['json' => false])->with('success', 'Compétence créé avec succès');
+            $this->forgetCacheIfAdmin();
+            return to_route('skills', ['json' => false])->with('success', 'Compétence créée avec succès');
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function edit(Skill $skill)
     {
-        if (!$skill->exists) {
-            abort(404, "Loisirs non trouvée");
-        }
-        return Inertia::render('SkillsForm', [
-            'skill' => $skill->only(['id', 'label', 'order'])
-        ]);
+        abort_if($skill->user_id !== auth()->id(), 403);
+        return Inertia::render('SkillsForm', ['skill' => $skill->only(['id', 'label', 'order'])]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Skill $skill)
     {
+        abort_if($skill->user_id !== auth()->id(), 403);
         $validatedData = $request->validate(self::VALIDATION_RULES);
-
         try {
             $skill->update($validatedData);
-            $this->forgetCache();
-            return to_route('skills', ['json' => false])->with('success', 'Compétence modifié avec succès');
+            $this->forgetCacheIfAdmin();
+            return to_route('skills', ['json' => false])->with('success', 'Compétence modifiée avec succès');
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
     }
 
-    /**
-     *
-     */
     public function reorder(Request $request)
     {
         try {
@@ -85,29 +66,25 @@ class SkillController extends Controller
                 'skills.*.id' => 'required|exists:skills,id',
                 'skills.*.order' => 'required|integer',
             ]);
-
             foreach ($data['skills'] as $skillData) {
-                Skill::where('id', $skillData['id'])->update(['order' => $skillData['order']]);
+                Skill::where('id', $skillData['id'])->where('user_id', auth()->id())->update(['order' => $skillData['order']]);
             }
-
-            $this->forgetCache();
+            $this->forgetCacheIfAdmin();
             return response()->json(['success' => true]);
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Skill $skill)
     {
+        abort_if($skill->user_id !== auth()->id(), 403);
         try {
             $skill->delete();
-            $this->forgetCache();
-            return to_route('skills', ['json' => false])->with('success', 'Compétence supprimé  avec succès');
+            $this->forgetCacheIfAdmin();
+            return to_route('skills', ['json' => false])->with('success', 'Compétence supprimée avec succès');
         } catch (\Exception $e) {
-            return back()->with('error',  $e->getMessage());
+            return back()->with('error', $e->getMessage());
         }
     }
 }

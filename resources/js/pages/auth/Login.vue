@@ -13,9 +13,8 @@ import { route } from 'ziggy-js';
 defineProps<{
     status?: string;
     canResetPassword: boolean;
+    canRegister: boolean;
 }>();
-
-const hasRegisterRoute = route().has ? route().has('register') : !!route().routes.register;
 
 const form = useForm({
     email: '',
@@ -86,7 +85,7 @@ const submit = () => {
                 </Button>
             </div>
 
-            <div  v-if="hasRegisterRoute" class="text-center text-sm text-muted-foreground">
+            <div v-if="canRegister" class="text-center text-sm text-muted-foreground">
                 Don't have an account?
                 <TextLink :href="route('register')" :tabindex="5">Sign up</TextLink>
             </div>

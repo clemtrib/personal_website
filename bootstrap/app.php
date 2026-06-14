@@ -29,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'subscribed' => \App\Http\Middleware\EnsureSubscribed::class,
             'admin'      => \App\Http\Middleware\EnsureAdmin::class,
+            'onboarded'  => \App\Http\Middleware\EnsureOnboarded::class,
         ]);
     })
     ->withProviders([

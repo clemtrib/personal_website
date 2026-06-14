@@ -40,4 +40,9 @@ class TaskProject extends Model
 	{
 		return $this->tasks()->sum('total_amount');
 	}
+
+	public function scopeForUser($query, int $userId)
+	{
+		return $query->whereHas('customer', fn($q) => $q->where('user_id', $userId));
+	}
 }

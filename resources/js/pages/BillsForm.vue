@@ -36,6 +36,7 @@ onMounted(() => {
 
 const page = usePage();
 const customers = computed(() => page.props.customers);
+const defaultLabel = computed(() => (page.props as any).default_label ?? null);
 
 
 </script>
@@ -51,7 +52,7 @@ const customers = computed(() => page.props.customers);
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
             <div class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 dark:border-sidebar-border md:min-h-min">
-                <BillsForm :customers="customers" />
+                <BillsForm :customers="customers" :default_label="defaultLabel" />
             </div>
         </div>
     </AppLayout>
