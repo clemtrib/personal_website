@@ -1,42 +1,41 @@
 ## Présentation de l'application
 
-Cette application est une **Single Page Application** développée pour présenter mon parcours universitaire et professionnel.  
-Elle inclut plusieurs sections dynamiques que je peux éditer moi-même :  
-**"Hero"**, **"Formation"**, **"Compétences"**, **"Expériences"**, **"Loisirs"** et **"TJM"**.
+Cette application est une **Single Page Application** combinant un site vitrine professionnel et un **SaaS de gestion pour travailleurs autonomes**, accessible sur abonnement Stripe.
 
 ### Fonctionnalités principales
 
-- **Frontoffice** :  
-  - Présentation de mon profil.
+- **Frontoffice** (public) :
+  - Présentation du profil (sections éditables : Hero, Formation, Compétences, Expériences, Loisirs, TJM).
   - Formulaire de contact.
   - Prise de rendez-vous avec génération automatique d'une invitation **Google Meet**.
-  - Génération de mon **CV au format PDF**.
+  - Génération du **CV au format PDF**.
 
-- **Backoffice** (pour usage personnel en tant que travailleur autonome) :  
+- **Abonnement** :
+  - Page de tarification avec deux plans : **Starter 9 $/mois** et **Starter 90 $/an**.
+  - Checkout et portail de gestion via **Stripe**.
+
+- **Backoffice** (réservé aux abonnés) :
   - Gestion des **clients** : créer, modifier, supprimer.
-  - Création de **factures** : export en PDF ou envoi par email au client.
-  - Export **CSV** des factures pour une période donnée.
-  - Tableau de bord synthétique :
-    - Sommes facturées par **année** (3 dernières années).
-    - Sommes facturées par **mois** (13 derniers mois).
+  - Création de **factures** : export PDF, envoi par email avec génération automatique d'un **lien de paiement Stripe**.
+  - Marquage automatique des factures comme payées via webhook Stripe.
+  - Export **CSV** des factures par année.
+  - **Gestionnaire de projets et tâches**.
+  - Tableau de bord : ventes par année et par mois.
+
+### Multi-tenancy
+
+Chaque utilisateur abonné gère ses propres clients, factures et projets de façon isolée.
 
 ### Exemple en ligne
 
-Vous pouvez consulter une version en ligne de l'application à l'adresse suivante :  
-👉 [https://clementtribouillard.com](https://clementtribouillard.com)
-
-Cette instance présente l'ensemble des fonctionnalités, incluant :
-- l'affichage public de mon profil professionnel,
-- le formulaire de contact,
-- la prise de rendez-vous avec génération d’un lien Google Meet,
-- ainsi que l'espace d'administration privé utilisé pour la gestion des factures et des contenus.
+[https://clementtribouillard.com](https://clementtribouillard.com)
 
 ### Aperçu visuel
 
-Vous pouvez consulter des captures d’écran [ici](https://clementtribouillard.com/screenshoots).
+Captures d'écran disponibles sur [https://clementtribouillard.com/screenshoots](https://clementtribouillard.com/screenshoots).
 
-![Frontoffice - Hero](./public/screenshoots/001_frontoffice_hero.png)  
-![Frontoffice - Prendre rendez-vous avec Google Meet](./public/screenshoots/002_frontoffice_meet.png)  
+![Frontoffice - Hero](./public/screenshoots/001_frontoffice_hero.png)
+![Frontoffice - Prendre rendez-vous avec Google Meet](./public/screenshoots/002_frontoffice_meet.png)
 ![Backoffice - Dashboard](./public/screenshoots/101_backoffice_dashboard.png)
 
 ---
@@ -48,44 +47,32 @@ Vous pouvez consulter des captures d’écran [ici](https://clementtribouillard.
 composer run dev
 ```
 
-### Déploiement en production
+### Variables d'environnement Stripe
+
+Ajouter dans `.env` :
+
+```env
+STRIPE_KEY=pk_live_...
+STRIPE_SECRET=sk_live_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+CASHIER_CURRENCY=cad
+CASHIER_CURRENCY_LOCALE=fr_CA
+STRIPE_PRICE_STARTER_MONTHLY=price_...
+STRIPE_PRICE_STARTER_ANNUAL=price_...
+```
+
+Créer les deux prix dans le [dashboard Stripe](https://dashboard.stripe.com), puis configurer les webhooks vers :
+- `POST /api/stripe/webhook` — paiement de factures
+- `POST /api/stripe/cashier-webhook` — gestion des abonnements
+
+---
+
+## Déploiement en production
 
 ```bash
 npm install
 npm run build
-composer artisan migrate
+php artisan migrate
 ```
 
-💡 Si vous n'avez pas accès SSH à votre serveur, vous pouvez utiliser le script présent dans .github/workflows/deploy.yml pour automatiser le déploiement.
-
----
-
-## About Laravel
-
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-### Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
-
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-### Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-### License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Sans accès SSH, utiliser le workflow GitHub Actions : `.github/workflows/deploy.yml`.

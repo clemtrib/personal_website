@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Contact;
 use App\Models\TaskProject;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
 class Customer extends Model
@@ -14,6 +15,7 @@ class Customer extends Model
      * @var list<string>
      */
     protected $fillable = [
+        'user_id',
         'name',
         'company',
         'address_line_1',
@@ -45,6 +47,11 @@ class Customer extends Model
             'created_at' => 'datetime',
             'updated_at' => 'datetime',
         ];
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function contacts()

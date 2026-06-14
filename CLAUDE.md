@@ -1,0 +1,104 @@
+# CLAUDE.md
+
+Contexte du projet pour Claude Code. Ce fichier décrit l'application, sa stack et les conventions à respecter.
+
+## Vue d'ensemble
+
+Application web multi-tenant combinant :
+- Un **site vitrine** (SPA publique) présentant le parcours de Clément Tribouillard.
+- Un **SaaS de gestion freelance** — facturation, clients, projets, tâches — accessible sur abonnement Stripe.
+
+Version en ligne : https://clementtribouillard.com
+
+## Stack technique
+
+- **Backend** : Laravel (PHP) + Laravel Cashier (Stripe)
+- **Frontend** : SPA — Vue.js + Vite + Inertia.js
+- **Build** : npm / Vite
+- **Dépendances** : Composer (PHP), npm (JS)
+- **PDF** : génération de CV et de factures (barryvdh/laravel-dompdf)
+- **Paiements** : Stripe — abonnements (Cashier) + Payment Links (paiement de factures)
+- **Intégrations externes** : Google Meet (génération automatique d'invitations lors de la prise de rendez-vous)
+- **Déploiement** : GitHub Actions (`.github/workflows/deploy.yml`) pour les serveurs sans accès SSH
+
+## Architecture fonctionnelle
+
+### Frontoffice (public)
+- Présentation du profil (sections éditables : Hero, Formation, Compétences, Expériences, Loisirs, TJM)
+- Formulaire de contact
+- Prise de rendez-vous avec génération d'un lien Google Meet
+- Génération du CV au format PDF
+
+### Abonnement (auth + non-abonné)
+- Page de tarification `/subscription/pricing` : plans Starter mensuel (9 $/mois) et annuel (90 $/an)
+- Checkout Stripe (`/subscription/checkout`)
+- Page de succès post-souscription
+- Portail de gestion de l'abonnement (Stripe Billing Portal)
+
+### Backoffice (auth + abonné)
+Protégé par le middleware `EnsureSubscribed` — redirige vers la page de tarification si pas d'abonnement actif.
+
+- Gestion des clients : créer, modifier, supprimer (scopé par utilisateur)
+- Création de factures : export PDF ou envoi par email au client
+  - À l'envoi, un **Stripe Payment Link** est automatiquement généré et inclus dans le mail
+- Export CSV des factures sur une période donnée
+- Gestionnaire de projets et tâches
+- Tableau de bord :
+  - Sommes facturées par année (3 dernières années)
+  - Sommes facturées par mois (13 derniers mois)
+
+### Paiement de factures (public)
+- Page de confirmation `/pay/{hash}/confirm` accessible par le client après paiement Stripe
+- Webhook `POST /api/stripe/webhook` : marque la facture comme payée à la réception de `checkout.session.completed`
+
+## Multi-tenancy
+
+Toutes les données métier (clients, factures, projets) sont scopées par `user_id`. Chaque utilisateur ne voit et ne peut modifier que ses propres données. Les contrôleurs utilisent `abort_if($model->user_id !== auth()->id(), 403)` pour les mutations.
+
+## Contenu éditable
+
+Les sections suivantes sont gérées dynamiquement et modifiables via le backoffice : **Hero, Formation, Compétences, Expériences, Loisirs, TJM**.
+
+## Variables d'environnement Stripe
+
+```env
+STRIPE_KEY=pk_live_...
+STRIPE_SECRET=sk_live_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+CASHIER_CURRENCY=cad
+CASHIER_CURRENCY_LOCALE=fr_CA
+STRIPE_PRICE_STARTER_MONTHLY=price_...
+STRIPE_PRICE_STARTER_ANNUAL=price_...
+```
+
+Les webhooks Stripe doivent pointer vers :
+- `/api/stripe/webhook` — paiement de factures
+- `/api/stripe/cashier-webhook` — événements d'abonnement (Cashier)
+
+## Commandes
+
+### Développement
+```bash
+# Créer le fichier .env à la racine du projet au préalable
+composer run dev
+```
+
+### Déploiement / production
+```bash
+npm install
+npm run build
+php artisan migrate
+```
+
+## Conventions et préférences
+
+- Privilégier les solutions natives Laravel / Vue plutôt que d'ajouter de nouvelles dépendances.
+- Code et commentaires : le projet est bilingue (interface FR, doc partiellement EN). Garder le français pour les contenus métier.
+- Respecter la séparation frontoffice (public) / abonnement / backoffice (abonné).
+- Toute nouvelle ressource métier doit inclure `user_id` et être scopée dans les controllers.
+- Migrations versionnées via Laravel ; ne pas modifier le schéma directement en base.
+
+## Liens
+
+- Production : https://clementtribouillard.com
+- Captures d'écran : https://clementtribouillard.com/screenshoots

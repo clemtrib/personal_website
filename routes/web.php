@@ -1,12 +1,15 @@
 <?php
 
 use App\Http\Controllers\{
+    BillPaymentController,
     DashboardController,
+    LegalController,
     OvhController,
     SPAController,
     GoogleAuthController,
     ContactController,
     ProjectController,
+    SubscriptionController,
     TaskDashboardController,
     TaskController,
     TaskMessageController,
@@ -24,16 +27,22 @@ Route::get('/', [SPAController::class, 'load'])->name('home');
 
 Route::get('/download', [SPAController::class, 'download'])->name('cv.download');
 
-Route::prefix('dashboard')->middleware(['auth', 'verified'])->group(function () {
+Route::prefix('dashboard')->middleware(['auth', 'verified', 'subscribed'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/clear-cache', [DashboardController::class, 'clearCache'])->name('dashboard.cache');
     Route::get('/clear-timeslots-table', [DashboardController::class, 'clearTimeslotsTable'])->name('dashboard.clearTimeslotsTable');
 });
 
-Route::get('dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
-
 require __DIR__ . '/settings.php';
 require __DIR__ . '/auth.php';
+
+/* Abonnements Stripe */
+Route::prefix('subscription')->middleware(['auth', 'verified'])->group(function () {
+    Route::get('/pricing', [SubscriptionController::class, 'pricing'])->name('subscription.pricing');
+    Route::post('/checkout', [SubscriptionController::class, 'checkout'])->name('subscription.checkout');
+    Route::get('/success', [SubscriptionController::class, 'success'])->name('subscription.success');
+    Route::get('/portal', [SubscriptionController::class, 'portal'])->name('subscription.portal');
+});
 
 /* CRUD */
 require __DIR__ . '/messages.php';
@@ -47,7 +56,7 @@ require __DIR__ . '/customers.php';
 require __DIR__ . '/bills.php';
 
 /** TASKS MANAGER */
-Route::prefix('projects_manager')->middleware(['auth', 'verified'])->group(function () {
+Route::prefix('projects_manager')->middleware(['auth', 'verified', 'subscribed'])->group(function () {
 	// Dashboard
 	Route::get('/dashboard', [TaskDashboardController::class, 'index'])->name('projects_manager.dashboard');
 
@@ -113,6 +122,13 @@ Route::prefix('deploy')->group(function () {
     Route::get('/clear-cache', [OvhController::class, 'clearCache']);
     Route::get('/storage-link', [OvhController::class, 'storageLink']);
 });
+
+/* Page publique de confirmation de paiement */
+Route::get('/pay/{hash}/confirm', [BillPaymentController::class, 'confirm'])->name('bills.paymentConfirm');
+
+/* Pages légales */
+Route::get('/conditions-utilisation', [LegalController::class, 'terms'])->name('legal.terms');
+Route::get('/politique-confidentialite', [LegalController::class, 'privacy'])->name('legal.privacy');
 
 Route::get('/google/redirect', [GoogleAuthController::class, 'redirect']);
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');

@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\WorkExperienceController;
 
-Route::prefix('dashboard/experiences')->middleware('auth')->group(function () {
+Route::prefix('dashboard/experiences')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/list', [WorkExperienceController::class, 'index'])->name('experiences');
     Route::get('/create', function () { return Inertia::render('WorkExperiencesForm'); })->name('experiences.create');
     Route::post('/create', [WorkExperienceController::class, 'store'])->name('experiences.store');

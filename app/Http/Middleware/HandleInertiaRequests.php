@@ -43,7 +43,11 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
-                'user' => $request->user(),
+                'user'       => $request->user(),
+                'is_admin'   => $request->user()?->isAdmin() ?? false,
+                'subscribed' => $request->user()?->subscribed('default') ?? false,
+                'on_trial'   => $request->user()?->onGenericTrial() ?? false,
+                'trial_ends_at' => $request->user()?->trial_ends_at?->toDateString(),
             ],
             'flash' => [
                 'success' => fn() => $request->session()->get('success'),

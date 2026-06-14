@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
-import { AlertTriangle, Download, Eraser, Paperclip } from 'lucide-vue-next';
+import { AlertTriangle, Check, Copy, Download, Eraser, Link, Paperclip } from 'lucide-vue-next';
 import { ref } from 'vue';
 import Pager from '../components/Pager.vue';
 
@@ -20,6 +20,7 @@ const props = defineProps<{
             is_paid: boolean;
             is_overdue: boolean;
             bill_date_display: string;
+            stripe_payment_link: string | null;
         }>;
         current_page: number;
         last_page: number;
@@ -66,6 +67,13 @@ const debouncedApply = () => {
 
 const openDeleteModal = (id: number) => {
     emit('open-delete-modal', id);
+};
+
+const copiedId = ref<number | null>(null);
+const copyPaymentLink = (billId: number, url: string) => {
+    navigator.clipboard.writeText(url);
+    copiedId.value = billId;
+    setTimeout(() => (copiedId.value = null), 2000);
 };
 
 // Toggle du statut de paiement
@@ -179,6 +187,24 @@ const togglePaymentStatus = (billId: number, currentStatus: boolean) => {
                             class="flex items-center gap-2 rounded-lg bg-blue-100 px-3 py-2 text-sm transition hover:bg-blue-200 dark:bg-blue-900/30 dark:hover:bg-blue-900/50"
                         >
                             <Paperclip class="h-4 w-4" />Envoyer par email
+                        </a>
+                        <button
+                            v-if="bill.stripe_payment_link"
+                            @click="copyPaymentLink(bill.id, bill.stripe_payment_link)"
+                            class="flex items-center gap-2 rounded-lg bg-green-100 px-3 py-2 text-sm transition hover:bg-green-200 dark:bg-green-900/30 dark:hover:bg-green-900/50"
+                            :title="bill.stripe_payment_link"
+                        >
+                            <Check v-if="copiedId === bill.id" class="h-4 w-4 text-green-600" />
+                            <Copy v-else class="h-4 w-4" />
+                            {{ copiedId === bill.id ? 'Copié !' : 'Lien de paiement' }}
+                        </button>
+                        <a
+                            v-if="bill.stripe_payment_link"
+                            :href="bill.stripe_payment_link"
+                            target="_blank"
+                            class="flex items-center gap-2 rounded-lg bg-green-100 px-3 py-2 text-sm transition hover:bg-green-200 dark:bg-green-900/30 dark:hover:bg-green-900/50"
+                        >
+                            <Link class="h-4 w-4" /> Payer
                         </a>
                         <button
                             @click="openDeleteModal(bill.id)"

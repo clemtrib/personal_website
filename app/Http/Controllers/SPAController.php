@@ -20,7 +20,7 @@ class SPAController extends Controller
 
     public function load()
     {
-        $seo = (Page::where('page_slug', 'home')->first())->page_seo;
+        $seo = Page::where('page_slug', 'home')->first()?->page_seo ?? [];
         return Inertia::render('Welcome')->withViewData([
             "meta" => [
                 "description" => $seo['description'] ?? '',

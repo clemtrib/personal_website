@@ -16,9 +16,11 @@ interface Props {
     mustVerifyEmail: boolean;
     status?: string;
     className?: string;
+    no_tps?: string | null;
+    no_tvq?: string | null;
 }
 
-defineProps<Props>();
+const props = defineProps<Props>();
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -33,6 +35,8 @@ const user = page.props.auth.user as User;
 const form = useForm({
     name: user.name,
     email: user.email,
+    no_tps: props.no_tps ?? '',
+    no_tvq: props.no_tvq ?? '',
 });
 
 const submit = () => {
@@ -67,6 +71,37 @@ const submit = () => {
                             placeholder="Email address"
                         />
                         <InputError class="mt-2" :message="form.errors.email" />
+                    </div>
+
+                    <div class="border-t pt-4">
+                        <p class="mb-3 text-sm font-medium">Taxes (facturation)</p>
+                        <p class="mb-4 text-xs text-muted-foreground">
+                            Si ces numéros sont renseignés, la TPS (5&nbsp;%) et la TVQ (9,975&nbsp;%) seront calculées et affichées sur vos factures. Laissez vide pour afficher « Non applicable ».
+                        </p>
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div class="grid gap-2">
+                                <Label for="no_tps">Numéro TPS</Label>
+                                <Input
+                                    id="no_tps"
+                                    class="mt-1 block w-full"
+                                    v-model="form.no_tps"
+                                    placeholder="ex. 123456789 RT0001"
+                                    autocomplete="off"
+                                />
+                                <InputError class="mt-1" :message="form.errors.no_tps" />
+                            </div>
+                            <div class="grid gap-2">
+                                <Label for="no_tvq">Numéro TVQ</Label>
+                                <Input
+                                    id="no_tvq"
+                                    class="mt-1 block w-full"
+                                    v-model="form.no_tvq"
+                                    placeholder="ex. 1234567890 TQ0001"
+                                    autocomplete="off"
+                                />
+                                <InputError class="mt-1" :message="form.errors.no_tvq" />
+                            </div>
+                        </div>
                     </div>
 
                     <div v-if="mustVerifyEmail && !user.email_verified_at">

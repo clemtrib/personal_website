@@ -11,6 +11,7 @@ use App\Services\BillPdfService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Stripe\StripeClient;
 
 class BillController extends Controller
 {
@@ -29,6 +30,7 @@ class BillController extends Controller
     public function index(Request $request)
     {
         $bills = Bill::query()
+            ->where('user_id', auth()->id())
             ->where('is_cancelled', 0)
             ->when($request->customer, function ($query, $customer) {
                 $query->where('customer_id', $customer);
@@ -42,11 +44,15 @@ class BillController extends Controller
             })
             ->orderBy('id', 'DESC')
             ->paginate(10);
+
+        $bills->getCollection()->transform(fn($b) => array_merge($b->toArray(), [
+            'stripe_payment_link' => $b->stripe_payment_link,
+        ]));
+
         return Inertia::render('Bills', [
-            'customers' => Customer::orderBy('name', 'ASC')->get(['id', 'name']),
+            'customers' => Customer::where('user_id', auth()->id())->orderBy('name', 'ASC')->get(['id', 'name']),
             'filters' => $request->only(['customer', 'id', 'start_date', 'end_date']),
             'bills' => $bills,
-
         ]);
     }
 
@@ -55,13 +61,9 @@ class BillController extends Controller
      */
     public function create()
     {
-
-        return Inertia::render(
-            'BillsForm',
-            [
-                'customers' => Customer::orderBy('name', 'ASC')->get()
-            ]
-        );
+        return Inertia::render('BillsForm', [
+            'customers' => Customer::where('user_id', auth()->id())->orderBy('name', 'ASC')->get()
+        ]);
     }
 
     /**
@@ -81,6 +83,7 @@ class BillController extends Controller
         try {
 
             $bill = new Bill();
+            $bill->user_id = auth()->id();
             $bill->customer_id = $customer->id;
             $bill->hash = $hash;
             $bill->start_date = $validatedData['date_range'][0];
@@ -104,12 +107,13 @@ class BillController extends Controller
             $bill->customer_city = $customer->city ?? '';
             $bill->customer_province = $customer->province ?? '';
             $bill->customer_country = $customer->country ?? '';
+            $user = auth()->user();
             $bill->subtotal = $validatedData['hours'] * $customer->tjm;
-            $bill->id_tps = getenv('NO_TPS') ?? null;
-            $bill->id_tvq = getenv('NO_TVQ') ?? null;
-            $bill->tps = $bill->id_tps && $bill->id_tvq ? $bill->subtotal * 0.05 : null;
-            $bill->tvq = $bill->id_tps && $bill->id_tvq  ? $bill->subtotal * 0.09975 : null;
-            $bill->total = $bill->subtotal + $bill->tps + $bill->tvq;
+            $bill->id_tps = $user->no_tps ?: null;
+            $bill->id_tvq = $user->no_tvq ?: null;
+            $bill->tps = $bill->id_tps && $bill->id_tvq ? round($bill->subtotal * 0.05, 2) : null;
+            $bill->tvq = $bill->id_tps && $bill->id_tvq ? round($bill->subtotal * 0.09975, 2) : null;
+            $bill->total = $bill->subtotal + ($bill->tps ?? 0) + ($bill->tvq ?? 0);
             $bill->save();
 
             $billDetail = new BillDetail();
@@ -131,6 +135,7 @@ class BillController extends Controller
      */
     public function downloadInvoice(Bill $bill, BillPdfService $pdfService)
     {
+        abort_if($bill->user_id !== auth()->id(), 403);
         $pdfPath = $pdfService->generate($bill);
 
         // Pour afficher dans le navigateur :
@@ -149,8 +154,35 @@ class BillController extends Controller
      */
     public function sendByMail(Bill $bill, BillPdfService $pdfService)
     {
+        abort_if($bill->user_id !== auth()->id(), 403);
         $bill->is_send = true;
+
         try {
+            // Générer un lien de paiement Stripe si pas encore créé
+            if (!$bill->stripe_payment_link && env('STRIPE_SECRET') && !str_contains(env('STRIPE_SECRET'), 'placeholder')) {
+                $stripe = new StripeClient(env('STRIPE_SECRET'));
+
+                $paymentLink = $stripe->paymentLinks->create([
+                    'line_items' => [[
+                        'price_data' => [
+                            'currency' => 'cad',
+                            'unit_amount' => (int) ($bill->total * 100),
+                            'product_data' => [
+                                'name' => 'Facture #' . $bill->id . ' — ' . $bill->customer_name,
+                            ],
+                        ],
+                        'quantity' => 1,
+                    ]],
+                    'metadata' => ['bill_id' => $bill->id],
+                    'after_completion' => [
+                        'type' => 'redirect',
+                        'redirect' => ['url' => route('bills.paymentConfirm', $bill->hash)],
+                    ],
+                ]);
+
+                $bill->stripe_payment_link = $paymentLink->url;
+            }
+
             $pdfPath = $pdfService->generate($bill);
             $r = Mail::to($bill->customer->email);
             if ($bill->customer->emails_cc) {
@@ -174,6 +206,7 @@ class BillController extends Controller
      */
     public function isPaid(Bill $bill)
     {
+        abort_if($bill->user_id !== auth()->id(), 403);
         $bill->is_paid = true;
         try {
             $bill->save();
@@ -188,6 +221,7 @@ class BillController extends Controller
      */
     public function destroy(Bill $bill)
     {
+        abort_if($bill->user_id !== auth()->id(), 403);
         $bill->is_cancelled = true;
         try {
             $bill->save();
@@ -202,6 +236,7 @@ class BillController extends Controller
      */
     public function togglePayment(Request $request, Bill $bill)
     {
+        abort_if($bill->user_id !== auth()->id(), 403);
         $bill->is_paid = $request->boolean('is_paid');
 
         try {
@@ -218,6 +253,7 @@ class BillController extends Controller
     public function exportYearlyCsv(Request $request, $year)
     {
         $bills = Bill::query()
+            ->where('user_id', auth()->id())
             ->where('is_cancelled', 0)
             ->whereYear('created_at', $year)
             ->select(['id', 'customer_name', 'customer_company', 'subtotal', 'tps', 'tvq', 'total'])

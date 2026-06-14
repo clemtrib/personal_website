@@ -34,7 +34,11 @@ class BillMailable extends Mailable
     {
         return $this->subject(sprintf('Votre facture #%d', $this->bill->id))
             ->view('email.bill')->with([
-                'name' => $this->bill->customer_name,
+                'name'         => $this->bill->customer_name,
+                'billId'       => $this->bill->id,
+                'total'        => number_format($this->bill->total, 2),
+                'paymentLink'  => $this->bill->stripe_payment_link,
+                'providerName' => $this->bill->provider_name,
             ])
             ->attach($this->pdfPath, [
                 'as' =>  htmlspecialchars($this->str_ascii(sprintf('facture_%d_%s_%s', $this->bill->id, $this->bill->provider_name, $this->bill->customer_name))) . '.pdf',

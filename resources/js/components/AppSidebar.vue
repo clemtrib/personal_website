@@ -18,8 +18,10 @@ import {
     Gauge,
     GraduationCap,
     LayoutGrid,
+    Lock,
     Mail,
     Receipt,
+    ScrollText,
     User,
     Users,
 } from 'lucide-vue-next';
@@ -125,6 +127,16 @@ const footerNavItems: NavItem[] = [
         title: 'Website',
         href: 'https://www.clementtribouillard.com',
         icon: Earth,
+    },
+    {
+        title: 'CGU',
+        href: '/conditions-utilisation',
+        icon: ScrollText,
+    },
+    {
+        title: 'Confidentialité',
+        href: '/politique-confidentialite',
+        icon: Lock,
     },
 ];
 </script>

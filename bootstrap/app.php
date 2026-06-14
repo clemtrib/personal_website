@@ -23,6 +23,13 @@ return Application::configure(basePath: dirname(__DIR__))
             StartSession::class,
             ShareErrorsFromSession::class,
         ]);
+        $middleware->validateCsrfTokens(except: [
+            'api/stripe/*',
+        ]);
+        $middleware->alias([
+            'subscribed' => \App\Http\Middleware\EnsureSubscribed::class,
+            'admin'      => \App\Http\Middleware\EnsureAdmin::class,
+        ]);
     })
     ->withProviders([
         FlashServiceProvider::class,

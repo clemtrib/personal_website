@@ -1,0 +1,110 @@
+<script setup lang="ts">
+import { Head, useForm } from '@inertiajs/vue3';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { type BreadcrumbItem } from '@/types';
+import { Check, CreditCard, Zap } from 'lucide-vue-next';
+
+const props = defineProps<{
+    isSubscribed: boolean;
+    trialDaysLeft: number | null;
+    plan: string | null;
+    plans: Array<{
+        id: string;
+        name: string;
+        interval: string;
+        price: number;
+        price_id: string;
+        features: string[];
+    }>;
+}>();
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Abonnement', href: route('subscription.pricing') },
+    { title: 'Tarifs' },
+];
+
+const form = useForm({ price_id: '' });
+
+function subscribe(priceId: string) {
+    form.price_id = priceId;
+    form.post(route('subscription.checkout'));
+}
+</script>
+
+<template>
+    <Head title="Tarifs" />
+
+    <AppLayout :breadcrumbs="breadcrumbs">
+        <div class="flex flex-col gap-6 p-6">
+
+            <div v-if="isSubscribed" class="rounded-xl border border-green-500/30 bg-green-500/10 p-4">
+                <p class="text-green-400 font-medium flex items-center gap-2">
+                    <Check class="h-4 w-4" />
+                    Votre abonnement est actif.
+                    <a :href="route('subscription.portal')" class="underline hover:text-green-300">Gérer mon abonnement</a>
+                </p>
+            </div>
+
+            <div v-else-if="trialDaysLeft !== null" class="rounded-xl border border-yellow-500/30 bg-yellow-500/10 p-4">
+                <p class="text-yellow-400 font-medium flex items-center gap-2">
+                    <Zap class="h-4 w-4" />
+                    Période d'essai : il vous reste <strong>{{ trialDaysLeft }} jour{{ trialDaysLeft > 1 ? 's' : '' }}</strong>. Souscrivez avant la fin pour garder l'accès.
+                </p>
+            </div>
+
+            <div class="text-center">
+                <h1 class="text-3xl font-bold tracking-tight">Choisissez votre plan</h1>
+                <p class="mt-2 text-muted-foreground">Accédez à tous les outils dont vous avez besoin pour gérer votre activité freelance.</p>
+            </div>
+
+            <div class="grid gap-6 md:grid-cols-2 max-w-3xl mx-auto w-full">
+                <div
+                    v-for="plan in plans"
+                    :key="plan.id"
+                    class="relative flex flex-col rounded-xl border p-6 gap-4"
+                    :class="plan.interval === 'year' ? 'border-primary shadow-lg' : 'border-sidebar-border/70 dark:border-sidebar-border'"
+                >
+                    <div v-if="plan.interval === 'year'" class="absolute -top-3 left-1/2 -translate-x-1/2">
+                        <span class="bg-primary text-primary-foreground text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1">
+                            <Zap class="h-3 w-3" /> Meilleure valeur
+                        </span>
+                    </div>
+
+                    <div>
+                        <h2 class="text-xl font-semibold">{{ plan.name }}</h2>
+                        <p class="text-muted-foreground text-sm">{{ plan.interval === 'month' ? 'Facturation mensuelle' : 'Facturation annuelle' }}</p>
+                    </div>
+
+                    <div class="flex items-baseline gap-1">
+                        <span class="text-4xl font-bold">{{ plan.price }}$</span>
+                        <span class="text-muted-foreground">/ {{ plan.interval === 'month' ? 'mois' : 'an' }}</span>
+                    </div>
+
+                    <ul class="flex flex-col gap-2 flex-1">
+                        <li
+                            v-for="feature in plan.features"
+                            :key="feature"
+                            class="flex items-center gap-2 text-sm"
+                        >
+                            <Check class="h-4 w-4 text-green-400 flex-shrink-0" />
+                            {{ feature }}
+                        </li>
+                    </ul>
+
+                    <button
+                        :disabled="form.processing || isSubscribed"
+                        @click="subscribe(plan.price_id)"
+                        class="mt-2 flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2 font-medium transition-colors"
+                        :class="plan.interval === 'year'
+                            ? 'bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50'
+                            : 'border border-sidebar-border/70 hover:bg-accent disabled:opacity-50'"
+                    >
+                        <CreditCard class="h-4 w-4" />
+                        {{ isSubscribed ? 'Déjà abonné' : 'Commencer' }}
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </AppLayout>
+</template>

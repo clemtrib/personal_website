@@ -25,6 +25,8 @@ class ProfileUpdateRequest extends FormRequest
                 'max:255',
                 Rule::unique(User::class)->ignore($this->user()->id),
             ],
+            'no_tps' => ['nullable', 'string', 'max:50'],
+            'no_tvq' => ['nullable', 'string', 'max:50'],
         ];
     }
 }

@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\BillController;
 
-Route::prefix('dashboard/bills')->middleware('auth')->group(function () {
+Route::prefix('dashboard/bills')->middleware(['auth', 'subscribed'])->group(function () {
     Route::get('/list', [BillController::class, 'index'])->name('bills');
     Route::get('/create', [BillController::class, 'create'])->name('bills.create');
     Route::post('/create', [BillController::class, 'store'])->name('bills.store');

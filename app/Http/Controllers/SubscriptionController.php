@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Inertia\Inertia;
+use Illuminate\Http\Request;
+
+class SubscriptionController extends Controller
+{
+    /**
+     * Page de tarification (accessible sans abonnement actif)
+     */
+    public function pricing()
+    {
+        $user = auth()->user();
+        $isSubscribed = $user?->subscribed('default') ?? false;
+        $subscription = $user?->subscription('default');
+        $trialEndsAt = $user?->trial_ends_at;
+        $trialDaysLeft = $trialEndsAt && $trialEndsAt->isFuture()
+            ? (int) now()->diffInDays($trialEndsAt, false)
+            : null;
+
+        return Inertia::render('Subscription/Pricing', [
+            'isSubscribed'  => $isSubscribed,
+            'trialDaysLeft' => $trialDaysLeft,
+            'plan' => $subscription?->stripe_price ?? null,
+            'plans' => [
+                [
+                    'id' => 'starter_monthly',
+                    'name' => 'Starter',
+                    'interval' => 'month',
+                    'price' => 9,
+                    'price_id' => env('STRIPE_PRICE_STARTER_MONTHLY'),
+                    'features' => [
+                        'Gestion clients illimitée',
+                        'Facturation avec export PDF',
+                        'Envoi de factures par email',
+                        'Gestionnaire de projets & tâches',
+                        'Tableau de bord analytique',
+                    ],
+                ],
+                [
+                    'id' => 'starter_annual',
+                    'name' => 'Starter',
+                    'interval' => 'year',
+                    'price' => 90,
+                    'price_id' => env('STRIPE_PRICE_STARTER_ANNUAL'),
+                    'features' => [
+                        'Gestion clients illimitée',
+                        'Facturation avec export PDF',
+                        'Envoi de factures par email',
+                        'Gestionnaire de projets & tâches',
+                        'Tableau de bord analytique',
+                        '2 mois offerts',
+                    ],
+                ],
+            ],
+        ]);
+    }
+
+    /**
+     * Redirige vers le Stripe Checkout
+     */
+    public function checkout(Request $request)
+    {
+        $request->validate([
+            'price_id' => 'required|string',
+        ]);
+
+        $user = $request->user();
+
+        $checkout = $user->newSubscription('default', $request->price_id)
+            ->checkout([
+                'success_url' => route('subscription.success') . '?session_id={CHECKOUT_SESSION_ID}',
+                'cancel_url' => route('subscription.pricing'),
+            ]);
+
+        return Inertia::location($checkout->url);
+    }
+
+    /**
+     * Page de succès après souscription
+     */
+    public function success(Request $request)
+    {
+        return Inertia::render('Subscription/Success');
+    }
+
+    /**
+     * Portail de gestion de facturation Stripe
+     */
+    public function portal(Request $request)
+    {
+        return $request->user()->redirectToBillingPortal(route('subscription.pricing'));
+    }
+}

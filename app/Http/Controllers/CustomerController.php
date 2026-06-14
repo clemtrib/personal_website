@@ -29,6 +29,7 @@ class CustomerController extends Controller
     public function index(Request $request)
     {
         $customers = Customer::query()
+            ->where('user_id', auth()->id())
             ->when($request->search, function ($query, $search) {
                 $query->where('name', 'LIKE', "%{$search}%");
             })
@@ -49,6 +50,7 @@ class CustomerController extends Controller
         $validatedData = $request->validate(self::VALIDATION_RULES);
 
         $customer = new Customer();
+        $customer->user_id = auth()->id();
         $customer->name = $validatedData['name'];
         $customer->company = $validatedData['company'];
         $customer->address_line_1 = $validatedData['address_line_1'];
@@ -74,9 +76,7 @@ class CustomerController extends Controller
      */
     public function edit(Customer $customer)
     {
-        if (!$customer->exists) {
-            abort(404, "Client non trouvée");
-        }
+        abort_if($customer->user_id !== auth()->id(), 403);
         return Inertia::render('CustomersForm', [
             'customer' => $customer->only(['id', 'name', 'company', 'address_line_1', 'address_line_2', 'zip_code', 'city', 'province', 'country', 'tjm', 'email', 'emails_cc'])
         ]);
@@ -87,6 +87,7 @@ class CustomerController extends Controller
      */
     public function update(Request $request, Customer $customer)
     {
+        abort_if($customer->user_id !== auth()->id(), 403);
         $validatedData = $request->validate(self::VALIDATION_RULES);
         try {
             $customer->update($validatedData);
@@ -101,6 +102,7 @@ class CustomerController extends Controller
      */
     public function destroy(Customer $customer)
     {
+        abort_if($customer->user_id !== auth()->id(), 403);
         try {
             $customer->delete();
             return to_route('customers')->with('success', 'Client supprimé  avec succès');

@@ -14,6 +14,7 @@ class Bill extends Model
      * @var list<string>
      */
     protected $fillable = [
+        'user_id',
         'start_date',
         'end_date',
         'hash',
@@ -45,6 +46,8 @@ class Bill extends Model
         'is_paid',
         'is_send',
         'is_cancelled',
+        'stripe_payment_link',
+        'stripe_payment_intent_id',
     ];
 
     /**

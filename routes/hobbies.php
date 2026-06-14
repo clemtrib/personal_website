@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\HobbyController;
 
-Route::prefix('dashboard/hobbies')->middleware('auth')->group(function () {
+Route::prefix('dashboard/hobbies')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/list', [HobbyController::class, 'index'])->name('hobbies');
     Route::get('/create', function () {
         return Inertia::render('HobbiesForm');

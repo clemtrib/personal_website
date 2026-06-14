@@ -46,6 +46,11 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
+        // 14 jours d'essai gratuit avant de souscrire
+        $user->createOrGetStripeCustomer();
+        $user->trial_ends_at = now()->addDays(14);
+        $user->save();
+
         return to_route('dashboard');
     }
 }

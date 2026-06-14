@@ -25,7 +25,8 @@ class DashboardController extends Controller
     public function index()
     {
 
-        $allBills = Bill::where('is_cancelled', 0)
+        $allBills = Bill::where('user_id', auth()->id())
+            ->where('is_cancelled', 0)
             ->orderByDesc('created_at')
             ->get();
 
@@ -60,7 +61,8 @@ class DashboardController extends Controller
         $last13Months = $last13Months->sortBy('year_month');
 
         // Requête pour compter les ventes par mois
-        $salesByMonth = Bill::where('is_cancelled', 0)
+        $salesByMonth = Bill::where('user_id', auth()->id())
+            ->where('is_cancelled', 0)
             ->where('created_at', '>=', $now->copy()->subMonths(12)->startOfMonth())
             ->get()
             ->groupBy(function ($bill) {
@@ -90,7 +92,8 @@ class DashboardController extends Controller
 
             'last12MonthsSales' => $last13MonthsSales,
 
-            'recentBills' => Bill::where('is_cancelled', 0)
+            'recentBills' => Bill::where('user_id', auth()->id())
+                ->where('is_cancelled', 0)
                 ->orderByDesc('created_at')
                 ->take(3)
                 ->get([

@@ -21,6 +21,8 @@ class ProfileController extends Controller
         return Inertia::render('settings/Profile', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
+            'no_tps' => $request->user()->no_tps,
+            'no_tvq' => $request->user()->no_tvq,
         ]);
     }
 
