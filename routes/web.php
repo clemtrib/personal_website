@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\Route;
 /* Starter Laravel + VueJS */
 
 Route::get('/', [SPAController::class, 'load'])->name('home');
+Route::get('/me', [SPAController::class, 'portfolio'])->name('cv');
 
 Route::get('/download', [SPAController::class, 'download'])->name('cv.download');
 

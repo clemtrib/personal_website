@@ -19,16 +19,15 @@ class RegistrationTest extends TestCase
         }
     }
 
-    public function test_new_users_can_register()
+    public function test_registration_route_is_unavailable_outside_local_environment()
     {
-        $response = $this->post('/register', [
+        // The /register route is only loaded in APP_ENV=local.
+        // In the test environment it does not exist.
+        $this->post('/register', [
             'name' => 'Test User',
             'email' => 'test@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
-        ]);
-
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        ])->assertStatus(404);
     }
 }

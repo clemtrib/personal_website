@@ -6,10 +6,13 @@ use App\Models\Contact;
 use App\Models\CustomerRate;
 use App\Models\TaskProject;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Customer extends Model
 {
+    use HasFactory;
+
     /**
      * The attributes that are mass assignable.
      *

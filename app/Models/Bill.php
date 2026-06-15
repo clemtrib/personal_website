@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use App\Models\BillDetail;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
 class Bill extends Model
 {
+    use HasFactory;
+
     /**
      * The attributes that are mass assignable.
      *

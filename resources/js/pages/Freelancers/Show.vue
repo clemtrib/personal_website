@@ -46,6 +46,20 @@ function formatYear(date: string | null): string {
     <Head :title="freelancer.name" />
 
     <div class="min-h-screen bg-background">
+        <!-- Header -->
+        <header class="border-b">
+            <div class="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
+                <Link href="/" class="flex items-center gap-2">
+                    <svg width="32" height="32" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="4" y="4" width="48" height="48" rx="12" fill="#4ade80"/>
+                        <path d="M30 12L17 30H26L22 44L37 25H28Z" fill="white"/>
+                    </svg>
+                    <span class="font-bold text-sm tracking-tight">faktio</span>
+                </Link>
+                <Link href="/" class="text-sm text-muted-foreground hover:text-foreground">← Accueil</Link>
+            </div>
+        </header>
+
         <div class="mx-auto max-w-3xl px-4 py-12">
             <Link href="/freelancers" class="mb-8 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
                 <ArrowLeft class="h-4 w-4" />
@@ -71,44 +85,6 @@ function formatYear(date: string | null): string {
                 <p class="whitespace-pre-line text-sm text-muted-foreground">{{ freelancer.bio }}</p>
             </div>
 
-            <div v-if="skills.length > 0" class="mb-8">
-                <h2 class="mb-3 font-semibold">Compétences</h2>
-                <div class="flex flex-wrap gap-2">
-                    <span
-                        v-for="s in skills"
-                        :key="s.label"
-                        class="rounded-full border bg-muted px-3 py-1 text-xs font-medium"
-                    >
-                        {{ s.label }}
-                    </span>
-                </div>
-            </div>
-
-            <div v-if="experiences.length > 0" class="mb-8">
-                <h2 class="mb-3 font-semibold">Expériences</h2>
-                <div class="space-y-3">
-                    <div v-for="(e, i) in experiences" :key="i" class="rounded-xl border bg-card p-4">
-                        <p class="font-medium">{{ e.job }}</p>
-                        <p class="text-sm text-muted-foreground">
-                            <span v-if="e.company">{{ e.company }} · </span>{{ e.location }}
-                        </p>
-                        <p class="mt-1 text-xs text-muted-foreground">
-                            {{ formatYear(e.begin_at) }} – {{ formatYear(e.end_at) }}
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <div v-if="education.length > 0" class="mb-8">
-                <h2 class="mb-3 font-semibold">Formation</h2>
-                <div class="space-y-3">
-                    <div v-for="(edu, i) in education" :key="i" class="rounded-xl border bg-card p-4">
-                        <p class="font-medium">{{ edu.graduation || edu.school }}</p>
-                        <p v-if="edu.graduation" class="text-sm text-muted-foreground">{{ edu.school }}</p>
-                        <p class="mt-1 text-xs text-muted-foreground">{{ formatYear(edu.date) }}</p>
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 </template>

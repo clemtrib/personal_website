@@ -7,6 +7,7 @@ use App\Models\Contact;
 use App\Models\Task;
 use App\Models\TaskProject;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 
 class TaskProjectController extends Controller
@@ -55,23 +56,28 @@ class TaskProjectController extends Controller
 
     public function store(Request $request)
     {
+        $userCustomerIds = Customer::where('user_id', auth()->id())->pluck('id');
+
+        $validated = $request->validate([
+            'name'            => 'required|string|max:255',
+            'contract_number' => [
+                'required', 'string',
+                Rule::unique('task_projects', 'contract_number')
+                    ->whereIn('customer_id', $userCustomerIds),
+            ],
+            'customer_id'  => 'required|exists:customers,id',
+            'contact_id'   => 'required|exists:contacts,id',
+            'description'  => 'nullable|string',
+            'total_budget' => 'nullable|numeric|min:0',
+            'status'       => 'sometimes|in:active,completed,on_hold,cancelled',
+        ]);
+
+        abort_if(
+            !Customer::where('id', $validated['customer_id'])->where('user_id', auth()->id())->exists(),
+            403
+        );
+
         try {
-            $validated = $request->validate([
-                'name' => 'required|string|max:255',
-                'contract_number' => 'required|string|unique:task_projects,contract_number',
-                'customer_id' => 'required|exists:customers,id',
-                'contact_id' => 'required|exists:contacts,id',
-                'description' => 'nullable|string',
-                'total_budget' => 'nullable|numeric|min:0',
-                'status' => 'sometimes|in:active,completed,on_hold,cancelled',
-            ]);
-
-            // Vérifie que le client appartient à l'utilisateur
-            abort_if(
-                !Customer::where('id', $validated['customer_id'])->where('user_id', auth()->id())->exists(),
-                403
-            );
-
             TaskProject::create($validated);
             return to_route('project.list')->with('success', 'Projet créé avec succès');
         } catch (\Exception $e) {
@@ -96,15 +102,22 @@ class TaskProjectController extends Controller
     {
         $this->authorizeProject($project);
 
+        $userCustomerIds = Customer::where('user_id', auth()->id())->pluck('id');
+
         try {
             $validated = $request->validate([
-                'name' => 'sometimes|string|max:255',
-                'contract_number' => 'sometimes|string|unique:task_projects,contract_number,' . $project->id,
-                'customer_id' => 'sometimes|exists:customers,id',
-                'contact_id' => 'sometimes|exists:contacts,id',
-                'description' => 'nullable|string',
+                'name'            => 'sometimes|string|max:255',
+                'contract_number' => [
+                    'sometimes', 'string',
+                    Rule::unique('task_projects', 'contract_number')
+                        ->whereIn('customer_id', $userCustomerIds)
+                        ->ignore($project->id),
+                ],
+                'customer_id'  => 'sometimes|exists:customers,id',
+                'contact_id'   => 'sometimes|exists:contacts,id',
+                'description'  => 'nullable|string',
                 'total_budget' => 'nullable|numeric|min:0',
-                'status' => 'sometimes|in:active,completed,on_hold,cancelled',
+                'status'       => 'sometimes|in:active,completed,on_hold,cancelled',
             ]);
             $project->update($validated);
             return to_route('project.list')->with('success', 'Projet modifié avec succès');

@@ -22,7 +22,7 @@ const submit = () => {
 
 const benefits = [
     'Gestion de clients et facturation',
-    'Envoi de factures par courriel avec lien de paiement Stripe',
+    'Envoi de factures par courriel en PDF',
     'Suivi des projets et des tâches',
     'Export CSV pour la comptabilité',
 ];
@@ -35,7 +35,13 @@ const benefits = [
         <!-- Panneau gauche : bénéfices -->
         <div class="hidden w-1/2 flex-col justify-between bg-gray-900 p-12 text-white lg:flex">
             <div>
-                <div class="mb-12 text-2xl font-bold tracking-tight">FreelanceKit</div>
+                <div class="mb-12 flex items-center gap-2">
+                    <svg width="36" height="36" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="4" y="4" width="48" height="48" rx="12" fill="#4ade80"/>
+                        <path d="M30 12L17 30H26L22 44L37 25H28Z" fill="white"/>
+                    </svg>
+                    <span class="text-2xl font-bold tracking-tight">faktio</span>
+                </div>
                 <h1 class="mb-4 text-3xl font-bold leading-tight">
                     Gérez votre activité freelance en toute simplicité.
                 </h1>

@@ -18,6 +18,20 @@ defineProps<{ freelancers: Freelancer[] }>();
     <Head title="Répertoire de freelancers" />
 
     <div class="min-h-screen bg-background">
+        <!-- Header -->
+        <header class="border-b">
+            <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
+                <Link href="/" class="flex items-center gap-2">
+                    <svg width="32" height="32" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="4" y="4" width="48" height="48" rx="12" fill="#4ade80"/>
+                        <path d="M30 12L17 30H26L22 44L37 25H28Z" fill="white"/>
+                    </svg>
+                    <span class="font-bold text-sm tracking-tight">faktio</span>
+                </Link>
+                <Link href="/" class="text-sm text-muted-foreground hover:text-foreground">← Accueil</Link>
+            </div>
+        </header>
+
         <div class="mx-auto max-w-5xl px-4 py-12">
             <div class="mb-10">
                 <h1 class="text-3xl font-bold tracking-tight">Répertoire de travailleurs autonomes</h1>

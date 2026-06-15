@@ -32,13 +32,31 @@ class UserFactory extends Factory
         ];
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
     public function unverified(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
+        return $this->state(fn () => ['email_verified_at' => null]);
+    }
+
+    public function admin(): static
+    {
+        return $this->state(fn () => ['is_admin' => true]);
+    }
+
+    public function onTrial(): static
+    {
+        return $this->state(fn () => ['trial_ends_at' => now()->addDays(14)]);
+    }
+
+    public function trialExpired(): static
+    {
+        return $this->state(fn () => ['trial_ends_at' => now()->subDay()]);
+    }
+
+    public function onboarded(): static
+    {
+        return $this->state(fn () => [
+            'trial_ends_at'           => now()->addDays(14),
+            'onboarding_completed_at' => now(),
         ]);
     }
 }

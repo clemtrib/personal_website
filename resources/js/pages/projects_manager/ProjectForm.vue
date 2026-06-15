@@ -2,32 +2,17 @@
 import Toast from '@/components/Toast.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { Head, router, usePage } from '@inertiajs/vue3';
-import { reactive, ref, watch } from 'vue';
+import { Head, useForm, usePage } from '@inertiajs/vue3';
+import { ref, watch } from 'vue';
 
 const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'Projets',
-        href: route('projects_manager.dashboard'),
-    },
-    {
-        title: 'Projets',
-        href:  route('project.list'),
-    },
-    {
-        title: 'Édition'
-    }
+    { title: 'Projets', href: route('projects_manager.dashboard') },
+    { title: 'Projets', href: route('project.list') },
+    { title: 'Édition' },
 ];
 
-// Types
-interface Customer {
-    id: number;
-    name: string;
-}
-interface Contact {
-    id: number;
-    name: string;
-}
+interface Customer { id: number; name: string; }
+interface Contact  { id: number; name: string; }
 interface Project {
     id?: number;
     name?: string;
@@ -39,57 +24,39 @@ interface Project {
     status?: string;
 }
 
-interface Props {
+const props = withDefaults(defineProps<{
     project?: Project | null;
     customers: Customer[];
     contacts: Contact[];
-}
-
-const props = withDefaults(defineProps<Props>(), {
+}>(), {
     project: null,
     customers: () => [],
     contacts: () => [],
 });
 
-const formData = reactive<Project>({
-    id: undefined,
-    name: '',
-    contract_number: '',
-    customer_id: undefined,
-    contact_id: undefined,
-    description: '',
-    total_budget: undefined,
-    status: 'active',
+const form = useForm({
+    name:            props.project?.name            ?? '',
+    contract_number: props.project?.contract_number ?? '',
+    customer_id:     props.project?.customer_id     ?? (undefined as number | undefined),
+    contact_id:      props.project?.contact_id      ?? (undefined as number | undefined),
+    description:     props.project?.description     ?? '',
+    total_budget:    props.project?.total_budget     ?? (undefined as number | undefined),
+    status:          props.project?.status          ?? 'active',
 });
 
 watch(
     () => props.project,
-    (newProject) => {
-        if (newProject) {
-            Object.assign(formData, {
-                id: newProject.id,
-                name: newProject.name || '',
-                contract_number: newProject.contract_number || '',
-                customer_id: newProject.customer_id,
-                contact_id: newProject.contact_id,
-                description: newProject.description || '',
-                total_budget: newProject.total_budget,
-                status: newProject.status || 'active',
-            });
-        } else {
-            Object.assign(formData, {
-                id: undefined,
-                name: '',
-                contract_number: '',
-                customer_id: undefined,
-                contact_id: undefined,
-                description: '',
-                total_budget: undefined,
-                status: 'active',
-            });
+    (p) => {
+        if (p) {
+            form.name            = p.name            ?? '';
+            form.contract_number = p.contract_number ?? '';
+            form.customer_id     = p.customer_id;
+            form.contact_id      = p.contact_id;
+            form.description     = p.description     ?? '';
+            form.total_budget    = p.total_budget;
+            form.status          = p.status          ?? 'active';
         }
     },
-    { immediate: true },
 );
 
 const page = usePage();
@@ -97,7 +64,7 @@ const showAlert = ref(false);
 watch(
     () => page.props.flash,
     (flash) => {
-        if (flash?.success) {
+        if ((flash as any)?.success) {
             showAlert.value = true;
             setTimeout(() => (showAlert.value = false), 3000);
         }
@@ -106,23 +73,11 @@ watch(
 );
 
 const handleSubmit = () => {
-    if (!formData.customer_id || !formData.contact_id) {
-        alert('Veuillez sélectionner une entreprise et un contact');
-        return;
+    if (props.project?.id) {
+        form.put(`/projects_manager/projects/${props.project.id}`);
+    } else {
+        form.post('/projects_manager/projects/create');
     }
-    const data = { ...formData };
-    const url = formData.id ? `/projects_manager/projects/${formData.id}` : '/projects_manager/projects/create';
-    const method = formData.id ? 'put' : 'post';
-    router[method](url, data, {
-        onSuccess: () => {},
-        onError: (errors) => {
-            console.error(errors);
-        },
-    });
-};
-
-const cancelEdit = () => {
-    router.get('/projects_manager/projects');
 };
 </script>
 
@@ -135,64 +90,67 @@ const cancelEdit = () => {
             <div class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 dark:border-sidebar-border md:min-h-min">
                 <form @submit.prevent="handleSubmit" class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
                     <h2 class="mb-4 text-xl font-semibold">
-                        {{ formData.id ? 'Modifier un projet' : 'Nouveau projet' }}
+                        {{ project?.id ? 'Modifier un projet' : 'Nouveau projet' }}
                     </h2>
 
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                         <div>
                             <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">Nom du projet</label>
                             <input
-                                v-model="formData.name"
+                                v-model="form.name"
                                 type="text"
-                                name="name"
                                 required
                                 maxlength="255"
                                 class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                :class="{ 'border-red-500': form.errors.name }"
                             />
+                            <p v-if="form.errors.name" class="mt-1 text-sm text-red-500">{{ form.errors.name }}</p>
                         </div>
 
                         <div>
                             <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">Numéro de contrat</label>
                             <input
-                                v-model="formData.contract_number"
+                                v-model="form.contract_number"
                                 type="text"
-                                name="contract_number"
                                 required
                                 class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                :class="{ 'border-red-500': form.errors.contract_number }"
                             />
+                            <p v-if="form.errors.contract_number" class="mt-1 text-sm text-red-500">{{ form.errors.contract_number }}</p>
                         </div>
 
                         <div>
                             <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">Entreprise</label>
                             <select
-                                v-model="formData.customer_id"
-                                name="customer_id"
+                                v-model="form.customer_id"
                                 required
                                 class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                :class="{ 'border-red-500': form.errors.customer_id }"
                             >
-                                <option value="">Sélectionner une entreprise</option>
+                                <option :value="undefined">Sélectionner une entreprise</option>
                                 <option v-for="c in customers" :key="c.id" :value="c.id">{{ c.name }}</option>
                             </select>
+                            <p v-if="form.errors.customer_id" class="mt-1 text-sm text-red-500">{{ form.errors.customer_id }}</p>
                         </div>
 
                         <div>
                             <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">Contact</label>
                             <select
-                                v-model="formData.contact_id"
-                                name="contact_id"
+                                v-model="form.contact_id"
                                 required
                                 class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                                :class="{ 'border-red-500': form.errors.contact_id }"
                             >
-                                <option value="">Sélectionner un contact</option>
+                                <option :value="undefined">Sélectionner un contact</option>
                                 <option v-for="c in contacts" :key="c.id" :value="c.id">{{ c.name }}</option>
                             </select>
+                            <p v-if="form.errors.contact_id" class="mt-1 text-sm text-red-500">{{ form.errors.contact_id }}</p>
                         </div>
 
                         <div>
                             <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">Description</label>
                             <textarea
-                                v-model="formData.description"
-                                name="description"
+                                v-model="form.description"
                                 class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                             ></textarea>
                         </div>
@@ -200,9 +158,8 @@ const cancelEdit = () => {
                         <div>
                             <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">Budget total</label>
                             <input
-                                v-model.number="formData.total_budget"
+                                v-model.number="form.total_budget"
                                 type="number"
-                                name="total_budget"
                                 min="0"
                                 step="0.01"
                                 class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
@@ -212,8 +169,7 @@ const cancelEdit = () => {
                         <div>
                             <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">Statut</label>
                             <select
-                                v-model="formData.status"
-                                name="status"
+                                v-model="form.status"
                                 class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                             >
                                 <option value="active">Actif</option>
@@ -224,9 +180,20 @@ const cancelEdit = () => {
                         </div>
                     </div>
 
-                    <div class="mt-4">
-                        <button type="submit" class="w-full rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700">
-                            {{ formData.id ? 'Modifier' : 'Créer' }}
+                    <div class="mt-4 flex gap-3">
+                        <button
+                            type="submit"
+                            :disabled="form.processing"
+                            class="flex-1 rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700 disabled:opacity-50"
+                        >
+                            {{ form.processing ? 'Enregistrement…' : (project?.id ? 'Modifier' : 'Créer') }}
+                        </button>
+                        <button
+                            type="button"
+                            @click="$inertia.get('/projects_manager/projects')"
+                            class="rounded border px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700"
+                        >
+                            Annuler
                         </button>
                     </div>
                 </form>

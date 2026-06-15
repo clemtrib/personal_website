@@ -45,18 +45,18 @@ class ContactController extends Controller
 
 	public function store(Request $request)
 	{
+		$validated = $request->validate([
+			'customer_id' => 'required|exists:customers,id',
+			'name' => 'required|string|max:255',
+			'email' => 'nullable|email',
+			'phone' => 'nullable|string',
+			'position' => 'nullable|string'
+		]);
+        abort_if(
+            !Customer::where('id', $validated['customer_id'])->where('user_id', auth()->id())->exists(),
+            403
+        );
 		try {
-			$validated = $request->validate([
-				'customer_id' => 'required|exists:customers,id',
-				'name' => 'required|string|max:255',
-				'email' => 'nullable|email',
-				'phone' => 'nullable|string',
-				'position' => 'nullable|string'
-			]);
-            abort_if(
-                !Customer::where('id', $validated['customer_id'])->where('user_id', auth()->id())->exists(),
-                403
-            );
 			Contact::create($validated);
 			return to_route('contact.list')->with('success', 'Contact créé avec succès');
 		} catch (\Exception $e) {
@@ -75,15 +75,15 @@ class ContactController extends Controller
 
 	public function update(Request $request, Contact $contact)
 	{
+        $this->authorizeContact($contact);
+		$validated = $request->validate([
+			'customer_id' => 'sometimes|exists:customers,id',
+			'name' => 'sometimes|string|max:255',
+			'email' => 'nullable|email',
+			'phone' => 'nullable|string',
+			'position' => 'nullable|string'
+		]);
 		try {
-            $this->authorizeContact($contact);
-			$validated = $request->validate([
-				'customer_id' => 'sometimes|exists:customers,id',
-				'name' => 'sometimes|string|max:255',
-				'email' => 'nullable|email',
-				'phone' => 'nullable|string',
-				'position' => 'nullable|string'
-			]);
 			$contact->update($validated);
 			return to_route('contact.list')->with('success', 'Contact modifié avec succès');
 		} catch (\Exception $e) {
@@ -93,8 +93,8 @@ class ContactController extends Controller
 
 	public function destroy(Contact $contact)
 	{
+        $this->authorizeContact($contact);
 		try {
-            $this->authorizeContact($contact);
 			$contact->delete();
 			return to_route('contact.list')->with('success', 'Contact supprimé avec succès');
 		} catch (\Exception $e) {

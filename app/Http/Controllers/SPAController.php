@@ -22,6 +22,11 @@ class SPAController extends Controller
     public function load()
     {
         $seo = Page::where('page_slug', 'home')->first()?->page_seo ?? [];
+
+        if ($this->stripeIsConfigured()) {
+            return Inertia::render('Landing');
+        }
+
         return Inertia::render('Welcome')->withViewData([
             "meta" => [
                 "description" => $seo['description'] ?? '',
@@ -38,6 +43,36 @@ class SPAController extends Controller
                 "twitter:image" =>  $seo['twitter:image'] ?? '',
             ]
         ]);
+    }
+
+    public function portfolio()
+    {
+        $seo = Page::where('page_slug', 'home')->first()?->page_seo ?? [];
+        return Inertia::render('Welcome')->withViewData([
+            "meta" => [
+                "description" => $seo['description'] ?? '',
+                "canonical" => $seo['canonical'] ?? '',
+                "og:title" => $seo['og:title'] ?? '',
+                "og:description" => $seo['og:description'] ?? '',
+                "og:image" => $seo['og:image'] ?? '',
+                "og:url" => $seo['og:url'] ?? '',
+                "og:type" => $seo['og:type'] ?? '',
+                "og:site_name" => $seo['og:site_name'] ?? '',
+                "twitter:card" => $seo['twitter:card'] ?? '',
+                "twitter:title" =>  $seo['twitter:title'] ?? '',
+                "twitter:description" => $seo['twitter:description'] ?? '',
+                "twitter:image" =>  $seo['twitter:image'] ?? '',
+            ]
+        ]);
+    }
+
+    private function stripeIsConfigured(): bool
+    {
+        return filled(env('STRIPE_KEY'))
+            && filled(env('STRIPE_SECRET'))
+            && filled(env('STRIPE_WEBHOOK_SECRET'))
+            && filled(env('STRIPE_PRICE_STARTER_MONTHLY'))
+            && filled(env('STRIPE_PRICE_STARTER_ANNUAL'));
     }
 
     /**
