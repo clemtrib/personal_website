@@ -9,38 +9,40 @@ use Inertia\Inertia;
 
 class ContactController extends Controller
 {
+    private function userContacts(): \Illuminate\Database\Eloquent\Builder
+    {
+        return Contact::whereHas('customer', fn($q) => $q->where('user_id', auth()->id()));
+    }
 
-	/**
-	 *
-	 * @param Request $request
-	 */
+    private function userCustomers(): \Illuminate\Database\Eloquent\Collection
+    {
+        return Customer::where('user_id', auth()->id())->get();
+    }
+
+    private function authorizeContact(Contact $contact): void
+    {
+        abort_if($contact->customer->user_id !== auth()->id(), 403);
+    }
+
 	public function index(Request $request)
 	{
-		$query = Contact::with('customer');
+		$query = $this->userContacts()->with('customer');
 		if ($request->has('customer_id')) {
 			$query->where('customer_id', $request->customer_id);
 		}
 		return Inertia::render('projects_manager/Contacts', [
 			'contacts' => $query->get(),
-			'customers' => Customer::all(),
+			'customers' => $this->userCustomers(),
 		]);
 	}
 
-	/**
-	 *
-	 * @param Contact $contact
-	 */
-	public function form(Contact $contact)
+	public function form()
 	{
 		return Inertia::render('projects_manager/ContactForm', [
-			'customers' => Customer::all(),
+			'customers' => $this->userCustomers(),
 		]);
 	}
 
-	/**
-	 *
-	 * @param Request $request
-	 */
 	public function store(Request $request)
 	{
 		try {
@@ -51,6 +53,10 @@ class ContactController extends Controller
 				'phone' => 'nullable|string',
 				'position' => 'nullable|string'
 			]);
+            abort_if(
+                !Customer::where('id', $validated['customer_id'])->where('user_id', auth()->id())->exists(),
+                403
+            );
 			Contact::create($validated);
 			return to_route('contact.list')->with('success', 'Contact créé avec succès');
 		} catch (\Exception $e) {
@@ -58,29 +64,21 @@ class ContactController extends Controller
 		}
 	}
 
-	/**
-	 *
-	 * @param Contact $contact
-	 */
 	public function show(Contact $contact)
 	{
-		$query = Contact::where('id', $contact->id);
+        $this->authorizeContact($contact);
 		return Inertia::render('projects_manager/ContactForm', [
-			'contact' => $query->first(),
-			'customers' => Customer::all(),
+			'contact' => $contact,
+			'customers' => $this->userCustomers(),
 		]);
 	}
 
-	/**
-	 *
-	 * @param Request $request
-	 * @param Contact $contact
-	 */
 	public function update(Request $request, Contact $contact)
 	{
 		try {
+            $this->authorizeContact($contact);
 			$validated = $request->validate([
-				'company_id' => 'sometimes|exists:customers,id',
+				'customer_id' => 'sometimes|exists:customers,id',
 				'name' => 'sometimes|string|max:255',
 				'email' => 'nullable|email',
 				'phone' => 'nullable|string',
@@ -93,13 +91,10 @@ class ContactController extends Controller
 		}
 	}
 
-	/**
-	 *
-	 * @param Contact $contact
-	 */
 	public function destroy(Contact $contact)
 	{
 		try {
+            $this->authorizeContact($contact);
 			$contact->delete();
 			return to_route('contact.list')->with('success', 'Contact supprimé avec succès');
 		} catch (\Exception $e) {

@@ -259,7 +259,7 @@ class BillController extends Controller
             ->where('user_id', auth()->id())
             ->where('is_cancelled', 0)
             ->whereYear('created_at', $year)
-            ->select(['id', 'customer_name', 'customer_company', 'subtotal', 'tps', 'tvq', 'total'])
+            ->select(['id', 'customer_name', 'customer_company', 'subtotal', 'tps', 'tvq', 'total', 'is_paid', 'created_at'])
             ->get();
 
         $headers = [
@@ -270,19 +270,19 @@ class BillController extends Controller
         $callback = function () use ($bills) {
             $file = fopen('php://output', 'w');
 
-            // En-têtes
-            fputcsv($file, ['id', 'customer_name', 'customer_company', 'subtotal', 'tps', 'tvq', 'total']);
+            fputcsv($file, ['id', 'date', 'customer_name', 'customer_company', 'subtotal', 'tps', 'tvq', 'total', 'statut_paiement']);
 
-            // Données
             foreach ($bills as $bill) {
                 fputcsv($file, [
                     $bill->id,
+                    $bill->created_at->format('Y-m-d'),
                     $bill->customer_name,
                     $bill->customer_company,
                     $bill->subtotal,
                     $bill->tps,
                     $bill->tvq,
                     $bill->total,
+                    $bill->is_paid ? 'Payée' : 'En attente',
                 ]);
             }
             fclose($file);

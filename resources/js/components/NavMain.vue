@@ -2,6 +2,7 @@
 import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import type { Component } from 'vue';
 
 interface NavItemCms {
@@ -29,10 +30,11 @@ defineProps<{
 }>();
 
 const page = usePage<SharedData>();
+const isAdmin = computed(() => page.props.auth?.is_admin ?? false);
 </script>
 
 <template>
-    <SidebarGroup class="px-2 py-0">
+    <SidebarGroup v-if="isAdmin" class="px-2 py-0">
         <SidebarGroupLabel>CMS</SidebarGroupLabel>
         <SidebarMenu>
             <SidebarMenuItem v-for="item in itemsCms" :key="item.title">

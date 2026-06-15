@@ -26,6 +26,10 @@ const sidebarNavItems: NavItem[] = [
         title: 'Répertoire freelance',
         href: '/settings/freelancer',
     },
+    {
+        title: 'Abonnement',
+        href: '/settings/subscription',
+    },
 ];
 
 const currentPath = window.location.pathname;

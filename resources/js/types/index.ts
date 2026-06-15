@@ -2,6 +2,10 @@ import type { LucideIcon } from 'lucide-vue-next';
 
 export interface Auth {
     user: User;
+    is_admin: boolean;
+    subscribed: boolean;
+    on_trial: boolean;
+    trial_ends_at: string | null;
 }
 
 export interface BreadcrumbItem {

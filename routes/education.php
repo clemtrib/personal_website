@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\EducationController;
 
-Route::prefix('dashboard/education')->middleware(['auth', 'subscribed'])->group(function () {
+Route::prefix('dashboard/education')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/list', [EducationController::class, 'index'])->name('education');
     Route::get('/create', function () { return Inertia::render('EducationForm'); })->name('education.create');
     Route::post('/create', [EducationController::class, 'store'])->name('education.store');

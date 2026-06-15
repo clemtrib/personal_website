@@ -44,7 +44,7 @@ class TaskController extends Controller
         return Inertia::render('projects_manager/Tasks', [
             'tasks' => $query->where('invoice_generated', false)->get(),
             'projects' => $this->userProjects(),
-            'users' => User::all(),
+            'users' => User::where('id', auth()->id())->get(),
         ]);
     }
 
@@ -59,7 +59,7 @@ class TaskController extends Controller
         return Inertia::render('projects_manager/TasksArchives', [
             'tasks' => $query->where('invoice_generated', true)->get(),
             'projects' => $this->userProjects(),
-            'users' => User::all(),
+            'users' => User::where('id', auth()->id())->get(),
         ]);
     }
 
@@ -68,7 +68,7 @@ class TaskController extends Controller
         return Inertia::render('projects_manager/TaskForm', [
             'task' => null,
             'projects' => TaskProject::with('customer:id,tjm')->forUser(auth()->id())->get(),
-            'users' => User::all(),
+            'users' => User::where('id', auth()->id())->get(),
         ]);
     }
 
@@ -124,7 +124,7 @@ class TaskController extends Controller
         return Inertia::render('projects_manager/TaskForm', [
             'task' => $task,
             'projects' => TaskProject::with('customer:id,tjm')->forUser(auth()->id())->get(),
-            'users' => User::all(),
+            'users' => User::where('id', auth()->id())->get(),
         ]);
     }
 

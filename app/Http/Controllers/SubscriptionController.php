@@ -91,6 +91,50 @@ class SubscriptionController extends Controller
      */
     public function portal(Request $request)
     {
-        return $request->user()->redirectToBillingPortal(route('subscription.pricing'));
+        return $request->user()->redirectToBillingPortal(route('subscription.settings'));
+    }
+
+    /**
+     * Page de gestion de l'abonnement dans les settings
+     */
+    public function settings(Request $request)
+    {
+        $user = $request->user();
+        $subscription = $user->subscription('default');
+        $trialEndsAt = $user->trial_ends_at;
+        $trialDaysLeft = $trialEndsAt && $trialEndsAt->isFuture()
+            ? (int) now()->diffInDays($trialEndsAt, false)
+            : null;
+
+        $monthlyPriceId = env('STRIPE_PRICE_STARTER_MONTHLY');
+        $annualPriceId  = env('STRIPE_PRICE_STARTER_ANNUAL');
+        $currentPrice   = $subscription?->stripe_price;
+
+        return Inertia::render('settings/Subscription', [
+            'isSubscribed'     => $user->subscribed('default'),
+            'onTrial'          => $user->onGenericTrial(),
+            'trialDaysLeft'    => $trialDaysLeft,
+            'isCanceled'       => $subscription?->canceled() ?? false,
+            'endsAt'           => $subscription?->ends_at?->toDateString(),
+            'currentPlan'      => match ($currentPrice) {
+                $monthlyPriceId => 'monthly',
+                $annualPriceId  => 'annual',
+                default         => null,
+            },
+            'plans' => [
+                [
+                    'key'      => 'monthly',
+                    'label'    => 'Starter mensuel',
+                    'price'    => '9 $/mois',
+                    'price_id' => $monthlyPriceId,
+                ],
+                [
+                    'key'      => 'annual',
+                    'label'    => 'Starter annuel',
+                    'price'    => '90 $/an',
+                    'price_id' => $annualPriceId,
+                ],
+            ],
+        ]);
     }
 }
