@@ -2,6 +2,7 @@
 import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
+import { Users } from 'lucide-vue-next';
 import { computed } from 'vue';
 import type { Component } from 'vue';
 
@@ -35,8 +36,16 @@ const isAdmin = computed(() => page.props.auth?.is_admin ?? false);
 
 <template>
     <SidebarGroup v-if="isAdmin" class="px-2 py-0">
-        <SidebarGroupLabel>CMS</SidebarGroupLabel>
+        <SidebarGroupLabel>Admin</SidebarGroupLabel>
         <SidebarMenu>
+            <SidebarMenuItem>
+                <SidebarMenuButton as-child :is-active="page.url.startsWith('/admin/users')">
+                    <Link href="/admin/users">
+                        <Users />
+                        <span>Utilisateurs</span>
+                    </Link>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
             <SidebarMenuItem v-for="item in itemsCms" :key="item.title">
                 <SidebarMenuButton as-child :is-active="item.url === page.url">
                     <Link :href="item.url">

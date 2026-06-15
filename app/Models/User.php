@@ -42,6 +42,7 @@ class User extends Authenticatable
         'billing_logo',
         'billing_product_name',
         'onboarding_completed_at',
+        'payment_stripe_secret_key',
     ];
 
     /**
@@ -52,6 +53,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'payment_stripe_secret_key',
     ];
 
     /**

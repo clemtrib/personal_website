@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Settings\PasswordController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\SubscriptionController;
@@ -29,4 +30,15 @@ Route::middleware('auth')->group(function () {
     })->name('appearance');
 
     Route::get('settings/subscription', [SubscriptionController::class, 'settings'])->name('subscription.settings');
+
+    Route::get('settings/payment', [ProfileController::class, 'editPayment'])->name('payment.edit');
+    Route::patch('settings/payment', [ProfileController::class, 'updatePayment'])->name('payment.update');
+    Route::delete('settings/payment', [ProfileController::class, 'destroyPayment'])->name('payment.destroy');
+});
+
+Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
+    Route::get('/users', [AdminUserController::class, 'index'])->name('admin.users');
+    Route::get('/users/{user}/payment', [AdminUserController::class, 'editPayment'])->name('admin.users.payment');
+    Route::patch('/users/{user}/payment', [AdminUserController::class, 'updatePayment'])->name('admin.users.payment.update');
+    Route::delete('/users/{user}/payment', [AdminUserController::class, 'destroyPayment'])->name('admin.users.payment.destroy');
 });

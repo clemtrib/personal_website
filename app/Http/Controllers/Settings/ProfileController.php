@@ -157,6 +157,37 @@ class ProfileController extends Controller
         return to_route('freelancer.edit');
     }
 
+    public function editPayment(Request $request): Response
+    {
+        $user = $request->user();
+        return Inertia::render('settings/Payment', [
+            'has_payment_stripe_key'  => filled($user->payment_stripe_secret_key),
+            'payment_stripe_key_hint' => $user->payment_stripe_secret_key
+                ? 'sk_' . substr($user->payment_stripe_secret_key, 3, 4) . '…'
+                : null,
+        ]);
+    }
+
+    public function updatePayment(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'payment_stripe_secret_key' => ['nullable', 'string', 'starts_with:sk_'],
+        ]);
+
+        $request->user()->payment_stripe_secret_key = $validated['payment_stripe_secret_key'] ?: null;
+        $request->user()->save();
+
+        return back()->with('status', 'payment-updated');
+    }
+
+    public function destroyPayment(Request $request): RedirectResponse
+    {
+        $request->user()->payment_stripe_secret_key = null;
+        $request->user()->save();
+
+        return back()->with('status', 'payment-removed');
+    }
+
     /**
      * Delete the user's profile.
      */

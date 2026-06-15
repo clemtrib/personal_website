@@ -11,6 +11,7 @@ use App\Services\BillPdfService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Stripe\StripeClient;
 
 class BillController extends Controller
 {
@@ -160,6 +161,31 @@ class BillController extends Controller
         $bill->is_send = true;
 
         try {
+            // Générer un lien de paiement Stripe si l'utilisateur a configuré sa clé
+            $stripeKey = auth()->user()->payment_stripe_secret_key;
+            if ($stripeKey && !$bill->stripe_payment_link) {
+                try {
+                    $stripe = new StripeClient($stripeKey);
+                    $paymentLink = $stripe->paymentLinks->create([
+                        'line_items' => [[
+                            'price_data' => [
+                                'currency'     => 'cad',
+                                'product_data' => ['name' => "Facture #{$bill->id}"],
+                                'unit_amount'  => (int) round($bill->total * 100),
+                            ],
+                            'quantity' => 1,
+                        ]],
+                        'after_completion' => [
+                            'type'     => 'redirect',
+                            'redirect' => ['url' => route('bills.paymentConfirm', $bill->hash)],
+                        ],
+                    ]);
+                    $bill->stripe_payment_link = $paymentLink->url;
+                } catch (\Exception $stripeException) {
+                    // Stripe non critique : on envoie quand même sans lien
+                }
+            }
+
             $pdfPath = $pdfService->generate($bill);
             $r = Mail::to($bill->customer->email);
             if ($bill->customer->emails_cc) {

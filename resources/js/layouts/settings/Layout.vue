@@ -30,6 +30,10 @@ const sidebarNavItems: NavItem[] = [
         title: 'Abonnement',
         href: '/settings/subscription',
     },
+    {
+        title: 'Paiement Stripe',
+        href: '/settings/payment',
+    },
 ];
 
 const currentPath = window.location.pathname;
