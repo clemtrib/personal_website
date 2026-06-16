@@ -15,22 +15,23 @@ class OnboardingController extends Controller
     {
         $user = $request->user();
 
-        // Détermine l'étape actuelle en fonction des données existantes
+        $hasCustomer = Customer::where('user_id', $user->id)->exists();
+
         $step = 1;
-        if ($user->billing_name) {
-            $step = 2;
-        }
-        if ($user->billing_name && Customer::where('user_id', $user->id)->exists()) {
-            $step = 3;
-        }
+        if ($user->billing_name) $step = 2;
+        if ($user->billing_name && $hasCustomer) $step = 3;
+        if ($user->billing_name && $hasCustomer && $user->slug) $step = 4;
 
         return Inertia::render('Onboarding', [
-            'step' => $step,
-            'billing_name' => $user->billing_name,
-            'billing_city' => $user->billing_city,
+            'step'             => $step,
+            'billing_name'     => $user->billing_name,
+            'billing_city'     => $user->billing_city,
             'billing_province' => $user->billing_province ?? 'QC',
-            'no_tps' => $user->no_tps,
-            'no_tvq' => $user->no_tvq,
+            'no_tps'           => $user->no_tps,
+            'no_tvq'           => $user->no_tvq,
+            'slug'             => $user->slug,
+            'headline'         => $user->headline,
+            'profile_visible'  => $user->profile_visible ?? false,
         ]);
     }
 
@@ -68,10 +69,23 @@ class OnboardingController extends Controller
         return to_route('onboarding');
     }
 
+    public function saveProfile(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'slug'            => ['nullable', 'string', 'max:100', 'alpha_dash', \Illuminate\Validation\Rule::unique('users')->ignore($request->user()->id)],
+            'headline'        => ['nullable', 'string', 'max:255'],
+            'profile_visible' => ['boolean'],
+        ]);
+
+        $request->user()->fill($validated)->save();
+
+        return to_route('onboarding');
+    }
+
     public function complete(Request $request): RedirectResponse
     {
         $request->user()->update(['onboarding_completed_at' => now()]);
 
-        return to_route('bills');
+        return to_route('dashboard');
     }
 }

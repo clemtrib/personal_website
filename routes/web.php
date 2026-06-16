@@ -36,6 +36,7 @@ Route::middleware(['auth', 'verified', 'subscribed'])->group(function () {
     Route::get('/onboarding', [OnboardingController::class, 'show'])->name('onboarding');
     Route::post('/onboarding/billing', [OnboardingController::class, 'saveBilling'])->name('onboarding.billing');
     Route::post('/onboarding/customer', [OnboardingController::class, 'saveCustomer'])->name('onboarding.customer');
+    Route::post('/onboarding/profile', [OnboardingController::class, 'saveProfile'])->name('onboarding.profile');
     Route::post('/onboarding/complete', [OnboardingController::class, 'complete'])->name('onboarding.complete');
 });
 
