@@ -17,12 +17,13 @@ class BillController extends Controller
 {
 
     const VALIDATION_RULES_GENERATE_INVOICE = [
-        'customer_id' => 'required|integer|min:0',
-        'label' => 'required|string|max:255',
-        'hours' => 'required|integer|min:0',
-        'rate' => 'required|numeric|min:0',
-        'date_range' => ['required', 'array', 'size:2'],
-        'date_range.*' => ['required', 'date_format:Y-m-d'],
+        'customer_id'        => 'required|integer|min:0',
+        'date_range'         => ['required', 'array', 'size:2'],
+        'date_range.*'       => ['required', 'date_format:Y-m-d'],
+        'lines'              => ['required', 'array', 'min:1'],
+        'lines.*.label'      => ['required', 'string', 'max:255'],
+        'lines.*.quantity'   => ['required', 'numeric', 'min:0.01'],
+        'lines.*.rate'       => ['required', 'numeric', 'min:0'],
     ];
 
     /**
@@ -110,8 +111,8 @@ class BillController extends Controller
             $bill->customer_city = $customer->city ?? '';
             $bill->customer_province = $customer->province ?? '';
             $bill->customer_country = $customer->country ?? '';
-            $rate = $validatedData['rate'];
-            $bill->subtotal = $validatedData['hours'] * $rate;
+            $subtotal = collect($validatedData['lines'])->sum(fn($l) => $l['quantity'] * $l['rate']);
+            $bill->subtotal = round($subtotal, 2);
             $bill->id_tps = $user->no_tps ?: null;
             $bill->id_tvq = $user->no_tvq ?: null;
             $bill->tps = $bill->id_tps && $bill->id_tvq ? round($bill->subtotal * 0.05, 2) : null;
@@ -119,13 +120,16 @@ class BillController extends Controller
             $bill->total = $bill->subtotal + ($bill->tps ?? 0) + ($bill->tvq ?? 0);
             $bill->save();
 
-            $billDetail = new BillDetail();
-            $billDetail->bill_id = $bill->id;
-            $billDetail->product = $validatedData['label'];
-            $billDetail->price = $rate;
-            $billDetail->quantity = $validatedData['hours'];
-            $billDetail->total = $validatedData['hours'] * $rate;
-            $billDetail->save();
+            foreach ($validatedData['lines'] as $line) {
+                $lineTotal = round($line['quantity'] * $line['rate'], 2);
+                BillDetail::create([
+                    'bill_id'  => $bill->id,
+                    'product'  => $line['label'],
+                    'price'    => $line['rate'],
+                    'quantity' => $line['quantity'],
+                    'total'    => $lineTotal,
+                ]);
+            }
 
             return to_route('bills')->with('success', 'Facture créée avec succès');
         } catch (\Exception $e) {
