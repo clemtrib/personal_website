@@ -56,6 +56,9 @@ use Illuminate\Support\Str;
         <tr style="height: 80px;">
             <td style="vertical-align: top; width: 50%;">
                 <!-- Infos fournisseur comme avant -->
+                @if(!empty($bill->provider_person_name))
+                {{ $bill->provider_person_name }}<br />
+                @endif
                 @if(!empty($bill->provider_name))
                 {{ $bill->provider_name }}<br />
                 @endif
@@ -127,6 +130,13 @@ use Illuminate\Support\Str;
     <p>TPS (5%) : {{ $bill->tps !== null ? number_format($bill->tps, 2) . ' $' : 'N/A' }}</p>
     <p>TVQ (9,975%) : {{ $bill->tvq !== null ? number_format($bill->tvq, 2) . ' $' : 'N/A' }}</p>
     <h3>Total à payer : {{ number_format($bill->total, 2) }} $</h3>
+
+    @if(!empty($bill->payment_instructions))
+    <div class="footer" style="margin-top: 24px; padding-top: 12px; border-top: 1px solid #ccc;">
+        <strong>Instructions de paiement</strong><br />
+        {!! $bill->payment_instructions !!}
+    </div>
+    @endif
 
     @if($no_taxes)
     <p class="footer">Non inscrit aux taxes – TPS et TVQ non applicables.</p>

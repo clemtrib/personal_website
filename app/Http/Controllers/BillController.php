@@ -93,6 +93,7 @@ class BillController extends Controller
             $bill->start_date = $validatedData['date_range'][0];
             $bill->end_date = $validatedData['date_range'][1];
             $bill->provider_name = $user->billing_name ?: $user->name;
+            $bill->provider_person_name = $user->billing_person_name ?? '';
             $bill->provider_address_line_1 = $user->billing_address_line_1 ?? '';
             $bill->provider_address_line_2 = $user->billing_address_line_2 ?? '';
             $bill->provider_zip_code = $user->billing_zip_code ?? '';
@@ -103,6 +104,7 @@ class BillController extends Controller
             $bill->provider_phone = $user->billing_phone ?? '';
             $bill->provider_mail = $user->email;
             $bill->provider_website = $user->billing_website ?? '';
+            $bill->payment_instructions = $user->billing_payment_instructions ?? '';
             $bill->customer_name = $customer->name;
             $bill->customer_company = $customer->company ?? '';
             $bill->customer_address_line_1 = $customer->address_line_1 ?? '';

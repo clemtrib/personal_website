@@ -11,12 +11,15 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { type BreadcrumbItem } from '@/types';
+import { QuillEditor } from '@vueup/vue-quill';
+import '@vueup/vue-quill/dist/vue-quill.snow.css';
 
 interface Props {
     status?: string;
     no_tps?: string | null;
     no_tvq?: string | null;
     billing_name?: string | null;
+    billing_person_name?: string | null;
     billing_address_line_1?: string | null;
     billing_address_line_2?: string | null;
     billing_zip_code?: string | null;
@@ -27,6 +30,7 @@ interface Props {
     billing_website?: string | null;
     billing_logo_url?: string | null;
     billing_product_name?: string | null;
+    billing_payment_instructions?: string | null;
 }
 
 const props = defineProps<Props>();
@@ -39,6 +43,7 @@ const form = useForm({
     no_tps: props.no_tps ?? '',
     no_tvq: props.no_tvq ?? '',
     billing_name: props.billing_name ?? '',
+    billing_person_name: props.billing_person_name ?? '',
     billing_address_line_1: props.billing_address_line_1 ?? '',
     billing_address_line_2: props.billing_address_line_2 ?? '',
     billing_zip_code: props.billing_zip_code ?? '',
@@ -48,6 +53,7 @@ const form = useForm({
     billing_phone: props.billing_phone ?? '',
     billing_website: props.billing_website ?? '',
     billing_product_name: props.billing_product_name ?? '',
+    billing_payment_instructions: props.billing_payment_instructions ?? '',
 });
 
 const logoForm = useForm({ logo: null as File | null });
@@ -105,8 +111,14 @@ function deleteLogo() {
                     <p class="mb-4 text-sm font-medium">Coordonnées du prestataire</p>
                     <div class="grid gap-4">
                         <div class="grid gap-2">
-                            <Label for="billing_name">Nom / Raison sociale</Label>
-                            <Input id="billing_name" class="mt-1 block w-full" v-model="form.billing_name" placeholder="Jean Dupont" autocomplete="off" />
+                            <Label for="billing_person_name">Nom du contact</Label>
+                            <Input id="billing_person_name" class="mt-1 block w-full" v-model="form.billing_person_name" placeholder="Jean Dupont" autocomplete="off" />
+                            <p class="text-xs text-muted-foreground">Apparaîtra avant la raison sociale sur la facture.</p>
+                            <InputError class="mt-1" :message="form.errors.billing_person_name" />
+                        </div>
+                        <div class="grid gap-2">
+                            <Label for="billing_name">Raison sociale</Label>
+                            <Input id="billing_name" class="mt-1 block w-full" v-model="form.billing_name" placeholder="Acme Inc." autocomplete="off" />
                             <InputError class="mt-1" :message="form.errors.billing_name" />
                         </div>
                         <div class="grid gap-2">
@@ -158,6 +170,20 @@ function deleteLogo() {
                             <p class="text-xs text-muted-foreground">Pré-rempli automatiquement lors de la création d'une facture.</p>
                         </div>
                     </div>
+                </div>
+
+                <!-- Instructions de paiement -->
+                <div class="border-t pt-4">
+                    <p class="mb-1 text-sm font-medium">Instructions de paiement</p>
+                    <p class="mb-4 text-xs text-muted-foreground">Si renseigné, ce texte apparaîtra en bas de vos factures (ex. coordonnées bancaires, virement).</p>
+                    <QuillEditor
+                        v-model:content="form.billing_payment_instructions"
+                        content-type="html"
+                        theme="snow"
+                        class="rounded-md border"
+                        style="min-height: 120px;"
+                    />
+                    <InputError class="mt-1" :message="form.errors.billing_payment_instructions" />
                 </div>
 
                 <div class="flex items-center gap-4">

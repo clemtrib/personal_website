@@ -63,6 +63,8 @@ class ProfileController extends Controller
             'billing_website' => $user->billing_website,
             'billing_logo_url' => $user->billing_logo ? Storage::disk('public')->url($user->billing_logo) : null,
             'billing_product_name' => $user->billing_product_name,
+            'billing_person_name' => $user->billing_person_name,
+            'billing_payment_instructions' => $user->billing_payment_instructions,
         ]);
     }
 
@@ -84,6 +86,8 @@ class ProfileController extends Controller
             'billing_phone' => ['nullable', 'string', 'max:50'],
             'billing_website' => ['nullable', 'string', 'max:255'],
             'billing_product_name' => ['nullable', 'string', 'max:255'],
+            'billing_person_name' => ['nullable', 'string', 'max:255'],
+            'billing_payment_instructions' => ['nullable', 'string'],
         ]);
 
         $request->user()->fill($validated)->save();
