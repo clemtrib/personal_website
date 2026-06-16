@@ -11,7 +11,7 @@ return new class extends Migration
         foreach (['skills', 'education', 'work_experiences', 'hobbies'] as $table) {
             if (!Schema::hasColumn($table, 'user_id')) {
                 Schema::table($table, function (Blueprint $t) {
-                    $t->foreignId('user_id')->nullable()->after('id')->constrained()->onDelete('cascade');
+                    $t->unsignedBigInteger('user_id')->nullable()->after('id');
                 });
             }
         }
