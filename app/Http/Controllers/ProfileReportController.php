@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\ProfileReportMailable;
 use App\Models\ProfileReport;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -20,12 +22,14 @@ class ProfileReportController extends Controller
             'reason'         => ['required', 'string', 'min:10', 'max:2000'],
         ]);
 
-        ProfileReport::create([
+        $report = ProfileReport::create([
             'freelancer_user_id' => $freelancer->id,
             'reporter_email'     => $validated['reporter_email'] ?? null,
             'reason'             => $validated['reason'],
             'status'             => 'pending',
         ]);
+
+        Mail::to(config('mail.from.address'))->send(new ProfileReportMailable($report->load('freelancer')));
 
         return back()->with('report_sent', true);
     }
