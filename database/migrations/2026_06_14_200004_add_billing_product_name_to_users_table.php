@@ -9,7 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->string('billing_product_name')->nullable()->after('billing_logo');
+            if (!Schema::hasColumn('users', 'billing_product_name')) {
+                $table->string('billing_product_name')->nullable()->after('billing_logo');
+            }
         });
     }
 

@@ -9,8 +9,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('bills', function (Blueprint $table) {
-            $table->string('stripe_payment_link')->nullable()->after('is_cancelled');
-            $table->string('stripe_payment_intent_id')->nullable()->after('stripe_payment_link');
+            if (!Schema::hasColumn('bills', 'stripe_payment_link')) {
+                $table->string('stripe_payment_link')->nullable()->after('is_cancelled');
+            }
+            if (!Schema::hasColumn('bills', 'stripe_payment_intent_id')) {
+                $table->string('stripe_payment_intent_id')->nullable()->after('stripe_payment_link');
+            }
         });
     }
 

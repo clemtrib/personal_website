@@ -9,8 +9,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('task_projects', function (Blueprint $table) {
-            $table->dropUnique('task_projects_contract_number_unique');
-            $table->unique(['customer_id', 'contract_number']);
+            try { $table->dropUnique('task_projects_contract_number_unique'); } catch (\Exception $e) {}
+            try { $table->unique(['customer_id', 'contract_number']); } catch (\Exception $e) {}
         });
     }
 

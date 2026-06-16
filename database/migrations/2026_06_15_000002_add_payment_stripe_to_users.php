@@ -9,7 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->string('payment_stripe_secret_key')->nullable()->after('billing_product_name');
+            if (!Schema::hasColumn('users', 'payment_stripe_secret_key')) {
+                $table->string('payment_stripe_secret_key')->nullable()->after('billing_product_name');
+            }
         });
     }
 
