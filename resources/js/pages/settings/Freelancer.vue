@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { TransitionRoot } from '@headlessui/vue';
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, useForm, router } from '@inertiajs/vue3';
+import { QuillEditor } from '@vueup/vue-quill';
+import '@vueup/vue-quill/dist/vue-quill.snow.css';
+import { ref } from 'vue';
 
 import HeadingSmall from '@/components/HeadingSmall.vue';
 import InputError from '@/components/InputError.vue';
@@ -18,6 +21,15 @@ interface Props {
     bio?: string | null;
     freelancer_location?: string | null;
     profile_visible?: boolean;
+    profile_formation?: string | null;
+    profile_competences?: string | null;
+    profile_experiences?: string | null;
+    hourly_rate_min?: number | null;
+    profile_photo_url?: string | null;
+    public_email?: string | null;
+    public_phone?: string | null;
+    public_website?: string | null;
+    public_linkedin?: string | null;
 }
 
 const props = defineProps<Props>();
@@ -27,12 +39,48 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const form = useForm({
-    slug: props.slug ?? '',
-    headline: props.headline ?? '',
-    bio: props.bio ?? '',
+    slug:                props.slug                ?? '',
+    headline:            props.headline            ?? '',
+    bio:                 props.bio                 ?? '',
     freelancer_location: props.freelancer_location ?? '',
-    profile_visible: props.profile_visible ?? false,
+    profile_visible:     props.profile_visible     ?? false,
+    profile_formation:   props.profile_formation   ?? '',
+    profile_competences: props.profile_competences ?? '',
+    profile_experiences: props.profile_experiences ?? '',
+    hourly_rate_min:     props.hourly_rate_min     ?? null,
+    public_email:        props.public_email        ?? '',
+    public_phone:        props.public_phone        ?? '',
+    public_website:      props.public_website      ?? '',
+    public_linkedin:     props.public_linkedin     ?? '',
 });
+
+// --- Photo ---
+const photoInput = ref<HTMLInputElement | null>(null);
+const photoPreview = ref<string | null>(props.profile_photo_url ?? null);
+const photoForm = useForm({ photo: null as File | null });
+const deletePhotoForm = useForm({});
+
+function onPhotoSelected(event: Event) {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    photoForm.photo = file;
+    photoPreview.value = URL.createObjectURL(file);
+}
+
+function submitPhoto() {
+    if (!photoForm.photo) return;
+    photoForm.post(route('freelancer.photo'), {
+        forceFormData: true,
+        onSuccess: () => { photoForm.reset(); },
+    });
+}
+
+function deletePhoto() {
+    if (!confirm('Supprimer la photo de profil ?')) return;
+    deletePhotoForm.delete(route('freelancer.photo.delete'), {
+        onSuccess: () => { photoPreview.value = null; },
+    });
+}
 </script>
 
 <template>
@@ -45,26 +93,67 @@ const form = useForm({
                 description="Renseignez ces informations et activez la visibilité pour apparaître dans le répertoire public de freelancers."
             />
 
+            <!-- Photo de profil -->
+            <div class="mt-6 rounded-xl border p-5">
+                <h3 class="mb-4 text-sm font-semibold">Photo de profil</h3>
+                <div class="flex items-center gap-5">
+                    <div class="flex h-20 w-20 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10">
+                        <img v-if="photoPreview" :src="photoPreview" alt="Photo de profil" class="h-full w-full object-cover" />
+                        <span v-else class="text-2xl font-bold text-primary">?</span>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <input ref="photoInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" @change="onPhotoSelected" />
+                        <div class="flex gap-2">
+                            <Button type="button" variant="outline" size="sm" @click="photoInput?.click()">
+                                Choisir une photo
+                            </Button>
+                            <Button
+                                v-if="photoForm.photo"
+                                type="button"
+                                size="sm"
+                                :disabled="photoForm.processing"
+                                @click="submitPhoto"
+                            >
+                                {{ photoForm.processing ? 'Envoi…' : 'Enregistrer la photo' }}
+                            </Button>
+                            <Button
+                                v-if="photoPreview && !photoForm.photo"
+                                type="button"
+                                variant="destructive"
+                                size="sm"
+                                :disabled="deletePhotoForm.processing"
+                                @click="deletePhoto"
+                            >
+                                Supprimer
+                            </Button>
+                        </div>
+                        <p class="text-xs text-muted-foreground">JPG, PNG ou WebP · max 2 Mo</p>
+                    </div>
+                </div>
+            </div>
+
             <form @submit.prevent="form.patch(route('freelancer.update'))" class="mt-6 space-y-6">
+
+                <!-- Identité -->
                 <div class="grid gap-2">
                     <Label for="slug">Identifiant public (slug)</Label>
-                    <Input id="slug" class="mt-1 block w-full" v-model="form.slug" placeholder="ex. jean-dupont" autocomplete="off" />
+                    <Input id="slug" v-model="form.slug" placeholder="ex. jean-dupont" autocomplete="off" />
                     <p class="text-xs text-muted-foreground">
-                        URL de votre profil public : /freelancers/<strong>{{ form.slug || 'votre-slug' }}</strong>
+                        URL de votre profil : /freelancers/<strong>{{ form.slug || 'votre-slug' }}</strong>
                     </p>
-                    <InputError class="mt-1" :message="form.errors.slug" />
+                    <InputError :message="form.errors.slug" />
                 </div>
 
                 <div class="grid gap-2">
                     <Label for="headline">Titre professionnel</Label>
-                    <Input id="headline" class="mt-1 block w-full" v-model="form.headline" placeholder="ex. Développeur web fullstack" autocomplete="off" />
-                    <InputError class="mt-1" :message="form.errors.headline" />
+                    <Input id="headline" v-model="form.headline" placeholder="ex. Développeur web fullstack" autocomplete="off" />
+                    <InputError :message="form.errors.headline" />
                 </div>
 
                 <div class="grid gap-2">
                     <Label for="freelancer_location">Ville / Région</Label>
-                    <Input id="freelancer_location" class="mt-1 block w-full" v-model="form.freelancer_location" placeholder="ex. Montréal, QC" autocomplete="off" />
-                    <InputError class="mt-1" :message="form.errors.freelancer_location" />
+                    <Input id="freelancer_location" v-model="form.freelancer_location" placeholder="ex. Montréal, QC" autocomplete="off" />
+                    <InputError :message="form.errors.freelancer_location" />
                 </div>
 
                 <div class="grid gap-2">
@@ -73,10 +162,89 @@ const form = useForm({
                         id="bio"
                         class="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                         v-model="form.bio"
-                        rows="5"
+                        rows="4"
                         placeholder="Décrivez votre activité, vos expertises, votre approche..."
                     />
-                    <InputError class="mt-1" :message="form.errors.bio" />
+                    <InputError :message="form.errors.bio" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="hourly_rate_min">Taux horaire minimum ($/h)</Label>
+                    <Input
+                        id="hourly_rate_min"
+                        type="number"
+                        min="0"
+                        v-model.number="form.hourly_rate_min"
+                        placeholder="ex. 80"
+                        class="w-40"
+                    />
+                    <p v-if="form.hourly_rate_min" class="text-xs text-muted-foreground">
+                        Affiché : <strong>À partir de {{ form.hourly_rate_min }} $ / heure</strong>
+                    </p>
+                    <InputError :message="form.errors.hourly_rate_min" />
+                </div>
+
+                <!-- Contact -->
+                <div class="rounded-xl border p-5 space-y-4">
+                    <h3 class="text-sm font-semibold">Informations de contact <span class="text-xs font-normal text-muted-foreground">(optionnelles)</span></h3>
+
+                    <div class="grid gap-2">
+                        <Label for="public_email">Courriel public</Label>
+                        <Input id="public_email" type="email" v-model="form.public_email" placeholder="ex. jean@example.com" autocomplete="off" />
+                        <InputError :message="form.errors.public_email" />
+                    </div>
+
+                    <div class="grid gap-2">
+                        <Label for="public_phone">Téléphone</Label>
+                        <Input id="public_phone" v-model="form.public_phone" placeholder="ex. +1 514 000-0000" autocomplete="off" />
+                        <InputError :message="form.errors.public_phone" />
+                    </div>
+
+                    <div class="grid gap-2">
+                        <Label for="public_website">Site web</Label>
+                        <Input id="public_website" v-model="form.public_website" placeholder="https://monsite.com" autocomplete="off" />
+                        <InputError :message="form.errors.public_website" />
+                    </div>
+
+                    <div class="grid gap-2">
+                        <Label for="public_linkedin">LinkedIn</Label>
+                        <Input id="public_linkedin" v-model="form.public_linkedin" placeholder="https://linkedin.com/in/..." autocomplete="off" />
+                        <InputError :message="form.errors.public_linkedin" />
+                    </div>
+                </div>
+
+                <!-- Sections enrichies -->
+                <div class="grid gap-2">
+                    <Label>Formation <span class="text-xs text-muted-foreground">(facultatif)</span></Label>
+                    <QuillEditor
+                        theme="snow"
+                        v-model:content="form.profile_formation"
+                        contentType="html"
+                        class="custom-quill-style"
+                    />
+                    <InputError :message="form.errors.profile_formation" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label>Compétences <span class="text-xs text-muted-foreground">(facultatif)</span></Label>
+                    <QuillEditor
+                        theme="snow"
+                        v-model:content="form.profile_competences"
+                        contentType="html"
+                        class="custom-quill-style"
+                    />
+                    <InputError :message="form.errors.profile_competences" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label>Expériences <span class="text-xs text-muted-foreground">(facultatif)</span></Label>
+                    <QuillEditor
+                        theme="snow"
+                        v-model:content="form.profile_experiences"
+                        contentType="html"
+                        class="custom-quill-style"
+                    />
+                    <InputError :message="form.errors.profile_experiences" />
                 </div>
 
                 <div class="flex items-center gap-3">
@@ -91,7 +259,13 @@ const form = useForm({
 
                 <div class="flex items-center gap-4">
                     <Button :disabled="form.processing">Enregistrer</Button>
-                    <TransitionRoot :show="form.recentlySuccessful" enter="transition ease-in-out" enter-from="opacity-0" leave="transition ease-in-out" leave-to="opacity-0">
+                    <TransitionRoot
+                        :show="form.recentlySuccessful"
+                        enter="transition ease-in-out"
+                        enter-from="opacity-0"
+                        leave="transition ease-in-out"
+                        leave-to="opacity-0"
+                    >
                         <p class="text-sm text-neutral-600">Enregistré.</p>
                     </TransitionRoot>
                 </div>
@@ -99,3 +273,25 @@ const form = useForm({
         </SettingsLayout>
     </AppLayout>
 </template>
+
+<style scoped>
+.custom-quill-style :deep(.ql-container) {
+    min-height: 120px;
+    border-radius: 0 0 6px 6px;
+    font-size: 0.875rem;
+}
+.custom-quill-style :deep(.ql-toolbar) {
+    border-radius: 6px 6px 0 0;
+}
+.dark .custom-quill-style :deep(.ql-toolbar),
+.dark .custom-quill-style :deep(.ql-container) {
+    background: #1f2937;
+    border-color: #374151;
+    color: #f9fafb;
+}
+.dark .custom-quill-style :deep(.ql-editor.ql-blank::before) {
+    color: #6b7280;
+}
+.dark .custom-quill-style :deep(.ql-stroke) { stroke: #9ca3af; }
+.dark .custom-quill-style :deep(.ql-fill)   { fill: #9ca3af; }
+</style>

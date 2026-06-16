@@ -1,0 +1,25 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('profile_reports', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('freelancer_user_id')->constrained('users')->cascadeOnDelete();
+            $table->string('reporter_email')->nullable();
+            $table->text('reason');
+            $table->enum('status', ['pending', 'reviewed', 'dismissed'])->default('pending');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('profile_reports');
+    }
+};

@@ -104,17 +104,19 @@ class DashboardController extends Controller
                     'created_at'
                 ]),
 
-            'messages' => Message::orderBy('created_at', 'desc')
-                ->take(3)
-                ->get(),
+            'messages' => auth()->user()->isAdmin()
+                ? Message::orderBy('created_at', 'desc')->take(3)->get()
+                : [],
 
-            'meets' => Timeslot::where('start_datetime', '>=', \Illuminate\Support\Carbon::now())
-                ->whereNotNull('summary')
-                ->whereNotNull('recipient_fullname')
-                ->whereNotNull('recipient_email')
-                ->orderBy('start_datetime')
-                ->take(4)
-                ->get()
+            'meets' => auth()->user()->isAdmin()
+                ? Timeslot::where('start_datetime', '>=', Carbon::now())
+                    ->whereNotNull('summary')
+                    ->whereNotNull('recipient_fullname')
+                    ->whereNotNull('recipient_email')
+                    ->orderBy('start_datetime')
+                    ->take(4)
+                    ->get()
+                : []
         ]);
     }
 

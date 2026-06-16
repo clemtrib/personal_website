@@ -130,12 +130,21 @@ class ProfileController extends Controller
     {
         $user = $request->user();
         return Inertia::render('settings/Freelancer', [
-            'status' => $request->session()->get('status'),
-            'slug' => $user->slug,
-            'headline' => $user->headline,
-            'bio' => $user->bio,
-            'freelancer_location' => $user->freelancer_location,
-            'profile_visible' => $user->profile_visible,
+            'status'               => $request->session()->get('status'),
+            'slug'                 => $user->slug,
+            'headline'             => $user->headline,
+            'bio'                  => $user->bio,
+            'freelancer_location'  => $user->freelancer_location,
+            'profile_visible'      => $user->profile_visible,
+            'profile_formation'    => $user->profile_formation,
+            'profile_competences'  => $user->profile_competences,
+            'profile_experiences'  => $user->profile_experiences,
+            'hourly_rate_min'      => $user->hourly_rate_min,
+            'profile_photo_url'    => $user->profile_photo ? Storage::disk('public')->url($user->profile_photo) : null,
+            'public_email'         => $user->public_email,
+            'public_phone'         => $user->public_phone,
+            'public_website'       => $user->public_website,
+            'public_linkedin'      => $user->public_linkedin,
         ]);
     }
 
@@ -145,16 +154,56 @@ class ProfileController extends Controller
     public function updateFreelancer(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'slug' => ['nullable', 'string', 'max:100', 'alpha_dash', \Illuminate\Validation\Rule::unique('users')->ignore($request->user()->id)],
-            'headline' => ['nullable', 'string', 'max:255'],
-            'bio' => ['nullable', 'string', 'max:2000'],
+            'slug'                => ['nullable', 'string', 'max:100', 'alpha_dash', \Illuminate\Validation\Rule::unique('users')->ignore($request->user()->id)],
+            'headline'            => ['nullable', 'string', 'max:255'],
+            'bio'                 => ['nullable', 'string', 'max:2000'],
             'freelancer_location' => ['nullable', 'string', 'max:255'],
-            'profile_visible' => ['boolean'],
+            'profile_visible'     => ['boolean'],
+            'profile_formation'   => ['nullable', 'string'],
+            'profile_competences' => ['nullable', 'string'],
+            'profile_experiences' => ['nullable', 'string'],
+            'hourly_rate_min'     => ['nullable', 'integer', 'min:0'],
+            'public_email'        => ['nullable', 'email', 'max:255'],
+            'public_phone'        => ['nullable', 'string', 'max:50'],
+            'public_website'      => ['nullable', 'url', 'max:255'],
+            'public_linkedin'     => ['nullable', 'url', 'max:255'],
         ]);
 
         $request->user()->fill($validated)->save();
 
         return to_route('freelancer.edit');
+    }
+
+    public function updateProfilePhoto(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'photo' => ['required', 'image', 'mimes:jpeg,png,webp', 'max:2048'],
+        ]);
+
+        $user = $request->user();
+
+        if ($user->profile_photo) {
+            Storage::disk('public')->delete($user->profile_photo);
+        }
+
+        $path = $request->file('photo')->store("profile_photos/{$user->id}", 'public');
+        $user->profile_photo = $path;
+        $user->save();
+
+        return back()->with('status', 'photo-updated');
+    }
+
+    public function deleteProfilePhoto(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        if ($user->profile_photo) {
+            Storage::disk('public')->delete($user->profile_photo);
+            $user->profile_photo = null;
+            $user->save();
+        }
+
+        return back()->with('status', 'photo-deleted');
     }
 
     public function editPayment(Request $request): Response

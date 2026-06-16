@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\ProfileReportController;
 use App\Http\Controllers\Settings\PasswordController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\SubscriptionController;
@@ -21,6 +22,8 @@ Route::middleware('auth')->group(function () {
 
     Route::get('settings/freelancer', [ProfileController::class, 'editFreelancer'])->name('freelancer.edit');
     Route::patch('settings/freelancer', [ProfileController::class, 'updateFreelancer'])->name('freelancer.update');
+    Route::post('settings/freelancer/photo', [ProfileController::class, 'updateProfilePhoto'])->name('freelancer.photo');
+    Route::delete('settings/freelancer/photo', [ProfileController::class, 'deleteProfilePhoto'])->name('freelancer.photo.delete');
 
     Route::get('settings/password', [PasswordController::class, 'edit'])->name('password.edit');
     Route::put('settings/password', [PasswordController::class, 'update'])->name('password.update');
@@ -41,4 +44,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/users/{user}/payment', [AdminUserController::class, 'editPayment'])->name('admin.users.payment');
     Route::patch('/users/{user}/payment', [AdminUserController::class, 'updatePayment'])->name('admin.users.payment.update');
     Route::delete('/users/{user}/payment', [AdminUserController::class, 'destroyPayment'])->name('admin.users.payment.destroy');
+
+    Route::get('/reports', [ProfileReportController::class, 'index'])->name('admin.reports');
+    Route::patch('/reports/{report}', [ProfileReportController::class, 'update'])->name('admin.reports.update');
+    Route::post('/reports/{report}/hide', [ProfileReportController::class, 'hide'])->name('admin.reports.hide');
 });

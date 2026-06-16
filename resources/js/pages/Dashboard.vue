@@ -5,6 +5,12 @@ import { Head } from '@inertiajs/vue3';
 import SalesChart from '../components/SalesChart.vue';
 
 import { Calendar, Mail, Receipt, Recycle, Database } from 'lucide-vue-next';
+import { usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { type SharedData } from '@/types';
+
+const page = usePage<SharedData>();
+const isAdmin = computed(() => page.props.auth?.is_admin ?? false);
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -56,25 +62,22 @@ defineProps<{
     <Head title="Dashboard" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <!-- Contenu principal -->
-        <div class="flex h-auto min-h-[50px] flex-col gap-4 rounded-xl p-4">
+        <!-- Boutons admin uniquement -->
+        <div v-if="isAdmin" class="flex h-auto min-h-[50px] flex-col gap-4 rounded-xl p-4">
             <div class="relative flex h-full flex-row overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
                 <a :href="route('dashboard.cache')" class="flex w-1/2 items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent">
-                    <component :is="Recycle" />
+                    <Recycle class="h-4 w-4" />
                     <span>Nettoyer le cache</span>
                 </a>
-                <a
-                    :href="route('dashboard.clearTimeslotsTable')"
-                    class="flex w-1/2 items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent"
-                >
-                    <component :is="Database" />
+                <a :href="route('dashboard.clearTimeslotsTable')" class="flex w-1/2 items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent">
+                    <Database class="h-4 w-4" />
                     <span>Nettoyer la table Timeslots</span>
                 </a>
             </div>
         </div>
 
         <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
-            <div class="grid auto-rows-min gap-4 md:grid-cols-3">
+            <div class="grid auto-rows-min gap-4" :class="isAdmin ? 'md:grid-cols-3' : 'md:grid-cols-1'">
                 <div class="relative overflow-hidden rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
                     <h3 class="mb-4 flex items-center text-xl font-medium"><Receipt class="mr-2" /> Facturation</h3>
                     <div class="overflow-auto">
@@ -118,7 +121,7 @@ defineProps<{
                     </div>
                 </div>
 
-                <div class="relative overflow-hidden rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
+                <div v-if="isAdmin" class="relative overflow-hidden rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
                     <h3 class="mb-4 flex items-center text-xl font-medium"><Calendar class="mr-2" /> Rencontres à venir</h3>
                     <div v-for="meet in meets" :key="meet.id" class="mb-2 rounded border border-gray-200 p-2 dark:border-gray-600">
                         <p class="text-base text-green-400">
@@ -137,7 +140,7 @@ defineProps<{
                     </div>
                 </div>
 
-                <div class="relative overflow-hidden rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
+                <div v-if="isAdmin" class="relative overflow-hidden rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
                     <h3 class="mb-4 flex items-center text-xl font-medium"><Mail class="mr-2" /> Derniers messages</h3>
                     <div v-for="message in messages" :key="message.id" class="mb-2 rounded border border-gray-200 p-2 dark:border-gray-600">
                         <p class="text-base text-green-400">

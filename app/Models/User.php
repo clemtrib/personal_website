@@ -43,6 +43,15 @@ class User extends Authenticatable
         'billing_product_name',
         'onboarding_completed_at',
         'payment_stripe_secret_key',
+        'profile_formation',
+        'profile_competences',
+        'profile_experiences',
+        'hourly_rate_min',
+        'profile_photo',
+        'public_email',
+        'public_phone',
+        'public_website',
+        'public_linkedin',
     ];
 
     /**

@@ -3,9 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use App\Models\Skill;
-use App\Models\Education;
-use App\Models\WorkExperience;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
 class FreelancerController extends Controller
@@ -14,8 +12,11 @@ class FreelancerController extends Controller
     {
         $freelancers = User::where('profile_visible', true)
             ->whereNotNull('slug')
-            ->select(['id', 'name', 'slug', 'headline', 'bio', 'freelancer_location'])
-            ->get();
+            ->select(['id', 'name', 'slug', 'headline', 'bio', 'freelancer_location', 'profile_photo'])
+            ->get()
+            ->map(fn ($u) => array_merge($u->toArray(), [
+                'profile_photo_url' => $u->profile_photo ? Storage::disk('public')->url($u->profile_photo) : null,
+            ]));
 
         return Inertia::render('Freelancers/Index', ['freelancers' => $freelancers]);
     }
@@ -24,18 +25,15 @@ class FreelancerController extends Controller
     {
         $user = User::where('slug', $slug)
             ->where('profile_visible', true)
-            ->select(['id', 'name', 'slug', 'headline', 'bio', 'freelancer_location'])
+            ->select(['id', 'name', 'slug', 'headline', 'bio', 'freelancer_location',
+                      'profile_formation', 'profile_competences', 'profile_experiences', 'hourly_rate_min',
+                      'profile_photo', 'public_email', 'public_phone', 'public_website', 'public_linkedin'])
             ->firstOrFail();
 
-        $skills = Skill::where('user_id', $user->id)->orderBy('order')->get(['label']);
-        $education = Education::where('user_id', $user->id)->orderByRaw('date IS NOT NULL, date DESC')->get(['school', 'graduation', 'date']);
-        $experiences = WorkExperience::where('user_id', $user->id)->orderByRaw('end_at IS NOT NULL, end_at DESC')->get(['company', 'job', 'location', 'begin_at', 'end_at']);
-
         return Inertia::render('Freelancers/Show', [
-            'freelancer' => $user,
-            'skills' => $skills,
-            'education' => $education,
-            'experiences' => $experiences,
+            'freelancer' => array_merge($user->toArray(), [
+                'profile_photo_url' => $user->profile_photo ? Storage::disk('public')->url($user->profile_photo) : null,
+            ]),
         ]);
     }
 }

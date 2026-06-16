@@ -7,6 +7,7 @@ use App\Http\Controllers\{
     LegalController,
     OnboardingController,
     OvhController,
+    ProfileReportController,
     SPAController,
     GoogleAuthController,
     ContactController,
@@ -144,6 +145,7 @@ Route::get('/politique-confidentialite', [LegalController::class, 'privacy'])->n
 /* Répertoire public de freelancers */
 Route::get('/freelancers', [FreelancerController::class, 'index'])->name('freelancers.index');
 Route::get('/freelancers/{slug}', [FreelancerController::class, 'show'])->name('freelancers.show');
+Route::post('/freelancers/{slug}/report', [ProfileReportController::class, 'store'])->name('freelancers.report');
 
 Route::get('/google/redirect', [GoogleAuthController::class, 'redirect']);
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');

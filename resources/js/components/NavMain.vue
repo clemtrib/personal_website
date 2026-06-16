@@ -2,7 +2,7 @@
 import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
-import { Users } from 'lucide-vue-next';
+import { Users, Flag } from 'lucide-vue-next';
 import { computed } from 'vue';
 import type { Component } from 'vue';
 
@@ -43,6 +43,14 @@ const isAdmin = computed(() => page.props.auth?.is_admin ?? false);
                     <Link href="/admin/users">
                         <Users />
                         <span>Utilisateurs</span>
+                    </Link>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+                <SidebarMenuButton as-child :is-active="page.url.startsWith('/admin/reports')">
+                    <Link href="/admin/reports">
+                        <Flag />
+                        <span>Signalements</span>
                     </Link>
                 </SidebarMenuButton>
             </SidebarMenuItem>

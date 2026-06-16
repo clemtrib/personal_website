@@ -9,6 +9,7 @@ interface Freelancer {
     headline: string | null;
     bio: string | null;
     freelancer_location: string | null;
+    profile_photo_url: string | null;
 }
 
 defineProps<{ freelancers: Freelancer[] }>();
@@ -50,8 +51,9 @@ defineProps<{ freelancers: Freelancer[] }>();
                     class="flex flex-col gap-2 rounded-xl border bg-card p-5 shadow-sm transition hover:shadow-md"
                 >
                     <div class="flex items-center gap-3">
-                        <div class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
-                            {{ f.name.charAt(0).toUpperCase() }}
+                        <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10">
+                            <img v-if="f.profile_photo_url" :src="f.profile_photo_url" :alt="f.name" class="h-full w-full object-cover" />
+                            <span v-else class="text-sm font-semibold text-primary">{{ f.name.charAt(0).toUpperCase() }}</span>
                         </div>
                         <div>
                             <p class="font-semibold leading-tight">{{ f.name }}</p>
