@@ -32,6 +32,10 @@ class PasswordResetLinkController extends Controller
             'email' => 'required|email',
         ]);
 
+        if (!$this->verifyCaptcha($request)) {
+            return back()->withErrors(['email' => 'Échec de la vérification reCAPTCHA. Veuillez réessayer.']);
+        }
+
         Password::sendResetLink(
             $request->only('email')
         );

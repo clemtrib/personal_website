@@ -9,6 +9,7 @@ import AuthBase from '@/layouts/AuthLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { LoaderCircle } from 'lucide-vue-next';
 import { route } from 'ziggy-js';
+import { useRecaptcha } from '@/composables/useRecaptcha';
 
 defineProps<{
     status?: string;
@@ -16,13 +17,17 @@ defineProps<{
     canRegister: boolean;
 }>();
 
+const { executeRecaptcha } = useRecaptcha();
+
 const form = useForm({
     email: '',
     password: '',
     remember: false,
+    recaptcha_token: '',
 });
 
-const submit = () => {
+const submit = async () => {
+    form.recaptcha_token = await executeRecaptcha('login');
     form.post(route('login'), {
         onFinish: () => form.reset('password'),
     });

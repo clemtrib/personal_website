@@ -45,6 +45,10 @@ class RegisteredUserController extends Controller
     {
         abort_unless($this->stripeIsConfigured(), 503);
 
+        if (!$this->verifyCaptcha($request)) {
+            return back()->withErrors(['email' => 'Échec de la vérification reCAPTCHA. Veuillez réessayer.']);
+        }
+
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,

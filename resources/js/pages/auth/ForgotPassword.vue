@@ -7,16 +7,21 @@ import { Label } from '@/components/ui/label';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { LoaderCircle } from 'lucide-vue-next';
+import { useRecaptcha } from '@/composables/useRecaptcha';
 
 defineProps<{
     status?: string;
 }>();
 
+const { executeRecaptcha } = useRecaptcha();
+
 const form = useForm({
     email: '',
+    recaptcha_token: '',
 });
 
-const submit = () => {
+const submit = async () => {
+    form.recaptcha_token = await executeRecaptcha('forgot_password');
     form.post(route('password.email'));
 };
 </script>

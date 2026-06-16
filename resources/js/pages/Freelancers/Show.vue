@@ -2,6 +2,7 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { MapPin, ArrowLeft, Clock, Mail, Phone, Globe, Linkedin, Flag, X } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
+import { useRecaptcha } from '@/composables/useRecaptcha';
 
 interface Freelancer {
     id: number;
@@ -32,10 +33,12 @@ function displayUrl(url: string): string {
 // --- Signalement ---
 const showModal = ref(false);
 const reportSent = ref(false);
+const { executeRecaptcha } = useRecaptcha();
 
 const reportForm = useForm({
     reporter_email: '',
     reason: '',
+    recaptcha_token: '',
 });
 
 watch(showModal, (val) => {
@@ -45,7 +48,8 @@ watch(showModal, (val) => {
     }
 });
 
-function submitReport() {
+async function submitReport() {
+    reportForm.recaptcha_token = await executeRecaptcha('report');
     reportForm.post(route('freelancers.report', props.freelancer.slug), {
         onSuccess: () => { reportSent.value = true; },
     });

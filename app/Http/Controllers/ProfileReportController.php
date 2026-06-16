@@ -17,6 +17,10 @@ class ProfileReportController extends Controller
     {
         $freelancer = User::where('slug', $slug)->where('profile_visible', true)->firstOrFail();
 
+        if (!$this->verifyCaptcha($request)) {
+            return back()->withErrors(['reason' => 'Échec de la vérification reCAPTCHA. Veuillez réessayer.']);
+        }
+
         $validated = $request->validate([
             'reporter_email' => ['nullable', 'email', 'max:255'],
             'reason'         => ['required', 'string', 'min:10', 'max:2000'],

@@ -6,15 +6,20 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Head, useForm } from '@inertiajs/vue3';
 import { LoaderCircle, CheckCircle } from 'lucide-vue-next';
+import { useRecaptcha } from '@/composables/useRecaptcha';
+
+const { executeRecaptcha } = useRecaptcha();
 
 const form = useForm({
     name: '',
     email: '',
     password: '',
     password_confirmation: '',
+    recaptcha_token: '',
 });
 
-const submit = () => {
+const submit = async () => {
+    form.recaptcha_token = await executeRecaptcha('register');
     form.post(route('register'), {
         onFinish: () => form.reset('password', 'password_confirmation'),
     });

@@ -30,6 +30,10 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request): RedirectResponse
     {
+        if (!$this->verifyCaptcha($request)) {
+            return back()->withErrors(['email' => 'Échec de la vérification reCAPTCHA. Veuillez réessayer.']);
+        }
+
         $request->authenticate();
 
         $request->session()->regenerate();
