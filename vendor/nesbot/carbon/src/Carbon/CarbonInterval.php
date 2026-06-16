@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Carbon;
 
+use Carbon\Constants\UnitValue;
 use Carbon\Exceptions\BadFluentConstructorException;
 use Carbon\Exceptions\BadFluentSetterException;
 use Carbon\Exceptions\InvalidCastException;
@@ -191,7 +192,7 @@ use Throwable;
  * @method $this ceilMicrosecond(int|float $precision = 1) Ceil the current instance microsecond with given precision.
  * @method $this ceilMicroseconds(int|float $precision = 1) Ceil the current instance microsecond with given precision.
  */
-class CarbonInterval extends DateInterval implements CarbonConverterInterface
+class CarbonInterval extends DateInterval implements CarbonConverterInterface, UnitValue
 {
     use LocalFactory;
     use IntervalRounding;
@@ -436,6 +437,7 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
 
         $spec = $years;
         $isStringSpec = (\is_string($spec) && !preg_match('/^[\d.]/', $spec));
+        $inverted = false;
 
         if (!$isStringSpec || (float) $years) {
             $spec = static::PERIOD_PREFIX;
@@ -462,8 +464,17 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
             }
         }
 
+        if ($isStringSpec && str_starts_with($spec, '-')) {
+            $inverted = true;
+            $spec = substr($spec, 1);
+        }
+
         try {
             parent::__construct($spec);
+
+            if ($inverted) {
+                $this->invert = 1;
+            }
         } catch (Throwable $exception) {
             try {
                 parent::__construct('PT0S');
@@ -533,7 +544,7 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
                         ($totalDays - $this->d).' days '.
                         ($hours - $this->h).' hours '.
                         ($minutes - $this->i).' minutes '.
-                        ($intervalSeconds - $this->s).' seconds '.
+                        number_format($intervalSeconds - $this->s, 6, '.', '').' seconds '.
                         ($microseconds - $intervalMicroseconds).' microseconds ',
                     ));
                 }
@@ -547,8 +558,17 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
         }
 
         foreach (['years', 'months', 'weeks', 'days', 'hours', 'minutes', 'seconds'] as $unit) {
-            if ($$unit < 0) {
-                $this->set($unit, $$unit);
+            $value = $$unit;
+
+            if (
+                (
+                    \is_int($value)
+                    || \is_float($value)
+                    || (\is_string($value) && preg_match('/^[\d.-]+$/', $value))
+                )
+                && $value < 0
+            ) {
+                $this->set($unit, $value);
             }
         }
     }
@@ -735,7 +755,7 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
                 }
 
                 $interval = mb_substr($interval, mb_strlen($match[0]));
-                $instance->$unit += (int) ($match[0]);
+                self::incrementUnit($instance, $unit, (int) ($match[0]));
 
                 continue;
             }
@@ -760,6 +780,24 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
         }
 
         return $instance;
+    }
+
+    public static function monthWithAnchorDay(int $day): static
+    {
+        return new static(function (CarbonInterface $date, bool $negated) use ($day) {
+            $next = $date->day(1)->addMonths($negated ? -1 : 1);
+
+            return $next->day(min($day, $next->daysInMonth));
+        });
+    }
+
+    public static function monthNoOverflow(): static
+    {
+        return new static(static function (CarbonInterface $date, bool $negated) {
+            return $negated
+                ? $date->subMonthNoOverflow()
+                : $date->addMonthNoOverflow();
+        });
     }
 
     /**
@@ -1082,7 +1120,7 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
 
                 default:
                     throw new InvalidIntervalException(
-                        \sprintf('Invalid part %s in definition %s', $part, $intervalDefinition),
+                        "Invalid part $part in definition $intervalDefinition",
                     );
             }
         }
@@ -1116,8 +1154,8 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
      */
     public static function diff($start, $end = null, bool $absolute = false, array $skip = []): static
     {
-        $start = $start instanceof CarbonInterface ? $start : Carbon::make($start);
-        $end = $end instanceof CarbonInterface ? $end : Carbon::make($end);
+        $start = self::carbonOrMake($start);
+        $end = self::carbonOrMake($end);
         $rawInterval = $start->diffAsDateInterval($end, $absolute);
         $interval = static::instance($rawInterval, $skip);
 
@@ -1516,6 +1554,8 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
      * });
      * echo CarbonInterval::hours(2)->twice();
      * ```
+     *
+     * @param-closure-this static $macro
      */
     public static function macro(string $name, ?callable $macro): void
     {
@@ -2156,6 +2196,14 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
 
         $class = ($params[0] ?? null) instanceof DateTime ? CarbonPeriod::class : CarbonPeriodImmutable::class;
 
+        if ($this->step) {
+            $dates = array_filter($params, static fn (mixed $param) => $param instanceof DateTimeInterface);
+
+            if (\count($dates) >= 2 && $dates[0] > $dates[1]) {
+                $this->invert();
+            }
+        }
+
         return $class::create($this, ...$params);
     }
 
@@ -2222,13 +2270,15 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
     /**
      * Add the passed interval to the current instance.
      *
-     * @param string|DateInterval $unit
-     * @param int|float           $value
+     * @param Unit|string|DateInterval $unit
+     * @param int|float                $value
      *
      * @return $this
      */
     public function add($unit, $value = 1): static
     {
+        $this->checkNoStepIsDefined(__METHOD__);
+
         if (is_numeric($unit)) {
             [$value, $unit] = [$unit, $value];
         }
@@ -2265,13 +2315,15 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
     /**
      * Subtract the passed interval to the current instance.
      *
-     * @param string|DateInterval $unit
-     * @param int|float           $value
+     * @param Unit|string|DateInterval $unit
+     * @param int|float                $value
      *
      * @return $this
      */
     public function sub($unit, $value = 1): static
     {
+        $this->checkNoStepIsDefined(__METHOD__);
+
         if (is_numeric($unit)) {
             [$value, $unit] = [$unit, $value];
         }
@@ -2323,7 +2375,7 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
     }
 
     /**
-     * Add given parameters to the current interval.
+     * Subtract given parameters to the current interval.
      *
      * @param int       $years
      * @param int       $months
@@ -2369,6 +2421,8 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
      */
     public function times($factor): static
     {
+        $this->checkNoStepIsDefined(__METHOD__);
+
         if ($factor < 0) {
             $this->invert = $this->invert ? 0 : 1;
             $factor = -$factor;
@@ -2431,6 +2485,8 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
      */
     public function multiply($factor): static
     {
+        $this->checkNoStepIsDefined(__METHOD__);
+
         if ($factor < 0) {
             $this->invert = $this->invert ? 0 : 1;
             $factor = -$factor;
@@ -2469,38 +2525,46 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
      *
      * @return string
      */
-    public static function getDateIntervalSpec(DateInterval $interval, bool $microseconds = false, array $skip = []): string
-    {
+    public static function getDateIntervalSpec(
+        DateInterval $interval,
+        bool $microseconds = false,
+        array $skip = [],
+        bool $withNegatives = false,
+    ): string {
         $date = array_filter([
-            static::PERIOD_YEARS => abs($interval->y),
-            static::PERIOD_MONTHS => abs($interval->m),
-            static::PERIOD_DAYS => abs($interval->d),
+            static::PERIOD_YEARS => $withNegatives ? $interval->y : abs($interval->y),
+            static::PERIOD_MONTHS => $withNegatives ? $interval->m : abs($interval->m),
+            static::PERIOD_DAYS => $withNegatives ? $interval->d : abs($interval->d),
         ]);
 
         $skip = array_map([Unit::class, 'toNameIfUnit'], $skip);
+        $days = abs((int) $interval->days);
 
         if (
-            $interval->days >= CarbonInterface::DAYS_PER_WEEK * CarbonInterface::WEEKS_PER_MONTH &&
+            $days >= CarbonInterface::DAYS_PER_WEEK * CarbonInterface::WEEKS_PER_MONTH &&
             (!isset($date[static::PERIOD_YEARS]) || \count(array_intersect(['y', 'year', 'years'], $skip))) &&
             (!isset($date[static::PERIOD_MONTHS]) || \count(array_intersect(['m', 'month', 'months'], $skip)))
         ) {
             $date = [
-                static::PERIOD_DAYS => abs($interval->days),
+                static::PERIOD_DAYS => $withNegatives ? $interval->days : $days,
             ];
         }
 
-        $seconds = abs($interval->s);
-        if ($microseconds && $interval->f > 0) {
-            $seconds = \sprintf('%d.%06d', $seconds, abs($interval->f) * 1000000);
+        $seconds = $withNegatives ? $interval->s : abs($interval->s);
+
+        if ($microseconds && $interval->f !== 0.0) {
+            $seconds = $withNegatives
+                ? number_format($seconds + $interval->f, 6, '.', '')
+                : \sprintf('%d.%06d', $seconds, abs($interval->f) * 1000000);
         }
 
         $time = array_filter([
-            static::PERIOD_HOURS => abs($interval->h),
-            static::PERIOD_MINUTES => abs($interval->i),
+            static::PERIOD_HOURS => $withNegatives ? $interval->h : abs($interval->h),
+            static::PERIOD_MINUTES => $withNegatives ? $interval->i : abs($interval->i),
             static::PERIOD_SECONDS => $seconds,
         ]);
 
-        $specString = static::PERIOD_PREFIX;
+        $specString = ($withNegatives && $interval->invert ? '-' : '').static::PERIOD_PREFIX;
 
         foreach ($date as $key => $value) {
             $specString .= $value.$key;
@@ -2508,6 +2572,7 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
 
         if (\count($time) > 0) {
             $specString .= static::PERIOD_TIME_PREFIX;
+
             foreach ($time as $key => $value) {
                 $specString .= $value.$key;
             }
@@ -2521,9 +2586,9 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
      *
      * @return string
      */
-    public function spec(bool $microseconds = false): string
+    public function spec(bool $microseconds = false, bool $withNegatives = false): string
     {
-        return static::getDateIntervalSpec($this, $microseconds);
+        return static::getDateIntervalSpec($this, $microseconds, [], $withNegatives);
     }
 
     /**
@@ -2978,6 +3043,12 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
             )->invert($inverted)->cascade());
         }
 
+        $initiallyInverted = (bool) $this->invert;
+
+        if ($initiallyInverted) {
+            $this->invert();
+        }
+
         $base = CarbonImmutable::parse('2000-01-01 00:00:00', 'UTC')
             ->roundUnit($unit, $precision, $function);
         $next = $base->add($this);
@@ -2993,7 +3064,7 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
                 ->diff($base),
         );
 
-        return $this->invert($inverted);
+        return $this->invert($initiallyInverted xor $inverted);
     }
 
     /**
@@ -3086,16 +3157,50 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
 
         // PHP <= 8.1
         // @codeCoverageIgnoreStart
-        foreach ($properties as $property => $value) {
-            $name = preg_replace('/^\0.+\0/', '', $property);
-            $localStrictMode = $this->localStrictModeEnabled;
-            $this->localStrictModeEnabled = false;
-            $this->$name = $value;
+        $properties = array_combine(
+            array_map(
+                static fn (string $property) => preg_replace('/^\0.+\0/', '', $property),
+                array_keys($data),
+            ),
+            $data,
+        );
+        $localStrictMode = $this->localStrictModeEnabled;
+        $this->localStrictModeEnabled = false;
+        $days = $properties['days'] ?? false;
+        $this->days = $days === false ? false : (int) $days;
+        $this->y = (int) ($properties['y'] ?? 0);
+        $this->m = (int) ($properties['m'] ?? 0);
+        $this->d = (int) ($properties['d'] ?? 0);
+        $this->h = (int) ($properties['h'] ?? 0);
+        $this->i = (int) ($properties['i'] ?? 0);
+        $this->s = (int) ($properties['s'] ?? 0);
+        $this->f = (float) ($properties['f'] ?? 0.0);
+        // @phpstan-ignore-next-line
+        $this->weekday = (int) ($properties['weekday'] ?? 0);
+        // @phpstan-ignore-next-line
+        $this->weekday_behavior = (int) ($properties['weekday_behavior'] ?? 0);
+        // @phpstan-ignore-next-line
+        $this->first_last_day_of = (int) ($properties['first_last_day_of'] ?? 0);
+        $this->invert = (int) ($properties['invert'] ?? 0);
+        // @phpstan-ignore-next-line
+        $this->special_type = (int) ($properties['special_type'] ?? 0);
+        // @phpstan-ignore-next-line
+        $this->special_amount = (int) ($properties['special_amount'] ?? 0);
+        // @phpstan-ignore-next-line
+        $this->have_weekday_relative = (int) ($properties['have_weekday_relative'] ?? 0);
+        // @phpstan-ignore-next-line
+        $this->have_special_relative = (int) ($properties['have_special_relative'] ?? 0);
+        parent::__construct(self::getDateIntervalSpec($this));
 
-            if ($name !== 'localStrictModeEnabled') {
-                $this->localStrictModeEnabled = $localStrictMode;
+        foreach ($properties as $property => $value) {
+            if ($property === 'localStrictModeEnabled') {
+                continue;
             }
+
+            $this->$property = $value;
         }
+
+        $this->localStrictModeEnabled = $properties['localStrictModeEnabled'] ?? $localStrictMode;
         // @codeCoverageIgnoreEnd
     }
 
@@ -3154,7 +3259,7 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
         }
 
         $microseconds = $interval->f;
-        $instance = new $className(static::getDateIntervalSpec($interval, false, $skip));
+        $instance = self::buildInstance($interval, $className, $skip);
 
         if ($instance instanceof self) {
             $instance->originalInput = $interval;
@@ -3173,6 +3278,83 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
         return self::withOriginal($instance, $interval);
     }
 
+    /**
+     * @template T of DateInterval
+     *
+     * @param DateInterval $interval
+     *
+     * @psalm-param class-string<T> $className
+     *
+     * @return T
+     */
+    private static function buildInstance(
+        DateInterval $interval,
+        string $className,
+        array $skip = [],
+    ): object {
+        $serialization = self::buildSerializationString($interval, $className, $skip);
+
+        return match ($serialization) {
+            null => new $className(static::getDateIntervalSpec($interval, false, $skip)),
+            default => unserialize($serialization),
+        };
+    }
+
+    /**
+     * As demonstrated by rlanvin (https://github.com/rlanvin) in
+     * https://github.com/briannesbitt/Carbon/issues/3018#issuecomment-2888538438
+     *
+     * Modifying the output of serialize() to change the class name and unserializing
+     * the tweaked string allows creating new interval instances where the ->days
+     * property can be set. It's not possible neither with `new` nto with `__set_state`.
+     *
+     * It has a non-negligible performance cost, so we'll use this method only if
+     * $interval->days !== false.
+     */
+    private static function buildSerializationString(
+        DateInterval $interval,
+        string $className,
+        array $skip = [],
+    ): ?string {
+        if ($interval->days === false || PHP_VERSION_ID < 8_02_00 || $skip !== []) {
+            return null;
+        }
+
+        // De-enhance CarbonInterval objects to be serializable back to DateInterval
+        if ($interval instanceof self && !is_a($className, self::class, true)) {
+            $interval = clone $interval;
+            unset($interval->timezoneSetting);
+            unset($interval->originalInput);
+            unset($interval->startDate);
+            unset($interval->endDate);
+            unset($interval->rawInterval);
+            unset($interval->absolute);
+            unset($interval->initialValues);
+            unset($interval->clock);
+            unset($interval->step);
+            unset($interval->localMonthsOverflow);
+            unset($interval->localYearsOverflow);
+            unset($interval->localStrictModeEnabled);
+            unset($interval->localHumanDiffOptions);
+            unset($interval->localToStringFormat);
+            unset($interval->localSerializer);
+            unset($interval->localMacros);
+            unset($interval->localGenericMacros);
+            unset($interval->localFormatFunction);
+            unset($interval->localTranslator);
+        }
+
+        $serialization = serialize($interval);
+        $inputClass = $interval::class;
+        $expectedStart = 'O:'.\strlen($inputClass).':"'.$inputClass.'":';
+
+        if (!str_starts_with($serialization, $expectedStart)) {
+            return null; // @codeCoverageIgnore
+        }
+
+        return 'O:'.\strlen($className).':"'.$className.'":'.substr($serialization, \strlen($expectedStart));
+    }
+
     private static function copyStep(self $from, self $to): void
     {
         $to->setStep($from->getStep());
@@ -3184,7 +3366,7 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
 
         foreach (['y', 'm', 'd', 'h', 'i', 's'] as $unit) {
             if ($from->$unit < 0) {
-                $to->$unit *= self::NEGATIVE;
+                self::setIntervalUnit($to, $unit, $to->$unit * self::NEGATIVE);
             }
         }
     }
@@ -3397,6 +3579,70 @@ class CarbonInterval extends DateInterval implements CarbonConverterInterface
             default:
                 // Drop unknown settings
                 return $this;
+        }
+    }
+
+    private static function carbonOrMake(mixed $dateTime): CarbonInterface
+    {
+        return $dateTime instanceof CarbonInterface
+            ? $dateTime
+            : Carbon::make($dateTime);
+    }
+
+    private static function incrementUnit(DateInterval $instance, string $unit, int $value): void
+    {
+        if ($value === 0) {
+            return;
+        }
+
+        // @codeCoverageIgnoreStart
+        if (PHP_VERSION_ID !== 8_03_20) {
+            $instance->$unit += $value;
+
+            return;
+        }
+
+        // Cannot use +=, nor set to a negative value directly as it segfaults in PHP 8.3.20
+        self::setIntervalUnit($instance, $unit, ($instance->$unit ?? 0) + $value);
+        // @codeCoverageIgnoreEnd
+    }
+
+    /** @codeCoverageIgnore */
+    private static function setIntervalUnit(DateInterval $instance, string $unit, mixed $value): void
+    {
+        switch ($unit) {
+            case 'y':
+                $instance->y = $value;
+
+                break;
+
+            case 'm':
+                $instance->m = $value;
+
+                break;
+
+            case 'd':
+                $instance->d = $value;
+
+                break;
+
+            case 'h':
+                $instance->h = $value;
+
+                break;
+
+            case 'i':
+                $instance->i = $value;
+
+                break;
+
+            case 's':
+                $instance->s = $value;
+
+                break;
+
+            default:
+                $instance->$unit = $value;
         }
     }
 }

@@ -20,6 +20,7 @@ namespace Google\Service\HangoutsChat\Resource;
 use Google\Service\HangoutsChat\ChatEmpty;
 use Google\Service\HangoutsChat\CompleteImportSpaceRequest;
 use Google\Service\HangoutsChat\CompleteImportSpaceResponse;
+use Google\Service\HangoutsChat\FindGroupChatsResponse;
 use Google\Service\HangoutsChat\ListSpacesResponse;
 use Google\Service\HangoutsChat\SearchSpacesResponse;
 use Google\Service\HangoutsChat\SetUpSpaceRequest;
@@ -38,10 +39,12 @@ class Spaces extends \Google\Service\Resource
   /**
    * Completes the [import
    * process](https://developers.google.com/workspace/chat/import-data) for the
-   * specified space and makes it visible to users. Requires [app
+   * specified space and makes it visible to users. Requires [user
    * authentication](https://developers.google.com/workspace/chat/authenticate-
-   * authorize-chat-app) and domain-wide delegation. For more information, see
-   * [Authorize Google Chat apps to import
+   * authorize-chat-user) and domain-wide delegation with the [authorization
+   * scope](https://developers.google.com/workspace/chat/authenticate-
+   * authorize#chat-api-scopes): - `https://www.googleapis.com/auth/chat.import`
+   * For more information, see [Authorize Google Chat apps to import
    * data](https://developers.google.com/workspace/chat/authorize-import).
    * (spaces.completeImport)
    *
@@ -67,18 +70,29 @@ class Spaces extends \Google\Service\Resource
    * authorize): - [App
    * authentication](https://developers.google.com/workspace/chat/authenticate-
    * authorize-chat-app) with [administrator
-   * approval](https://support.google.com/a?p=chat-app-auth) in [Developer
-   * Preview](https://developers.google.com/workspace/preview) - [User
+   * approval](https://support.google.com/a?p=chat-app-auth) and one of the
+   * following authorization scopes: -
+   * `https://www.googleapis.com/auth/chat.app.spaces.create` -
+   * `https://www.googleapis.com/auth/chat.app.spaces` - [User
    * authentication](https://developers.google.com/workspace/chat/authenticate-
-   * authorize-chat-user) When authenticating as an app, the `space.customer`
-   * field must be set in the request. Space membership upon creation depends on
-   * whether the space is created in `Import mode`: * **Import mode:** No members
-   * are created. * **All other modes:** The calling user is added as a member.
-   * This is: * The app itself when using app authentication. * The human user
-   * when using user authentication. If you receive the error message
-   * `ALREADY_EXISTS` when creating a space, try a different `displayName`. An
-   * existing space within the Google Workspace organization might already use
-   * this display name. (spaces.create)
+   * authorize-chat-user) with one of the following authorization scopes: -
+   * `https://www.googleapis.com/auth/chat.spaces.create` -
+   * `https://www.googleapis.com/auth/chat.spaces` -
+   * `https://www.googleapis.com/auth/chat.import` (import mode spaces only) When
+   * authenticating as an app, the `space.customer` field must be set in the
+   * request. When authenticating as an app, the Chat app is added as a member of
+   * the space. However, unlike human authentication, the Chat app is not added as
+   * a space manager. By default, the Chat app can be removed from the space by
+   * all space members. To allow only space managers to remove the app from a
+   * space, set `space.permission_settings.manage_apps` to `managers_allowed`.
+   * Space membership upon creation depends on whether the space is created in
+   * `Import mode`: * **Import mode:** No members are created. * **All other
+   * modes:** The calling user is added as a member. This is: * The app itself
+   * when using app authentication. * The human user when using user
+   * authentication. If you receive the error message `ALREADY_EXISTS` when
+   * creating a space, try a different `displayName`. An existing space within the
+   * Google Workspace organization might already use this display name.
+   * (spaces.create)
    *
    * @param Space $postBody
    * @param array $optParams Optional parameters.
@@ -107,12 +121,17 @@ class Spaces extends \Google\Service\Resource
    * authorize): - [App
    * authentication](https://developers.google.com/workspace/chat/authenticate-
    * authorize-chat-app) with [administrator
-   * approval](https://support.google.com/a?p=chat-app-auth) in [Developer
-   * Preview](https://developers.google.com/workspace/preview) - [User
+   * approval](https://support.google.com/a?p=chat-app-auth) and the authorization
+   * scope: - `https://www.googleapis.com/auth/chat.app.delete` (only in spaces
+   * the app created) - [User
    * authentication](https://developers.google.com/workspace/chat/authenticate-
-   * authorize-chat-user) You can authenticate and authorize this method with
-   * administrator privileges by setting the `use_admin_access` field in the
-   * request. (spaces.delete)
+   * authorize-chat-user) with one of the following authorization scopes: -
+   * `https://www.googleapis.com/auth/chat.delete` -
+   * `https://www.googleapis.com/auth/chat.import` (import mode spaces only) -
+   * User authentication grants administrator privileges when an administrator
+   * account authenticates, `use_admin_access` is `true`, and the following
+   * authorization scope is used: -
+   * `https://www.googleapis.com/auth/chat.admin.delete` (spaces.delete)
    *
    * @param string $name Required. Resource name of the space to delete. Format:
    * `spaces/{space}`
@@ -144,13 +163,16 @@ class Spaces extends \Google\Service\Resource
    * user and the calling Chat app. With [user
    * authentication](https://developers.google.com/workspace/chat/authenticate-
    * authorize-chat-user), returns the direct message space between the specified
-   * user and the authenticated user. // Supports the following types of
+   * user and the authenticated user. Supports the following types of
    * [authentication](https://developers.google.com/workspace/chat/authenticate-
    * authorize): - [App
    * authentication](https://developers.google.com/workspace/chat/authenticate-
-   * authorize-chat-app) - [User
+   * authorize-chat-app) with the authorization scope: -
+   * `https://www.googleapis.com/auth/chat.bot` - [User
    * authentication](https://developers.google.com/workspace/chat/authenticate-
-   * authorize-chat-user) (spaces.findDirectMessage)
+   * authorize-chat-user) with one of the following authorization scopes: -
+   * `https://www.googleapis.com/auth/chat.spaces.readonly` -
+   * `https://www.googleapis.com/auth/chat.spaces` (spaces.findDirectMessage)
    *
    * @param array $optParams Optional parameters.
    *
@@ -176,17 +198,84 @@ class Spaces extends \Google\Service\Resource
     return $this->call('findDirectMessage', [$params], Space::class);
   }
   /**
+   * Returns all spaces with `spaceType == GROUP_CHAT`, whose human memberships
+   * contain exactly the calling user, and the users specified in
+   * `FindGroupChatsRequest.users`. Only members that have joined the conversation
+   * are supported. For an example, see [Find group
+   * chats](https://developers.google.com/workspace/chat/find-group-chats). If the
+   * calling user blocks, or is blocked by, some users, and no spaces with the
+   * entire specified set of users are found, this method returns spaces that
+   * don't include the blocked or blocking users. The specified set of users must
+   * contain only human (non-app) memberships. A request that contains non-human
+   * users doesn't return any spaces. Requires [user
+   * authentication](https://developers.google.com/workspace/chat/authenticate-
+   * authorize-chat-user) with one of the following [authorization
+   * scopes](https://developers.google.com/workspace/chat/authenticate-
+   * authorize#chat-api-scopes): -
+   * `https://www.googleapis.com/auth/chat.memberships.readonly` -
+   * `https://www.googleapis.com/auth/chat.memberships` (spaces.findGroupChats)
+   *
+   * @param array $optParams Optional parameters.
+   *
+   * @opt_param int pageSize Optional. The maximum number of spaces to return. The
+   * service might return fewer than this value. If unspecified, at most 10 spaces
+   * are returned. The maximum value is 30. If you use a value more than 30, it's
+   * automatically changed to 30. Negative values return an `INVALID_ARGUMENT`
+   * error.
+   * @opt_param string pageToken Optional. A page token, received from a previous
+   * call to find group chats. Provide this parameter to retrieve the subsequent
+   * page. When paginating, all other parameters provided should match the call
+   * that provided the token. Passing different values may lead to unexpected
+   * results.
+   * @opt_param string spaceView Requested space view type. If unset, defaults to
+   * `SPACE_VIEW_RESOURCE_NAME_ONLY`. Requests that specify `SPACE_VIEW_EXPANDED`
+   * must include scopes that allow reading space data, for example,
+   * https://www.googleapis.com/auth/chat.spaces or
+   * https://www.googleapis.com/auth/chat.spaces.readonly.
+   * @opt_param string users Optional. Resource names of all human users in group
+   * chat with the calling user. Chat apps can't be included in the request. The
+   * maximum number of users that can be specified in a single request is `49`.
+   * Format: `users/{user}`, where `{user}` is either the `id` for the
+   * [person](https://developers.google.com/people/api/rest/v1/people) from the
+   * People API, or the `id` for the [user](https://developers.google.com/admin-
+   * sdk/directory/reference/rest/v1/users) in the Directory API. For example, to
+   * find all group chats with the calling user and two other users, with People
+   * API profile IDs `123456789` and `987654321`, you can use `users/123456789`
+   * and `users/987654321`. You can also use the email as an alias for `{user}`.
+   * For example, `users/example@gmail.com` where `example@gmail.com` is the email
+   * of the Google Chat user.
+   * @return FindGroupChatsResponse
+   * @throws \Google\Service\Exception
+   */
+  public function findGroupChats($optParams = [])
+  {
+    $params = [];
+    $params = array_merge($params, $optParams);
+    return $this->call('findGroupChats', [$params], FindGroupChatsResponse::class);
+  }
+  /**
    * Returns details about a space. For an example, see [Get details about a
    * space](https://developers.google.com/workspace/chat/get-spaces). Supports the
    * following types of
    * [authentication](https://developers.google.com/workspace/chat/authenticate-
    * authorize): - [App
    * authentication](https://developers.google.com/workspace/chat/authenticate-
-   * authorize-chat-app) - [User
+   * authorize-chat-app) with one of the following authorization scopes: -
+   * `https://www.googleapis.com/auth/chat.bot` -
+   * `https://www.googleapis.com/auth/chat.app.spaces` with [administrator
+   * approval](https://support.google.com/a?p=chat-app-auth) - [User
    * authentication](https://developers.google.com/workspace/chat/authenticate-
-   * authorize-chat-user) You can authenticate and authorize this method with
-   * administrator privileges by setting the `use_admin_access` field in the
-   * request. (spaces.get)
+   * authorize-chat-user) with one of the following authorization scopes: -
+   * `https://www.googleapis.com/auth/chat.spaces.readonly` -
+   * `https://www.googleapis.com/auth/chat.spaces` - User authentication grants
+   * administrator privileges when an administrator account authenticates,
+   * `use_admin_access` is `true`, and one of the following authorization scopes
+   * is used: - `https://www.googleapis.com/auth/chat.admin.spaces.readonly` -
+   * `https://www.googleapis.com/auth/chat.admin.spaces` App authentication has
+   * the following limitations: - `space.access_settings` is only populated when
+   * using the `chat.app.spaces` scope. - `space.predefind_permission_settings`
+   * and `space.permission_settings` are only populated when using the
+   * `chat.app.spaces` scope, and only for spaces the app created. (spaces.get)
    *
    * @param string $name Required. Resource name of the space, in the form
    * `spaces/{space}`. Format: `spaces/{space}`
@@ -216,12 +305,15 @@ class Spaces extends \Google\Service\Resource
    * [authentication](https://developers.google.com/workspace/chat/authenticate-
    * authorize): - [App
    * authentication](https://developers.google.com/workspace/chat/authenticate-
-   * authorize-chat-app) - [User
+   * authorize-chat-app) with the authorization scope: -
+   * `https://www.googleapis.com/auth/chat.bot` - [User
    * authentication](https://developers.google.com/workspace/chat/authenticate-
-   * authorize-chat-user) To list all named spaces by Google Workspace
-   * organization, use the [`spaces.search()`](https://developers.google.com/works
-   * pace/chat/api/reference/rest/v1/spaces/search) method using Workspace
-   * administrator privileges instead. (spaces.listSpaces)
+   * authorize-chat-user) with one of the following authorization scopes: -
+   * `https://www.googleapis.com/auth/chat.spaces.readonly` -
+   * `https://www.googleapis.com/auth/chat.spaces` To list all named spaces by
+   * Google Workspace organization, use the [`spaces.search()`](https://developers
+   * .google.com/workspace/chat/api/reference/rest/v1/spaces/search) method using
+   * Workspace administrator privileges instead. (spaces.listSpaces)
    *
    * @param array $optParams Optional parameters.
    *
@@ -263,12 +355,22 @@ class Spaces extends \Google\Service\Resource
    * authorize): - [App
    * authentication](https://developers.google.com/workspace/chat/authenticate-
    * authorize-chat-app) with [administrator
-   * approval](https://support.google.com/a?p=chat-app-auth) in [Developer
-   * Preview](https://developers.google.com/workspace/preview) - [User
+   * approval](https://support.google.com/a?p=chat-app-auth) and one of the
+   * following authorization scopes: -
+   * `https://www.googleapis.com/auth/chat.app.spaces` - [User
    * authentication](https://developers.google.com/workspace/chat/authenticate-
-   * authorize-chat-user) You can authenticate and authorize this method with
-   * administrator privileges by setting the `use_admin_access` field in the
-   * request. (spaces.patch)
+   * authorize-chat-user) with one of the following authorization scopes: -
+   * `https://www.googleapis.com/auth/chat.spaces` -
+   * `https://www.googleapis.com/auth/chat.import` (import mode spaces only) -
+   * User authentication grants administrator privileges when an administrator
+   * account authenticates, `use_admin_access` is `true`, and the following
+   * authorization scopes is used: -
+   * `https://www.googleapis.com/auth/chat.admin.spaces` App authentication has
+   * the following limitations: - To update either
+   * `space.predefined_permission_settings` or `space.permission_settings`, the
+   * app must be the space creator. - Updating the
+   * `space.access_settings.audience` is not supported for app authentication.
+   * (spaces.patch)
    *
    * @param string $name Identifier. Resource name of the space. Format:
    * `spaces/{space}` Where `{space}` represents the system-assigned ID for the
@@ -282,31 +384,34 @@ class Spaces extends \Google\Service\Resource
    *
    * @opt_param string updateMask Required. The updated field paths, comma
    * separated if there are multiple. You can update the following fields for a
-   * space: `space_details`: Updates the space's description. Supports up to 150
-   * characters. `display_name`: Only supports updating the display name for
-   * spaces where `spaceType` field is `SPACE`. If you receive the error message
-   * `ALREADY_EXISTS`, try a different value. An existing space within the Google
-   * Workspace organization might already use this display name. `space_type`:
-   * Only supports changing a `GROUP_CHAT` space type to `SPACE`. Include
-   * `display_name` together with `space_type` in the update mask and ensure that
-   * the specified space has a non-empty display name and the `SPACE` space type.
-   * Including the `space_type` mask and the `SPACE` type in the specified space
-   * when updating the display name is optional if the existing space already has
-   * the `SPACE` type. Trying to update the space type in other ways results in an
-   * invalid argument error. `space_type` is not supported with `useAdminAccess`.
-   * `space_history_state`: Updates [space history
-   * settings](https://support.google.com/chat/answer/7664687) by turning history
-   * on or off for the space. Only supported if history settings are enabled for
-   * the Google Workspace organization. To update the space history state, you
-   * must omit all other field masks in your request. `space_history_state` is not
-   * supported with `useAdminAccess`. `access_settings.audience`: Updates the
-   * [access setting](https://support.google.com/chat/answer/11971020) of who can
-   * discover the space, join the space, and preview the messages in named space
-   * where `spaceType` field is `SPACE`. If the existing space has a target
-   * audience, you can remove the audience and restrict space access by omitting a
-   * value for this field mask. To update access settings for a space, the
-   * authenticating user must be a space manager and omit all other field masks in
-   * your request. You can't update this field if the space is in [import
+   * space: `space_details`: Updates the space's description and guidelines. You
+   * must pass both description and guidelines in the update request as
+   * `SpaceDetails`. If you only want to update one of the fields, pass the
+   * existing value for the other field. `display_name`: Only supports updating
+   * the display name for spaces where `spaceType` field is `SPACE`. If you
+   * receive the error message `ALREADY_EXISTS`, try a different value. An
+   * existing space within the Google Workspace organization might already use
+   * this display name. `space_type`: Only supports changing a `GROUP_CHAT` space
+   * type to `SPACE`. Include `display_name` together with `space_type` in the
+   * update mask and ensure that the specified space has a non-empty display name
+   * and the `SPACE` space type. Including the `space_type` mask and the `SPACE`
+   * type in the specified space when updating the display name is optional if the
+   * existing space already has the `SPACE` type. Trying to update the space type
+   * in other ways results in an invalid argument error. `space_type` is not
+   * supported with `useAdminAccess`. `space_history_state`: Updates [space
+   * history settings](https://support.google.com/chat/answer/7664687) by turning
+   * history on or off for the space. Only supported if history settings are
+   * enabled for the Google Workspace organization. To update the space history
+   * state, you must omit all other field masks in your request.
+   * `space_history_state` is not supported with `useAdminAccess`.
+   * `access_settings.audience`: Updates the [access
+   * setting](https://support.google.com/chat/answer/11971020) of who can discover
+   * the space, join the space, and preview the messages in named space where
+   * `spaceType` field is `SPACE`. If the existing space has a target audience,
+   * you can remove the audience and restrict space access by omitting a value for
+   * this field mask. To update access settings for a space, the authenticating
+   * user must be a space manager and omit all other field masks in your request.
+   * You can't update this field if the space is in [import
    * mode](https://developers.google.com/workspace/chat/import-data-overview). To
    * learn more, see [Make a space discoverable to specific
    * users](https://developers.google.com/workspace/chat/space-target-audience).
@@ -314,8 +419,7 @@ class Spaces extends \Google\Service\Resource
    * `permission_settings`: Supports changing the [permission
    * settings](https://support.google.com/chat/answer/13340792) of a space. When
    * updating permission settings, you can only specify `permissionSettings` field
-   * masks; you cannot update other field masks at the same time.
-   * `permissionSettings` is not supported with `useAdminAccess`. The supported
+   * masks; you cannot update other field masks at the same time. The supported
    * field masks include: - `permission_settings.manageMembersAndGroups` -
    * `permission_settings.modifySpaceDetails` -
    * `permission_settings.toggleHistory` - `permission_settings.useAtMentionAll` -
@@ -339,11 +443,25 @@ class Spaces extends \Google\Service\Resource
     return $this->call('patch', [$params], Space::class);
   }
   /**
-   * Returns a list of spaces in a Google Workspace organization based on an
-   * administrator's search. Requires [user authentication with administrator
+   * Returns a list of spaces in a Google Workspace organization. For an example,
+   * see [Search for and manage
+   * spaces](https://developers.google.com/workspace/chat/search-manage-admin).
+   * When `use_admin_access` is set to `false`, the results are limited to spaces
+   * where the calling user is a joined member. To search with administrator
+   * privileges, set `use_admin_access` to `true`. Supports the following types of
+   * [authentication](https://developers.google.com/workspace/chat/authenticate-
+   * authorize): - [User
+   * authentication](https://developers.google.com/workspace/chat/authenticate-
+   * authorize-chat-user) with one of the following authorization scopes: -
+   * `https://www.googleapis.com/auth/chat.spaces.readonly` -
+   * `https://www.googleapis.com/auth/chat.spaces` - [User authentication with
+   * administrator
    * privileges](https://developers.google.com/workspace/chat/authenticate-
-   * authorize-chat-user#admin-privileges). In the request, set `use_admin_access`
-   * to `true`. (spaces.search)
+   * authorize-chat-user#admin-privileges) and one of the following [authorization
+   * scopes](https://developers.google.com/workspace/chat/authenticate-
+   * authorize#chat-api-scopes): -
+   * `https://www.googleapis.com/auth/chat.admin.spaces.readonly` -
+   * `https://www.googleapis.com/auth/chat.admin.spaces` (spaces.search)
    *
    * @param array $optParams Optional parameters.
    *
@@ -352,12 +470,15 @@ class Spaces extends \Google\Service\Resource
    * `membership_count.joined_direct_human_user_count` — Denotes the count of
    * human users that have directly joined a space. - `last_active_time` — Denotes
    * the time when last eligible item is added to any topic of this space. -
-   * `create_time` — Denotes the time of the space creation. Valid ordering
-   * operation values are: - `ASC` for ascending. Default value. - `DESC` for
-   * descending. The supported syntax are: -
-   * `membership_count.joined_direct_human_user_count DESC` -
+   * `create_time` — Denotes the time of the space creation. When `useAdminAccess`
+   * is `false`, only `create_time` and `relevance` are supported for ordering.
+   * Only `DESC` is supported for these fields in non-admin searches. Valid
+   * ordering operation values are: - `ASC` for ascending. Default value. - `DESC`
+   * for descending. The supported syntax are when `useAdminAccess` is set to
+   * `true`: - `membership_count.joined_direct_human_user_count DESC` -
    * `membership_count.joined_direct_human_user_count ASC` - `last_active_time
-   * DESC` - `last_active_time ASC` - `create_time DESC` - `create_time ASC`
+   * DESC` - `last_active_time ASC` - `create_time DESC` - `create_time ASC` When
+   * `useAdminAccess` is set to `false`: - `create_time DESC` - `relevance DESC`
    * @opt_param int pageSize The maximum number of spaces to return. The service
    * may return fewer than this value. If unspecified, at most 100 spaces are
    * returned. The maximum value is 1000. If you use a value more than 1000, it's
@@ -368,18 +489,22 @@ class Spaces extends \Google\Service\Resource
    * the page token. Passing different values to the other parameters might lead
    * to unexpected results.
    * @opt_param string query Required. A search query. You can search by using the
-   * following parameters: - `create_time` - `customer` - `display_name` -
-   * `external_user_allowed` - `last_active_time` - `space_history_state` -
-   * `space_type` `create_time` and `last_active_time` accept a timestamp in
-   * [RFC-3339](https://www.rfc-editor.org/rfc/rfc3339) format and the supported
-   * comparison operators are: `=`, `<`, `>`, `<=`, `>=`. `customer` is required
-   * and is used to indicate which customer to fetch spaces from.
-   * `customers/my_customer` is the only supported value. `display_name` only
-   * accepts the `HAS` (`:`) operator. The text to match is first tokenized into
-   * tokens and each token is prefix-matched case-insensitively and independently
-   * as a substring anywhere in the space's `display_name`. For example, `Fun Eve`
-   * matches `Fun event` or `The evening was fun`, but not `notFun event` or
-   * `even`. `external_user_allowed` accepts either `true` or `false`.
+   * following parameters when `useAdminAccess` is set to `true`: - `create_time`
+   * - `customer` - `display_name` - `external_user_allowed` - `last_active_time`
+   * - `space_history_state` - `space_type` When `useAdminAccess` is set to
+   * `false`: - `display_name` - `external_user_allowed` `create_time` and
+   * `last_active_time` accept a timestamp in [RFC-3339](https://www.rfc-
+   * editor.org/rfc/rfc3339) format and the supported comparison operators are:
+   * `=`, `<`, `>`, `<=`, `>=`. `customer` is required and is used to indicate
+   * which customer to fetch spaces from. `customers/my_customer` is the only
+   * supported value. `display_name` only accepts the `HAS` (`:`) operator. The
+   * text to match is first tokenized into tokens and each token is prefix-matched
+   * case-insensitively and independently as a substring anywhere in the space's
+   * `display_name`. For example, `Fun Eve` matches `Fun event` or `The evening
+   * was fun`, but not `notFun event` or `even`. When `useAdminAccess` is set to
+   * `false`, `display_name` is required to retrieve meaningful results.
+   * Otherwise, the default behavior is to return an empty response.
+   * `external_user_allowed` accepts either `true` or `false`.
    * `space_history_state` only accepts values from the [`historyState`] (https://
    * developers.google.com/workspace/chat/api/reference/rest/v1/spaces#Space.Histo
    * ryState) field of a `space` resource. `space_type` is required and the only
@@ -391,27 +516,30 @@ class Spaces extends \Google\Service\Resource
    * support `OR` operators. `last_active_time` and `create_time` support both
    * `AND` and `OR` operators. `AND` can only be used to represent an interval,
    * such as `last_active_time < "2022-01-01T00:00:00+00:00" AND last_active_time
-   * > "2023-01-01T00:00:00+00:00"`. The following example queries are valid: ```
-   * customer = "customers/my_customer" AND space_type = "SPACE" customer =
-   * "customers/my_customer" AND space_type = "SPACE" AND display_name:"Hello
-   * World" customer = "customers/my_customer" AND space_type = "SPACE" AND
-   * (last_active_time < "2020-01-01T00:00:00+00:00" OR last_active_time >
+   * > "2023-01-01T00:00:00+00:00"`. The following example queries are valid when
+   * `useAdminAccess` is set to `true`: ``` customer = "customers/my_customer" AND
+   * space_type = "SPACE" customer = "customers/my_customer" AND space_type =
+   * "SPACE" AND display_name:"Hello World" customer = "customers/my_customer" AND
+   * space_type = "SPACE" AND (last_active_time < "2020-01-01T00:00:00+00:00" OR
+   * last_active_time > "2022-01-01T00:00:00+00:00") customer =
+   * "customers/my_customer" AND space_type = "SPACE" AND (display_name:"Hello
+   * World" OR display_name:"Fun event") AND (last_active_time >
+   * "2020-01-01T00:00:00+00:00" AND last_active_time <
    * "2022-01-01T00:00:00+00:00") customer = "customers/my_customer" AND
-   * space_type = "SPACE" AND (display_name:"Hello World" OR display_name:"Fun
-   * event") AND (last_active_time > "2020-01-01T00:00:00+00:00" AND
-   * last_active_time < "2022-01-01T00:00:00+00:00") customer =
-   * "customers/my_customer" AND space_type = "SPACE" AND (create_time >
-   * "2019-01-01T00:00:00+00:00" AND create_time < "2020-01-01T00:00:00+00:00")
-   * AND (external_user_allowed = "true") AND (space_history_state = "HISTORY_ON"
-   * OR space_history_state = "HISTORY_OFF") ```
+   * space_type = "SPACE" AND (create_time > "2019-01-01T00:00:00+00:00" AND
+   * create_time < "2020-01-01T00:00:00+00:00") AND (external_user_allowed =
+   * "true") AND (space_history_state = "HISTORY_ON" OR space_history_state =
+   * "HISTORY_OFF") ``` The following example queries are valid when
+   * `useAdminAccess` is set to `false`: ``` display_name:"Hello World"
+   * (display_name:"Hello" OR display_name:"Fun") (external_user_allowed = "true")
+   * (external_user_allowed = "true" AND display_name:"Hello") ```
    * @opt_param bool useAdminAccess When `true`, the method runs using the user's
    * Google Workspace administrator privileges. The calling user must be a Google
    * Workspace administrator with the [manage chat and spaces conversations
    * privilege](https://support.google.com/a/answer/13369245). Requires either the
    * `chat.admin.spaces.readonly` or `chat.admin.spaces` [OAuth 2.0
    * scope](https://developers.google.com/workspace/chat/authenticate-
-   * authorize#chat-api-scopes). This method currently only supports admin access,
-   * thus only `true` is accepted for this field.
+   * authorize#chat-api-scopes).
    * @return SearchSpacesResponse
    * @throws \Google\Service\Exception
    */
@@ -460,7 +588,11 @@ class Spaces extends \Google\Service\Resource
    * existing space within the Google Workspace organization might already use
    * this display name. Requires [user
    * authentication](https://developers.google.com/workspace/chat/authenticate-
-   * authorize-chat-user). (spaces.setup)
+   * authorize-chat-user) with one of the following [authorization
+   * scopes](https://developers.google.com/workspace/chat/authenticate-
+   * authorize#chat-api-scopes): -
+   * `https://www.googleapis.com/auth/chat.spaces.create` -
+   * `https://www.googleapis.com/auth/chat.spaces` (spaces.setup)
    *
    * @param SetUpSpaceRequest $postBody
    * @param array $optParams Optional parameters.

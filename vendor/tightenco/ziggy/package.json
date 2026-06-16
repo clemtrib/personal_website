@@ -1,6 +1,6 @@
 {
     "name": "ziggy-js",
-    "version": "2.5.1",
+    "version": "2.6.2",
     "description": "Use your Laravel named routes in JavaScript.",
     "keywords": [
         "laravel",
@@ -53,15 +53,14 @@
         "regex": "^_(?!query)"
     },
     "dependencies": {
-        "@types/qs": "^6.9.17",
-        "qs": "~6.9.7"
+        "qs-esm": "^7.0.3"
     },
     "devDependencies": {
-        "jsdom": "^25.0.1",
+        "jsdom": "^28.1.0",
         "microbundle": "^0.15.1",
-        "prettier": "^3.3.3",
-        "typescript": "^5.6.3",
-        "vitest": "^2.1.4"
+        "prettier": "^3.8.1",
+        "typescript": "^5.9.3",
+        "vitest": "^4.0.18"
     },
     "prettier": {
         "printWidth": 100,
