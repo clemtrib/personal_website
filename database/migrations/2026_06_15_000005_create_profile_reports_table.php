@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('profile_reports', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('freelancer_user_id')->constrained('users')->cascadeOnDelete();
+            $table->unsignedBigInteger('freelancer_user_id');
             $table->string('reporter_email')->nullable();
             $table->text('reason');
             $table->enum('status', ['pending', 'reviewed', 'dismissed'])->default('pending');
