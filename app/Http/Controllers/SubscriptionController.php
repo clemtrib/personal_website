@@ -13,12 +13,22 @@ class SubscriptionController extends Controller
     public function pricing()
     {
         $user = auth()->user();
-        $isSubscribed = $user?->subscribed('default') ?? false;
-        $subscription = $user?->subscription('default');
-        $trialEndsAt = $user?->trial_ends_at;
-        $trialDaysLeft = $trialEndsAt && $trialEndsAt->isFuture()
-            ? (int) now()->diffInDays($trialEndsAt, false)
-            : null;
+        $isSubscribed = false;
+        $trialDaysLeft = null;
+        $subscription = null;
+
+        if ($user) {
+            try {
+                $isSubscribed  = $user->subscribed('default');
+                $subscription  = $user->subscription('default');
+                $trialEndsAt   = $user->trial_ends_at;
+                $trialDaysLeft = $trialEndsAt && $trialEndsAt->isFuture()
+                    ? (int) now()->diffInDays($trialEndsAt, false)
+                    : null;
+            } catch (\Exception) {
+                // subscriptions table may not exist yet
+            }
+        }
 
         return Inertia::render('Subscription/Pricing', [
             'isSubscribed'  => $isSubscribed,

@@ -49,8 +49,9 @@ require __DIR__ . '/settings.php';
 require __DIR__ . '/auth.php';
 
 /* Abonnements Stripe */
+Route::get('/subscription/pricing', [SubscriptionController::class, 'pricing'])->name('subscription.pricing');
+
 Route::prefix('subscription')->middleware(['auth', 'verified'])->group(function () {
-    Route::get('/pricing', [SubscriptionController::class, 'pricing'])->name('subscription.pricing');
     Route::post('/checkout', [SubscriptionController::class, 'checkout'])->name('subscription.checkout');
     Route::get('/success', [SubscriptionController::class, 'success'])->name('subscription.success');
     Route::get('/portal', [SubscriptionController::class, 'portal'])->name('subscription.portal');

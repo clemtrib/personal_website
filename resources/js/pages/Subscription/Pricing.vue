@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { type BreadcrumbItem } from '@/types';
+import AuthLayout from '@/layouts/AuthLayout.vue';
+import { type BreadcrumbItem, type SharedData } from '@/types';
 import { Check, CreditCard, Zap } from 'lucide-vue-next';
+import { computed } from 'vue';
 
 const props = defineProps<{
     isSubscribed: boolean;
@@ -17,6 +19,9 @@ const props = defineProps<{
         features: string[];
     }>;
 }>();
+
+const page = usePage<SharedData>();
+const isAuthenticated = computed(() => !!page.props.auth?.user);
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Abonnement', href: route('subscription.pricing') },
@@ -34,7 +39,7 @@ function subscribe(priceId: string) {
 <template>
     <Head title="Tarifs" />
 
-    <AppLayout :breadcrumbs="breadcrumbs">
+    <component :is="isAuthenticated ? AppLayout : AuthLayout" :breadcrumbs="breadcrumbs" title="Tarifs" description="Choisissez le plan adapté à votre activité freelance.">
         <div class="flex flex-col gap-6 p-6">
 
             <div v-if="isSubscribed" class="rounded-xl border border-green-500/30 bg-green-500/10 p-4">
@@ -91,20 +96,39 @@ function subscribe(priceId: string) {
                         </li>
                     </ul>
 
-                    <button
-                        :disabled="form.processing || isSubscribed"
-                        @click="subscribe(plan.price_id)"
-                        class="mt-2 flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2 font-medium transition-colors"
-                        :class="plan.interval === 'year'
-                            ? 'bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50'
-                            : 'border border-sidebar-border/70 hover:bg-accent disabled:opacity-50'"
-                    >
-                        <CreditCard class="h-4 w-4" />
-                        {{ isSubscribed ? 'Déjà abonné' : 'Commencer' }}
-                    </button>
+                    <template v-if="isAuthenticated">
+                        <button
+                            :disabled="form.processing || isSubscribed"
+                            @click="subscribe(plan.price_id)"
+                            class="mt-2 flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2 font-medium transition-colors"
+                            :class="plan.interval === 'year'
+                                ? 'bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50'
+                                : 'border border-sidebar-border/70 hover:bg-accent disabled:opacity-50'"
+                        >
+                            <CreditCard class="h-4 w-4" />
+                            {{ isSubscribed ? 'Déjà abonné' : 'Commencer' }}
+                        </button>
+                    </template>
+                    <template v-else>
+                        <Link
+                            href="/register"
+                            class="mt-2 flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2 font-medium transition-colors"
+                            :class="plan.interval === 'year'
+                                ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                                : 'border border-sidebar-border/70 hover:bg-accent'"
+                        >
+                            <CreditCard class="h-4 w-4" />
+                            Créer un compte — 14 jours gratuits
+                        </Link>
+                    </template>
                 </div>
             </div>
 
+            <p v-if="!isAuthenticated" class="text-center text-sm text-muted-foreground">
+                Déjà un compte ?
+                <Link href="/login" class="underline hover:text-foreground">Se connecter</Link>
+            </p>
+
         </div>
-    </AppLayout>
+    </component>
 </template>
