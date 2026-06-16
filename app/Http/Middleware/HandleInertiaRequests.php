@@ -42,13 +42,25 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => config('app.name'),
             'quote' => ['message' => trim($message), 'author' => trim($author)],
-            'auth' => [
-                'user'       => $request->user(),
-                'is_admin'   => $request->user()?->isAdmin() ?? false,
-                'subscribed' => $request->user()?->subscribed('default') ?? false,
-                'on_trial'   => $request->user()?->onGenericTrial() ?? false,
-                'trial_ends_at' => $request->user()?->trial_ends_at?->toDateString(),
-            ],
+            'auth' => (function () use ($request) {
+                $user = $request->user();
+                try {
+                    $subscribed   = $user?->subscribed('default') ?? false;
+                    $onTrial      = $user?->onGenericTrial() ?? false;
+                    $trialEndsAt  = $user?->trial_ends_at?->toDateString();
+                } catch (\Exception $e) {
+                    $subscribed  = false;
+                    $onTrial     = false;
+                    $trialEndsAt = null;
+                }
+                return [
+                    'user'          => $user,
+                    'is_admin'      => $user?->isAdmin() ?? false,
+                    'subscribed'    => $subscribed,
+                    'on_trial'      => $onTrial,
+                    'trial_ends_at' => $trialEndsAt,
+                ];
+            })(),
             'flash' => [
                 'success' => fn() => $request->session()->get('success'),
                 'error' => fn() => $request->session()->get('error'),
