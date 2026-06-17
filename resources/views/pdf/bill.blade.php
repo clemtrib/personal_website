@@ -131,10 +131,15 @@ use Illuminate\Support\Str;
     <p>TVQ (9,975%) : {{ $bill->tvq !== null ? number_format($bill->tvq, 2) . ' $' : 'N/A' }}</p>
     <h3>Total à payer : {{ number_format($bill->total, 2) }} $</h3>
 
-    @if(!empty($bill->payment_instructions))
+    @if(!empty($bill->stripe_payment_link) || !empty($bill->payment_instructions))
     <div class="footer" style="margin-top: 24px; padding-top: 12px; border-top: 1px solid #ccc;">
+        @if(!empty($bill->stripe_payment_link))
+        <p><strong>Payer en ligne :</strong> <a href="{{ $bill->stripe_payment_link }}">{{ $bill->stripe_payment_link }}</a></p>
+        @endif
+        @if(!empty($bill->payment_instructions))
         <strong>Instructions de paiement</strong><br />
         {!! $bill->payment_instructions !!}
+        @endif
     </div>
     @endif
 

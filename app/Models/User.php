@@ -41,6 +41,8 @@ class User extends Authenticatable
         'billing_website',
         'billing_logo',
         'billing_product_name',
+        'billing_person_name',
+        'billing_payment_instructions',
         'onboarding_completed_at',
         'payment_stripe_secret_key',
         'profile_formation',

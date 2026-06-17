@@ -42,6 +42,10 @@ abstract class Controller
      */
     protected function verifyCaptcha(Request $request): bool
     {
+        if (app()->environment('local')) {
+            return true;
+        }
+
         $response = Http::asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
             'secret' => getenv('RECAPTCHA_PRIVATE_KEY') ?? null,
             'response' => $request->recaptcha_token,

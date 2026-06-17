@@ -187,6 +187,8 @@ class BillController extends Controller
                         ],
                     ]);
                     $bill->stripe_payment_link = $paymentLink->url;
+                    $bill->save();
+                    $pdfService->invalidate($bill);
                 } catch (\Exception $stripeException) {
                     // Stripe non critique : on envoie quand même sans lien
                 }

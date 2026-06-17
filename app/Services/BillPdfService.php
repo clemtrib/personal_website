@@ -9,6 +9,12 @@ use Illuminate\Support\Str;
 
 class BillPdfService
 {
+    public function invalidate(Bill $bill): void
+    {
+        $filename = sprintf('factures/facture_%s_%s.pdf', $bill->id, $bill->hash);
+        Storage::disk('local')->delete($filename);
+    }
+
     public function generate(Bill $bill): string
     {
         $filename = sprintf('factures/facture_%s_%s.pdf', $bill->id, $bill->hash);
