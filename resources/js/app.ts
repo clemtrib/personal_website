@@ -1,5 +1,6 @@
 import '../css/app.css';
 
+import * as Sentry from '@sentry/vue';
 import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { DefineComponent } from 'vue';
@@ -43,6 +44,20 @@ createInertiaApp({
                 timeout: 5000
             })
             .use(VCalendar, {});
+
+        Sentry.init({
+            app,
+            dsn: import.meta.env.VITE_SENTRY_DSN as string,
+            environment: import.meta.env.MODE,
+            enabled: !!import.meta.env.VITE_SENTRY_DSN,
+            integrations: [
+                Sentry.browserTracingIntegration(),
+                Sentry.replayIntegration(),
+            ],
+            tracesSampleRate: 0.2,
+            replaysSessionSampleRate: 0,
+            replaysOnErrorSampleRate: 1.0,
+        });
 
         app.mount(el);
 
