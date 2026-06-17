@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, router } from '@inertiajs/vue3';
 import { CheckCircle, Clock } from 'lucide-vue-next';
+import { onMounted, onUnmounted } from 'vue';
 
-defineProps<{
+const props = defineProps<{
     bill: {
         id: number;
         customer_name: string;
@@ -10,6 +11,27 @@ defineProps<{
         is_paid: boolean;
     };
 }>();
+
+let interval: ReturnType<typeof setInterval> | null = null;
+let attempts = 0;
+const MAX_ATTEMPTS = 10;
+
+onMounted(() => {
+    if (!props.bill.is_paid) {
+        interval = setInterval(() => {
+            attempts++;
+            router.reload({ only: ['bill'] });
+            if (props.bill.is_paid || attempts >= MAX_ATTEMPTS) {
+                clearInterval(interval!);
+                interval = null;
+            }
+        }, 3000);
+    }
+});
+
+onUnmounted(() => {
+    if (interval) clearInterval(interval);
+});
 </script>
 
 <template>
@@ -26,11 +48,11 @@ defineProps<{
                 </p>
             </template>
             <template v-else>
-                <Clock class="h-16 w-16 text-yellow-400" />
+                <Clock class="h-16 w-16 text-yellow-400 animate-spin" style="animation-duration: 3s;" />
                 <h1 class="text-2xl font-bold">Paiement en cours de traitement</h1>
                 <p class="text-muted-foreground">
                     Votre paiement pour la facture #{{ bill.id }} est en cours de traitement.
-                    Vous recevrez une confirmation sous peu.
+                    Cette page se met à jour automatiquement.
                 </p>
             </template>
         </div>

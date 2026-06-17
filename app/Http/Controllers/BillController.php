@@ -120,8 +120,9 @@ class BillController extends Controller
             $bill->tps = $bill->id_tps && $bill->id_tvq ? round($bill->subtotal * 0.05, 2) : null;
             $bill->tvq = $bill->id_tps && $bill->id_tvq ? round($bill->subtotal * 0.09975, 2) : null;
             $bill->total = $bill->subtotal + ($bill->tps ?? 0) + ($bill->tvq ?? 0);
+            $bill->save();
 
-            // Générer le lien de paiement Stripe dès la création si la clé est configurée
+            // Générer le lien de paiement Stripe — après save() pour avoir l'id
             $stripeKey = $user->payment_stripe_secret_key;
             if ($stripeKey) {
                 try {
@@ -135,18 +136,21 @@ class BillController extends Controller
                             ],
                             'quantity' => 1,
                         ]],
+                        'metadata' => ['bill_id' => $bill->id],
                         'after_completion' => [
                             'type'     => 'redirect',
-                            'redirect' => ['url' => route('bills.paymentConfirm', $hash)],
+                            'redirect' => ['url' => route('bills.paymentConfirm', $hash) . '?session_id={CHECKOUT_SESSION_ID}'],
+                        ],
+                        'restrictions' => [
+                            'completed_sessions' => ['limit' => 1],
                         ],
                     ]);
                     $bill->stripe_payment_link = $paymentLink->url;
+                    $bill->save();
                 } catch (\Exception $stripeException) {
                     // Non critique : la facture est créée sans lien
                 }
             }
-
-            $bill->save();
 
             foreach ($validatedData['lines'] as $line) {
                 $lineTotal = round($line['quantity'] * $line['rate'], 2);
