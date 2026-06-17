@@ -121,7 +121,7 @@ return [
         App\Providers\AppServiceProvider::class,
         App\Providers\AuthServiceProvider::class,
         // App\Providers\BroadcastServiceProvider::class,
-        App\Providers\EventServiceProvider::class,
+        // App\Providers\EventServiceProvider::class, // moved to bootstrap/providers.php
         App\Providers\RouteServiceProvider::class,
     ],
 

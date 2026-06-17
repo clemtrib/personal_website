@@ -6,6 +6,7 @@ import { computed } from 'vue';
 
 const page = usePage<SharedData>();
 const onTrial = computed(() => page.props.auth?.on_trial ?? false);
+const isSubscribed = computed(() => page.props.auth?.subscribed ?? false);
 const trialEndsAt = computed(() => page.props.auth?.trial_ends_at ?? null);
 
 const daysLeft = computed(() => {
@@ -19,7 +20,7 @@ const isUrgent = computed(() => daysLeft.value !== null && daysLeft.value <= 3);
 
 <template>
     <div
-        v-if="onTrial && daysLeft !== null"
+        v-if="onTrial && !isSubscribed && daysLeft !== null"
         class="flex items-center justify-between gap-4 px-4 py-2 text-sm"
         :class="isUrgent
             ? 'bg-red-500/10 border-b border-red-500/20 text-red-400'

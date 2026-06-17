@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\LegalPageController;
+use App\Http\Controllers\Admin\SupportController as AdminSupportController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\ProfileReportController;
 use App\Http\Controllers\Settings\PasswordController;
@@ -8,7 +10,7 @@ use App\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
     Route::redirect('settings', 'settings/profile');
 
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -48,4 +50,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/reports', [ProfileReportController::class, 'index'])->name('admin.reports');
     Route::patch('/reports/{report}', [ProfileReportController::class, 'update'])->name('admin.reports.update');
     Route::post('/reports/{report}/hide', [ProfileReportController::class, 'hide'])->name('admin.reports.hide');
+
+    Route::get('/legal', [LegalPageController::class, 'index'])->name('admin.legal');
+    Route::get('/legal/{legalPage}/edit', [LegalPageController::class, 'edit'])->name('admin.legal.edit');
+    Route::patch('/legal/{legalPage}', [LegalPageController::class, 'update'])->name('admin.legal.update');
+
+    Route::get('/support', [AdminSupportController::class, 'index'])->name('admin.support');
+    Route::patch('/support/{supportMessage}/read', [AdminSupportController::class, 'markRead'])->name('admin.support.read');
 });

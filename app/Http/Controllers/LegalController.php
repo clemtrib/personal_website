@@ -2,17 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LegalPage;
 use Inertia\Inertia;
 
 class LegalController extends Controller
 {
     public function terms()
     {
-        return Inertia::render('Legal/Terms');
+        $page = LegalPage::where('slug', 'terms')->first();
+        return Inertia::render('Legal/Terms', ['page' => $page]);
     }
 
     public function privacy()
     {
-        return Inertia::render('Legal/Privacy');
+        $page = LegalPage::where('slug', 'privacy')->first();
+        return Inertia::render('Legal/Privacy', ['page' => $page]);
     }
 }

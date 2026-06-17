@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
+import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { Button } from '@/components/ui/button';
+import { type BreadcrumbItem } from '@/types';
+
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Abonnement', href: '/settings/subscription' }];
 
 const props = defineProps<{
     isSubscribed: boolean;
@@ -20,9 +24,15 @@ function subscribe(priceId: string) {
 function openPortal() {
     router.get('/subscription/portal');
 }
+
+function cancelSubscription() {
+    if (!confirm('Êtes-vous sûr de vouloir annuler ? Vous conserverez l\'accès jusqu\'à la fin de la période payée.')) return;
+    router.post('/subscription/cancel');
+}
 </script>
 
 <template>
+    <AppLayout :breadcrumbs="breadcrumbs">
     <SettingsLayout>
         <Head title="Abonnement" />
 
@@ -84,12 +94,24 @@ function openPortal() {
             <div v-if="isSubscribed" class="space-y-3">
                 <h4 class="text-sm font-medium">Gestion</h4>
                 <p class="text-sm text-muted-foreground">
-                    Changez de plan, mettez à jour votre moyen de paiement ou annulez votre abonnement via le portail Stripe.
+                    Changez de plan ou mettez à jour votre moyen de paiement via le portail Stripe.
                 </p>
                 <Button variant="outline" @click="openPortal">
                     Gérer mon abonnement →
                 </Button>
             </div>
+
+            <!-- Annulation -->
+            <div v-if="isSubscribed && !isCanceled" class="border-t pt-4 space-y-2">
+                <h4 class="text-sm font-medium text-destructive">Zone de danger</h4>
+                <p class="text-sm text-muted-foreground">
+                    L'annulation prend effet à la fin de la période payée. Vos données restent accessibles jusqu'à cette date.
+                </p>
+                <Button variant="destructive" size="sm" @click="cancelSubscription">
+                    Annuler mon abonnement
+                </Button>
+            </div>
         </div>
     </SettingsLayout>
+    </AppLayout>
 </template>

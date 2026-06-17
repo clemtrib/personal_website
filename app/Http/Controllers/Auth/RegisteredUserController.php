@@ -17,11 +17,11 @@ class RegisteredUserController extends Controller
 {
     private function stripeIsConfigured(): bool
     {
-        return filled(env('STRIPE_KEY'))
-            && filled(env('STRIPE_SECRET'))
-            && filled(env('STRIPE_WEBHOOK_SECRET'))
-            && filled(env('STRIPE_PRICE_STARTER_MONTHLY'))
-            && filled(env('STRIPE_PRICE_STARTER_ANNUAL'));
+        return filled(config('services.stripe.key'))
+            && filled(config('services.stripe.secret'))
+            && filled(config('services.stripe.webhook_secret'))
+            && filled(config('services.stripe.price_monthly'))
+            && filled(config('services.stripe.price_annual'));
     }
 
     /**
@@ -61,14 +61,14 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
-        event(new Registered($user));
-
-        Auth::login($user);
-
         // 14 jours d'essai gratuit avant de souscrire
         $user->createOrGetStripeCustomer();
         $user->trial_ends_at = now()->addDays(14);
         $user->save();
+
+        event(new Registered($user));
+
+        Auth::login($user);
 
         return to_route('dashboard');
     }

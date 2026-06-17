@@ -252,6 +252,13 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        // Annuler l'abonnement Stripe immédiatement
+        try {
+            $user->subscription('default')?->cancelNow();
+        } catch (\Exception) {
+            // Non bloquant
+        }
+
         Auth::logout();
 
         $user->delete();

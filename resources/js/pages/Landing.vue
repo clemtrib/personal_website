@@ -133,11 +133,56 @@ import { ArrowRight, BarChart2, Users, FileText } from 'lucide-vue-next';
             </div>
         </section>
 
+        <!-- Pricing -->
+        <section class="border-t py-20">
+            <div class="mx-auto max-w-4xl px-6 text-center">
+                <h2 class="text-3xl font-bold">Tarifs simples</h2>
+                <p class="mt-3 text-muted-foreground">14 jours d'essai gratuit — aucune carte requise.</p>
+                <div class="mt-10 grid gap-6 sm:grid-cols-2 max-w-2xl mx-auto">
+                    <!-- Mensuel -->
+                    <div class="flex flex-col rounded-xl border bg-card p-6 text-left">
+                        <p class="text-sm font-medium text-muted-foreground">Mensuel</p>
+                        <p class="mt-2 text-4xl font-bold">9 $<span class="text-lg font-normal text-muted-foreground"> CAD/mois</span></p>
+                        <ul class="mt-6 space-y-2 text-sm text-muted-foreground flex-1">
+                            <li class="flex gap-2"><span class="text-[#4ade80]">✓</span> Clients &amp; factures illimités</li>
+                            <li class="flex gap-2"><span class="text-[#4ade80]">✓</span> Projets &amp; tâches</li>
+                            <li class="flex gap-2"><span class="text-[#4ade80]">✓</span> Paiement en ligne Stripe</li>
+                            <li class="flex gap-2"><span class="text-[#4ade80]">✓</span> Profil dans le répertoire</li>
+                        </ul>
+                        <Link
+                            href="/register"
+                            class="mt-6 flex items-center justify-center rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted"
+                        >
+                            Commencer l'essai gratuit
+                        </Link>
+                    </div>
+                    <!-- Annuel -->
+                    <div class="flex flex-col rounded-xl border-2 border-[#4ade80]/60 bg-card p-6 text-left relative">
+                        <span class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#4ade80] px-3 py-0.5 text-xs font-bold text-[#0a192f]">Économisez 17 %</span>
+                        <p class="text-sm font-medium text-muted-foreground">Annuel</p>
+                        <p class="mt-2 text-4xl font-bold">90 $<span class="text-lg font-normal text-muted-foreground"> CAD/an</span></p>
+                        <ul class="mt-6 space-y-2 text-sm text-muted-foreground flex-1">
+                            <li class="flex gap-2"><span class="text-[#4ade80]">✓</span> Tout le plan mensuel</li>
+                            <li class="flex gap-2"><span class="text-[#4ade80]">✓</span> 2 mois offerts</li>
+                            <li class="flex gap-2"><span class="text-[#4ade80]">✓</span> Facturation annuelle unique</li>
+                        </ul>
+                        <Link
+                            href="/register"
+                            class="mt-6 flex items-center justify-center rounded-md bg-[#4ade80] px-4 py-2 text-sm font-semibold text-[#0a192f] hover:bg-[#22c55e]"
+                        >
+                            Commencer l'essai gratuit
+                        </Link>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- Footer -->
         <footer class="border-t py-8 text-center text-sm text-muted-foreground">
             <div class="flex items-center justify-center gap-6">
                 <Link href="/conditions-utilisation" class="hover:text-foreground">CGU</Link>
                 <Link href="/politique-confidentialite" class="hover:text-foreground">Confidentialité</Link>
+                <Link href="/support" class="hover:text-foreground">Support</Link>
                 <Link href="/login" class="hover:text-foreground">Connexion</Link>
             </div>
             <p class="mt-4">© {{ new Date().getFullYear() }} faktio — par Clément Tribouillard</p>

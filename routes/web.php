@@ -13,6 +13,7 @@ use App\Http\Controllers\{
     ContactController,
     ProjectController,
     SubscriptionController,
+    SupportController,
     TaskDashboardController,
     TaskController,
     TaskMessageController,
@@ -56,6 +57,7 @@ Route::prefix('subscription')->middleware(['auth', 'verified'])->group(function 
     Route::post('/checkout', [SubscriptionController::class, 'checkout'])->name('subscription.checkout');
     Route::get('/success', [SubscriptionController::class, 'success'])->name('subscription.success');
     Route::get('/portal', [SubscriptionController::class, 'portal'])->name('subscription.portal');
+    Route::post('/cancel', [SubscriptionController::class, 'cancel'])->name('subscription.cancel');
 });
 
 /* CRUD */
@@ -143,6 +145,10 @@ Route::get('/pay/{hash}/confirm', [BillPaymentController::class, 'confirm'])->na
 /* Pages légales */
 Route::get('/conditions-utilisation', [LegalController::class, 'terms'])->name('legal.terms');
 Route::get('/politique-confidentialite', [LegalController::class, 'privacy'])->name('legal.privacy');
+
+/* Support */
+Route::get('/support', [SupportController::class, 'show'])->name('support');
+Route::post('/support', [SupportController::class, 'store'])->name('support.store');
 
 /* Répertoire public de freelancers */
 Route::get('/freelancers', [FreelancerController::class, 'index'])->name('freelancers.index');

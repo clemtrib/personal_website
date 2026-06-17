@@ -40,7 +40,7 @@ class SubscriptionController extends Controller
                     'name' => 'Starter',
                     'interval' => 'month',
                     'price' => 9,
-                    'price_id' => env('STRIPE_PRICE_STARTER_MONTHLY'),
+                    'price_id' => config('services.stripe.price_monthly'),
                     'features' => [
                         'Gestion clients illimitée',
                         'Facturation avec export PDF',
@@ -54,7 +54,7 @@ class SubscriptionController extends Controller
                     'name' => 'Starter',
                     'interval' => 'year',
                     'price' => 90,
-                    'price_id' => env('STRIPE_PRICE_STARTER_ANNUAL'),
+                    'price_id' => config('services.stripe.price_annual'),
                     'features' => [
                         'Gestion clients illimitée',
                         'Facturation avec export PDF',
@@ -93,7 +93,57 @@ class SubscriptionController extends Controller
      */
     public function success(Request $request)
     {
-        return Inertia::render('Subscription/Success');
+        $user = $request->user();
+
+        // Si le webhook n'est pas encore arrivé, on sync depuis Stripe directement
+        if ($request->filled('session_id') && !$user->subscribed('default')) {
+            try {
+                $session = $user->stripe()->checkout->sessions->retrieve(
+                    $request->session_id,
+                    ['expand' => ['subscription']]
+                );
+
+                if ($session->status === 'complete' && $session->subscription) {
+                    $stripeSub = $session->subscription;
+
+                    if (!$user->subscriptions()->where('stripe_id', $stripeSub->id)->exists()) {
+                        $user->subscriptions()->create([
+                            'type'          => 'default',
+                            'stripe_id'     => $stripeSub->id,
+                            'stripe_status' => $stripeSub->status,
+                            'stripe_price'  => $stripeSub->items->data[0]->price->id,
+                            'quantity'      => 1,
+                            'trial_ends_at' => null,
+                            'ends_at'       => null,
+                        ]);
+                        $user->refresh();
+                    }
+                }
+            } catch (\Exception) {
+                // Non critique — le webhook finira par arriver
+            }
+        }
+
+        return Inertia::render('Subscription/Success', [
+            'isSubscribed' => $user->subscribed('default'),
+        ]);
+    }
+
+    /**
+     * Annuler l'abonnement (fin de période)
+     */
+    public function cancel(Request $request)
+    {
+        $user = $request->user();
+        $subscription = $user->subscription('default');
+
+        if (!$subscription || $subscription->canceled()) {
+            return back()->withErrors(['subscription' => 'Aucun abonnement actif à annuler.']);
+        }
+
+        $subscription->cancel();
+
+        return back()->with('flash.success_message', 'Abonnement annulé — accès maintenu jusqu\'à la fin de la période payée.');
     }
 
     /**
@@ -116,8 +166,8 @@ class SubscriptionController extends Controller
             ? (int) now()->diffInDays($trialEndsAt, false)
             : null;
 
-        $monthlyPriceId = env('STRIPE_PRICE_STARTER_MONTHLY');
-        $annualPriceId  = env('STRIPE_PRICE_STARTER_ANNUAL');
+        $monthlyPriceId = config('services.stripe.price_monthly');
+        $annualPriceId  = config('services.stripe.price_annual');
         $currentPrice   = $subscription?->stripe_price;
 
         return Inertia::render('settings/Subscription', [

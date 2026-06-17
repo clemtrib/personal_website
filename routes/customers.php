@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\CustomerController;
 
-Route::prefix('dashboard/customers')->middleware(['auth', 'subscribed', 'onboarded'])->group(function () {
+Route::prefix('dashboard/customers')->middleware(['auth', 'verified', 'subscribed', 'onboarded'])->group(function () {
     Route::get('/list', [CustomerController::class, 'index'])->name('customers');
     Route::get('/create', function () {
         return Inertia::render('CustomersForm');

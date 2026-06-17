@@ -68,11 +68,11 @@ class SPAController extends Controller
 
     private function stripeIsConfigured(): bool
     {
-        return filled(env('STRIPE_KEY'))
-            && filled(env('STRIPE_SECRET'))
-            && filled(env('STRIPE_WEBHOOK_SECRET'))
-            && filled(env('STRIPE_PRICE_STARTER_MONTHLY'))
-            && filled(env('STRIPE_PRICE_STARTER_ANNUAL'));
+        return filled(config('services.stripe.key'))
+            && filled(config('services.stripe.secret'))
+            && filled(config('services.stripe.webhook_secret'))
+            && filled(config('services.stripe.price_monthly'))
+            && filled(config('services.stripe.price_annual'));
     }
 
     /**

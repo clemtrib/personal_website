@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CookieConsent from '@/components/CookieConsent.vue';
 import { Link } from '@inertiajs/vue3';
 
 defineProps<{
@@ -28,4 +29,5 @@ defineProps<{
             </div>
         </div>
     </div>
+    <CookieConsent />
 </template>
