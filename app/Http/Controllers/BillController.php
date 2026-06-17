@@ -120,6 +120,32 @@ class BillController extends Controller
             $bill->tps = $bill->id_tps && $bill->id_tvq ? round($bill->subtotal * 0.05, 2) : null;
             $bill->tvq = $bill->id_tps && $bill->id_tvq ? round($bill->subtotal * 0.09975, 2) : null;
             $bill->total = $bill->subtotal + ($bill->tps ?? 0) + ($bill->tvq ?? 0);
+
+            // Générer le lien de paiement Stripe dès la création si la clé est configurée
+            $stripeKey = $user->payment_stripe_secret_key;
+            if ($stripeKey) {
+                try {
+                    $stripe = new StripeClient($stripeKey);
+                    $paymentLink = $stripe->paymentLinks->create([
+                        'line_items' => [[
+                            'price_data' => [
+                                'currency'     => 'cad',
+                                'product_data' => ['name' => "Facture #{$bill->id}"],
+                                'unit_amount'  => (int) round($bill->total * 100),
+                            ],
+                            'quantity' => 1,
+                        ]],
+                        'after_completion' => [
+                            'type'     => 'redirect',
+                            'redirect' => ['url' => route('bills.paymentConfirm', $hash)],
+                        ],
+                    ]);
+                    $bill->stripe_payment_link = $paymentLink->url;
+                } catch (\Exception $stripeException) {
+                    // Non critique : la facture est créée sans lien
+                }
+            }
+
             $bill->save();
 
             foreach ($validatedData['lines'] as $line) {
@@ -167,33 +193,6 @@ class BillController extends Controller
         $bill->is_send = true;
 
         try {
-            // Générer un lien de paiement Stripe si l'utilisateur a configuré sa clé
-            $stripeKey = auth()->user()->payment_stripe_secret_key;
-            if ($stripeKey && !$bill->stripe_payment_link) {
-                try {
-                    $stripe = new StripeClient($stripeKey);
-                    $paymentLink = $stripe->paymentLinks->create([
-                        'line_items' => [[
-                            'price_data' => [
-                                'currency'     => 'cad',
-                                'product_data' => ['name' => "Facture #{$bill->id}"],
-                                'unit_amount'  => (int) round($bill->total * 100),
-                            ],
-                            'quantity' => 1,
-                        ]],
-                        'after_completion' => [
-                            'type'     => 'redirect',
-                            'redirect' => ['url' => route('bills.paymentConfirm', $bill->hash)],
-                        ],
-                    ]);
-                    $bill->stripe_payment_link = $paymentLink->url;
-                    $bill->save();
-                    $pdfService->invalidate($bill);
-                } catch (\Exception $stripeException) {
-                    // Stripe non critique : on envoie quand même sans lien
-                }
-            }
-
             $pdfPath = $pdfService->generate($bill);
             $r = Mail::to($bill->customer->email);
             if ($bill->customer->emails_cc) {
