@@ -34,11 +34,11 @@ import { ArrowRight, BarChart2, Users, FileText } from 'lucide-vue-next';
         <section class="py-24 text-center">
             <div class="mx-auto max-w-3xl px-6">
                 <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-[#4ade80]/30 bg-[#4ade80]/10 px-4 py-1.5 text-sm font-medium text-[#4ade80]">
-                    Par Clément Tribouillard
+                    Fait au Québec — par Clément Tribouillard
                 </div>
                 <h1 class="text-5xl font-bold tracking-tight leading-tight">
                     <span class="text-[#4ade80]">faktio</span><br>
-                    pour les travailleurs autonomes
+                    pour les travailleurs autonomes du Québec
                 </h1>
                 <p class="mt-6 text-xl text-muted-foreground">
                     Facturation, clients, projets — et un répertoire pour vous faire trouver.
