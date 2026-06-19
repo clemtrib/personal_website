@@ -23,11 +23,19 @@ class BillPaymentController extends Controller
                 try {
                     $stripe = new StripeClient($owner->payment_stripe_secret_key);
                     $session = $stripe->checkout->sessions->retrieve($request->session_id);
-                    if ($session->payment_status === 'paid') {
+
+                    $sessionBillId = $session->metadata->bill_id ?? null;
+                    $expectedAmount = (int) round($bill->total * 100);
+
+                    if ($session->payment_status === 'paid'
+                        && (int) $sessionBillId === $bill->id
+                        && $session->amount_total === $expectedAmount) {
                         $bill->is_paid = true;
                         $bill->stripe_payment_intent_id = $session->payment_intent ?? null;
                         $bill->save();
                         Log::info("Facture #{$bill->id} marquée payée via session Stripe directe.");
+                    } elseif ($session->payment_status === 'paid') {
+                        Log::warning("Session Stripe {$request->session_id} payée mais ne correspond pas à la facture #{$bill->id} (bill_id ou montant différent).");
                     }
                 } catch (\Exception $e) {
                     // Non critique
