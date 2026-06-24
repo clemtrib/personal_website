@@ -31,7 +31,7 @@ class OvhController extends Controller
         // Protection par token
         $token = $request->query('token');
 
-        if ($token !== env('MIGRATION_WEBHOOK_TOKEN')) {
+        if (!filled(config('services.migration_webhook_token')) || $token !== config('services.migration_webhook_token')) {
             abort(403, 'Unauthorized');
         }
 
@@ -53,7 +53,7 @@ class OvhController extends Controller
         // Protection par token
         $token = $request->query('token');
 
-        if ($token !== env('MIGRATION_WEBHOOK_TOKEN')) {
+        if (!filled(config('services.migration_webhook_token')) || $token !== config('services.migration_webhook_token')) {
             abort(403, 'Unauthorized');
         }
 
@@ -77,7 +77,7 @@ class OvhController extends Controller
         // Protection par token
         $token = $request->query('token');
 
-        if ($token !== env('MIGRATION_WEBHOOK_TOKEN')) {
+        if (!filled(config('services.migration_webhook_token')) || $token !== config('services.migration_webhook_token')) {
             abort(403, 'Unauthorized');
         }
 

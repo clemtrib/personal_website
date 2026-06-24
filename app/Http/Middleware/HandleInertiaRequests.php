@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Alert;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -60,6 +61,13 @@ class HandleInertiaRequests extends Middleware
                     'on_trial'      => $onTrial,
                     'trial_ends_at' => $trialEndsAt,
                 ];
+            })(),
+            'alerts' => (function () {
+                try {
+                    return Alert::active()->get(['id', 'content', 'scope']);
+                } catch (\Exception $e) {
+                    return [];
+                }
             })(),
             'flash' => [
                 'success' => fn() => $request->session()->get('success'),

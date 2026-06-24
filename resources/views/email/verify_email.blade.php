@@ -5,13 +5,13 @@
 @section('content')
 <h1>Vérifiez votre adresse email</h1>
 
-<p>Merci de vous être inscrit sur faktio. Cliquez sur le bouton ci-dessous pour confirmer votre adresse email et activer votre compte.</p>
+<p>Merci de vous être inscrit sur {{ config('site.saas_name') }}. Cliquez sur le bouton ci-dessous pour confirmer votre adresse email et activer votre compte.</p>
 
 <p style="text-align:center;">
     <a href="{{ $verificationUrl }}" class="btn">Vérifier mon email →</a>
 </p>
 
-<p style="font-size:14px;color:#64748b;">Si vous n'avez pas créé de compte sur faktio, ignorez cet email.</p>
+<p style="font-size:14px;color:#64748b;">Si vous n'avez pas créé de compte sur {{ config('site.saas_name') }}, ignorez cet email.</p>
 
 <hr class="divider">
 

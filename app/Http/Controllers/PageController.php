@@ -81,11 +81,11 @@ class PageController extends Controller
                 ],
                 'config' => [
                     'social_networks' => [
-                        'facebook' => getenv('FACEBOOK') ?? null,
-                        'github' => getenv('GITHUB') ?? null,
-                        'linkedin' => getenv('LINKEDIN') ?? null,
+                        'facebook' => config('site.facebook'),
+                        'github' => config('site.github'),
+                        'linkedin' => config('site.linkedin'),
                     ],
-                    'tjm' => getenv('TJM') ?? null,
+                    'tjm' => config('site.tjm'),
                 ],
                 'meetings' => $timeslots
             ]

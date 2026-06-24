@@ -6,6 +6,7 @@ use App\Models\WorkExperience;
 use App\Models\Education;
 use App\Models\Hobby;
 use App\Models\Skill;
+use App\Models\LandingContent;
 use App\Models\Page;
 use App\Models\User;
 use App\Models\Timeslot;
@@ -24,7 +25,9 @@ class SPAController extends Controller
         $seo = Page::where('page_slug', 'home')->first()?->page_seo ?? [];
 
         if ($this->stripeIsConfigured()) {
-            return Inertia::render('Landing');
+            return Inertia::render('Landing', [
+                'content' => LandingContent::first(),
+            ]);
         }
 
         return Inertia::render('Welcome')->withViewData([
@@ -64,15 +67,6 @@ class SPAController extends Controller
                 "twitter:image" =>  $seo['twitter:image'] ?? '',
             ]
         ]);
-    }
-
-    private function stripeIsConfigured(): bool
-    {
-        return filled(config('services.stripe.key'))
-            && filled(config('services.stripe.secret'))
-            && filled(config('services.stripe.webhook_secret'))
-            && filled(config('services.stripe.price_monthly'))
-            && filled(config('services.stripe.price_annual'));
     }
 
     /**
@@ -151,11 +145,11 @@ class SPAController extends Controller
         return [
             'config' => [
                 'social_networks' => [
-                    'facebook' => getenv('FACEBOOK') ?? null,
-                    'github' => getenv('GITHUB') ?? null,
-                    'linkedin' => getenv('LINKEDIN') ?? null,
+                    'facebook' => config('site.facebook'),
+                    'github' => config('site.github'),
+                    'linkedin' => config('site.linkedin'),
                 ],
-                'tjm' => getenv('TJM') ?? null,
+                'tjm' => config('site.tjm'),
             ],
             'experiences' => WorkExperience::where('user_id', $adminId)->orderByRaw('end_at IS NOT NULL, end_at DESC')->get(),
             'schools' => Education::where('user_id', $adminId)->orderByRaw('date IS NOT NULL, date DESC')->get(),
@@ -164,16 +158,16 @@ class SPAController extends Controller
             'content' => Page::where('page_slug', 'home')->first(),
             'google_auth_url' => route('google.auth'),
             'address' => [
-                'fullname' => getenv('BILLING_FULLNAME'),
-                'address_line_1' => getenv('BILLING_ADDRESS_LINE_1'),
-                'address_line_2' => getenv('BILLING_ADDRESS_LINE_2'),
-                'zip_code' => getenv('BILLING_ZIP_CODE'),
-                'city' => getenv('BILLING_CITY'),
-                'province' => getenv('BILLING_PROVINCE'),
-                'country' => getenv('BILLING_COUNTRY'),
-                'email' => getenv('GOOGLE_MEET_EMAIL'),
-                'app_url' => getenv('APP_URL'),
-                'phone' => getenv('PHONE'),
+                'fullname' => config('site.billing.fullname'),
+                'address_line_1' => config('site.billing.address_line_1'),
+                'address_line_2' => config('site.billing.address_line_2'),
+                'zip_code' => config('site.billing.zip_code'),
+                'city' => config('site.billing.city'),
+                'province' => config('site.billing.province'),
+                'country' => config('site.billing.country'),
+                'email' => config('services.google.meet_email'),
+                'app_url' => config('app.url'),
+                'phone' => config('site.phone'),
             ]
         ];
     }

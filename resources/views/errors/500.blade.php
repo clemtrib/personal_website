@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>500 — Erreur serveur · faktio</title>
+    <title>500 — Erreur serveur · {{ config('site.saas_name') }}</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f172a; color: #f1f5f9; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
@@ -27,7 +27,7 @@
                 <rect x="4" y="4" width="48" height="48" rx="12" fill="#4ade80"/>
                 <path d="M30 12L17 30H26L22 44L37 25H28Z" fill="white"/>
             </svg>
-            <span>faktio</span>
+            <span>{{ config('site.saas_name') }}</span>
         </a>
         <div class="code">500</div>
         <h1>Erreur serveur</h1>

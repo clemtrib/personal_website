@@ -3,6 +3,8 @@ interface Props {
     class?: string;
 }
 defineProps<Props>();
+
+const saasName = import.meta.env.VITE_SAAS_NAME || 'clemtrib';
 </script>
 
 <template>
@@ -11,6 +13,6 @@ defineProps<Props>();
             <rect x="4" y="4" width="48" height="48" rx="12" fill="#4ade80"/>
             <path d="M30 12L17 30H26L22 44L37 25H28Z" fill="white"/>
         </svg>
-        <span class="font-bold text-sm tracking-tight">faktio</span>
+        <span class="font-bold text-sm tracking-tight">{{ saasName }}</span>
     </div>
 </template>

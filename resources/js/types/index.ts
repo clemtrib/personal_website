@@ -24,6 +24,7 @@ export interface SharedData {
     name: string;
     quote: { message: string; author: string };
     auth: Auth;
+    alerts?: Array<{ id: number; content: string; scope: 'all' | 'crm' }>;
     ziggy: {
         location: string;
         url: string;

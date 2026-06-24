@@ -30,9 +30,9 @@ class BillsTest extends TestCase
         $this->actingAs($user)
             ->post('/dashboard/bills/create', [
                 'customer_id' => $customer->id,
-                'label'       => 'Développement',
-                'hours'       => 10,
-                'rate'        => 150,
+                'lines'       => [
+                    ['label' => 'Développement', 'quantity' => 10, 'rate' => 150],
+                ],
                 'date_range'  => ['2025-01-01', '2025-01-31'],
             ])
             ->assertRedirect(route('bills'));
@@ -51,7 +51,7 @@ class BillsTest extends TestCase
 
         $this->actingAs($user)
             ->post('/dashboard/bills/create', [])
-            ->assertSessionHasErrors(['customer_id', 'label', 'hours', 'rate', 'date_range']);
+            ->assertSessionHasErrors(['customer_id', 'lines', 'date_range']);
     }
 
     public function test_user_can_cancel_their_bill(): void

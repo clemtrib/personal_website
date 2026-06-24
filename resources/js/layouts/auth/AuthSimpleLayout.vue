@@ -6,6 +6,8 @@ defineProps<{
     title?: string;
     description?: string;
 }>();
+
+const saasName = import.meta.env.VITE_SAAS_NAME || 'clemtrib';
 </script>
 
 <template>
@@ -18,7 +20,7 @@ defineProps<{
                             <rect x="4" y="4" width="48" height="48" rx="12" fill="#4ade80"/>
                             <path d="M30 12L17 30H26L22 44L37 25H28Z" fill="white"/>
                         </svg>
-                        <span class="text-xl font-bold tracking-tight">faktio</span>
+                        <span class="text-xl font-bold tracking-tight">{{ saasName }}</span>
                     </Link>
                     <div class="space-y-2 text-center">
                         <h1 class="text-xl font-medium">{{ title }}</h1>

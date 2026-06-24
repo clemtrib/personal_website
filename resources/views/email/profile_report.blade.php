@@ -25,5 +25,5 @@
 @endsection
 
 @section('footer')
-<p>Notification automatique — panneau admin faktio.</p>
+<p>Notification automatique — panneau admin {{ config('site.saas_name') }}.</p>
 @endsection

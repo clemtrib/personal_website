@@ -202,8 +202,8 @@ class BillController extends Controller
             if ($bill->customer->emails_cc) {
                 $r->cc(explode(';', $bill->customer->emails_cc));
             }
-            if (getenv('BILLING_EMAIL')) {
-                $r->bcc(getenv('BILLING_EMAIL'));
+            if (config('site.billing.email')) {
+                $r->bcc(config('site.billing.email'));
             }
             $r->send(new BillMailable($bill, $pdfPath));
             if ($r) {

@@ -12,6 +12,7 @@ import {
     CircleCheckBig,
     Earth,
     FileText,
+    Flag,
     Folder,
     FolderKanban,
     Gamepad2,
@@ -20,12 +21,48 @@ import {
     LayoutGrid,
     Lock,
     Mail,
+    Megaphone,
+    MessageSquare,
     Receipt,
     ScrollText,
+    Sparkles,
     User,
     Users,
 } from 'lucide-vue-next';
 import AppLogo from './AppLogo.vue';
+
+const mainNavItemsAdmin: NavItem[] = [
+    {
+        title: 'Utilisateurs',
+        url: '/admin/users',
+        icon: Users,
+    },
+    {
+        title: 'Signalements',
+        url: '/admin/reports',
+        icon: Flag,
+    },
+    {
+        title: 'Support',
+        url: '/admin/support',
+        icon: MessageSquare,
+    },
+    {
+        title: 'Pages légales',
+        url: '/admin/legal',
+        icon: ScrollText,
+    },
+    {
+        title: "Page d'accueil",
+        url: '/admin/landing',
+        icon: Sparkles,
+    },
+    {
+        title: 'Alertes',
+        url: '/admin/alerts',
+        icon: Megaphone,
+    },
+];
 
 const mainNavItemsCms: NavItem[] = [
     {
@@ -156,7 +193,7 @@ const footerNavItems: NavItem[] = [
         </SidebarHeader>
 
         <SidebarContent>
-            <NavMain :itemsCms="mainNavItemsCms" :itemsCrm="mainNavItemsCrm" :itemsBM="mainNavItemsBM" />
+            <NavMain :itemsAdmin="mainNavItemsAdmin" :itemsCms="mainNavItemsCms" :itemsCrm="mainNavItemsCrm" :itemsBM="mainNavItemsBM" />
         </SidebarContent>
 
         <SidebarFooter>

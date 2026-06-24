@@ -1,6 +1,6 @@
 @extends('email.layout')
 
-@section('title', 'Bienvenue sur faktio')
+@section('title', 'Bienvenue sur ' . config('site.saas_name'))
 
 @section('content')
 <h1>Bienvenue, {{ $name }} 👋</h1>
@@ -25,10 +25,10 @@
 
 <p>Des questions ? Répondez simplement à cet email — je lis chaque message.</p>
 
-<p>Bienvenue à bord,<br><strong>Clément Tribouillard</strong><br><span style="color:#64748b;font-size:14px;">Créateur de faktio</span></p>
+<p>Bienvenue à bord,<br><strong>Clément Tribouillard</strong><br><span style="color:#64748b;font-size:14px;">Créateur de {{ config('site.saas_name') }}</span></p>
 @endsection
 
 @section('footer')
-<p>Vous recevez cet email car vous venez de créer un compte sur faktio.<br>
+<p>Vous recevez cet email car vous venez de créer un compte sur {{ config('site.saas_name') }}.<br>
 <a href="{{ $pricingUrl }}">Voir les plans d'abonnement</a></p>
 @endsection

@@ -15,15 +15,6 @@ use Inertia\Response;
 
 class RegisteredUserController extends Controller
 {
-    private function stripeIsConfigured(): bool
-    {
-        return filled(config('services.stripe.key'))
-            && filled(config('services.stripe.secret'))
-            && filled(config('services.stripe.webhook_secret'))
-            && filled(config('services.stripe.price_monthly'))
-            && filled(config('services.stripe.price_annual'));
-    }
-
     /**
      * Show the registration page.
      */

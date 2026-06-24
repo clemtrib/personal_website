@@ -74,8 +74,8 @@ class ProfileController extends Controller
     public function updateBilling(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'no_tps' => ['nullable', 'string', 'max:50'],
-            'no_tvq' => ['nullable', 'string', 'max:50'],
+            'no_tps' => ['nullable', 'string', 'regex:/^\d{9}\s?RT\d{4}$/i'],
+            'no_tvq' => ['nullable', 'string', 'regex:/^\d{10}\s?TQ\d{4}$/i'],
             'billing_name' => ['nullable', 'string', 'max:255'],
             'billing_address_line_1' => ['nullable', 'string', 'max:255'],
             'billing_address_line_2' => ['nullable', 'string', 'max:255'],
@@ -88,6 +88,9 @@ class ProfileController extends Controller
             'billing_product_name' => ['nullable', 'string', 'max:255'],
             'billing_person_name' => ['nullable', 'string', 'max:255'],
             'billing_payment_instructions' => ['nullable', 'string'],
+        ], [
+            'no_tps.regex' => 'Le numéro de TPS doit être au format 123456789RT0001.',
+            'no_tvq.regex' => 'Le numéro de TVQ doit être au format 1234567890TQ0001.',
         ]);
 
         $request->user()->fill($validated)->save();

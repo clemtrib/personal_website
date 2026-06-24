@@ -4,7 +4,8 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import { type BreadcrumbItem, type SharedData } from '@/types';
 import { Check, CreditCard, Zap } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
+import gsap from 'gsap';
 
 const props = defineProps<{
     isSubscribed: boolean;
@@ -34,6 +35,28 @@ function subscribe(priceId: string) {
     form.price_id = priceId;
     form.post(route('subscription.checkout'));
 }
+
+const plansRef = ref<HTMLElement | null>(null);
+let ctx: gsap.Context | null = null;
+
+onMounted(() => {
+    ctx = gsap.context(() => {
+        if (plansRef.value) {
+            gsap.from(plansRef.value.querySelectorAll('[data-plan]'), {
+                opacity: 0,
+                y: 24,
+                duration: 0.5,
+                stagger: 0.12,
+                ease: 'power2.out',
+            });
+        }
+    });
+});
+
+onUnmounted(() => {
+    ctx?.revert();
+    ctx = null;
+});
 </script>
 
 <template>
@@ -62,11 +85,12 @@ function subscribe(priceId: string) {
                 <p class="mt-2 text-muted-foreground">Accédez à tous les outils dont vous avez besoin pour gérer votre activité freelance.</p>
             </div>
 
-            <div class="grid gap-6 md:grid-cols-2 max-w-3xl mx-auto w-full">
+            <div ref="plansRef" class="grid gap-6 md:grid-cols-2 max-w-3xl mx-auto w-full">
                 <div
                     v-for="plan in plans"
                     :key="plan.id"
-                    class="relative flex flex-col rounded-xl border p-6 gap-4"
+                    data-plan
+                    class="relative flex flex-col rounded-xl border p-6 gap-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
                     :class="plan.interval === 'year' ? 'border-primary shadow-lg' : 'border-sidebar-border/70 dark:border-sidebar-border'"
                 >
                     <div v-if="plan.interval === 'year'" class="absolute -top-3 left-1/2 -translate-x-1/2">

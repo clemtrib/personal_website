@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'faktio')</title>
+    <title>@yield('title', config('site.saas_name'))</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { background-color: #0f172a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #e2e8f0; line-height: 1.6; padding: 32px 16px; }
@@ -34,7 +34,7 @@
                     <rect x="4" y="4" width="48" height="48" rx="12" fill="#4ade80"/>
                     <path d="M30 12L17 30H26L22 44L37 25H28Z" fill="white"/>
                 </svg>
-                <span class="logo-text">faktio</span>
+                <span class="logo-text">{{ config('site.saas_name') }}</span>
             </a>
         </div>
 
@@ -46,7 +46,7 @@
             <hr style="border:none;border-top:1px solid #1e293b;margin-bottom:20px;">
             @yield('footer')
             <p style="margin-top:8px;">
-                © {{ date('Y') }} faktio &nbsp;·&nbsp;
+                © {{ date('Y') }} {{ config('site.saas_name') }} &nbsp;·&nbsp;
                 <a href="{{ config('app.url') }}/conditions-utilisation">CGU</a> &nbsp;·&nbsp;
                 <a href="{{ config('app.url') }}/politique-confidentialite">Confidentialité</a> &nbsp;·&nbsp;
                 <a href="{{ config('app.url') }}/support">Support</a>

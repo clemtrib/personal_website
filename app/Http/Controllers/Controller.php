@@ -42,12 +42,12 @@ abstract class Controller
      */
     protected function verifyCaptcha(Request $request): bool
     {
-        if (app()->environment('local')) {
+        if (app()->environment(['local', 'testing'])) {
             return true;
         }
 
         $response = Http::asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
-            'secret' => getenv('RECAPTCHA_PRIVATE_KEY') ?? null,
+            'secret' => config('services.recaptcha.secret'),
             'response' => $request->recaptcha_token,
             'remoteip' => $request->ip(),
         ]);
@@ -58,5 +58,18 @@ abstract class Controller
             return false;
         }
         return true;
+    }
+
+    /**
+     * Indique si Stripe est entièrement configuré (clés + price IDs).
+     * Tant que ce n'est pas le cas, l'inscription et l'abonnement sont désactivés.
+     */
+    protected function stripeIsConfigured(): bool
+    {
+        return filled(config('services.stripe.key'))
+            && filled(config('services.stripe.secret'))
+            && filled(config('services.stripe.webhook_secret'))
+            && filled(config('services.stripe.price_monthly'))
+            && filled(config('services.stripe.price_annual'));
     }
 }

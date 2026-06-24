@@ -20,7 +20,7 @@ class GoogleMeetService
         $this->client->addScope(Google_Service_Calendar::CALENDAR);
         $this->client->addScope('email');
         $this->client->addScope('profile');
-        $this->client->setRedirectUri(getenv('GOOGLE_REDIRECT_URI'));
+        $this->client->setRedirectUri(config('services.google.redirect_uri'));
         $this->client->setAccessType('offline');
     }
 
@@ -56,7 +56,7 @@ class GoogleMeetService
             ],
             'attendees' => [
                 ['email' => $recipientEmail],
-                ['email' => env('GOOGLE_MEET_EMAIL')],
+                ['email' => config('services.google.meet_email')],
             ],
             'conferenceData' => [
                 'createRequest' => [

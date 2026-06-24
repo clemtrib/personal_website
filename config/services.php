@@ -37,6 +37,7 @@ return [
 
     'google' => [
         'redirect_uri' => env('GOOGLE_REDIRECT_URI'),
+        'meet_email'   => env('GOOGLE_MEET_EMAIL'),
     ],
 
     'stripe' => [
@@ -46,5 +47,11 @@ return [
         'price_monthly'  => env('STRIPE_PRICE_STARTER_MONTHLY'),
         'price_annual'   => env('STRIPE_PRICE_STARTER_ANNUAL'),
     ],
+
+    'recaptcha' => [
+        'secret' => env('RECAPTCHA_PRIVATE_KEY'),
+    ],
+
+    'migration_webhook_token' => env('MIGRATION_WEBHOOK_TOKEN'),
 
 ];

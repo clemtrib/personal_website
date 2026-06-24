@@ -16,7 +16,7 @@ class VerifyEmailMailable extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Vérifiez votre adresse email — faktio');
+        return new Envelope(subject: 'Vérifiez votre adresse email — '.config('site.saas_name'));
     }
 
     public function content(): Content

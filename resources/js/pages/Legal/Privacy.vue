@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import SiteHeader from '@/components/SiteHeader.vue';
 
 defineProps<{
     page: { title: string; content: string; updated_at: string } | null;
@@ -10,6 +11,7 @@ defineProps<{
     <Head :title="page?.title ?? 'Politique de confidentialité'" />
 
     <div class="min-h-screen bg-background text-foreground">
+        <SiteHeader />
         <div class="mx-auto max-w-3xl px-6 py-12">
             <h1 class="mb-2 text-3xl font-bold">{{ page?.title ?? 'Politique de confidentialité' }}</h1>
             <p class="mb-8 text-sm text-muted-foreground">

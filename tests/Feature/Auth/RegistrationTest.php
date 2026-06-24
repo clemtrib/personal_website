@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -11,23 +12,44 @@ class RegistrationTest extends TestCase
 
     public function test_registration_screen_can_be_rendered()
     {
-        $response = $this->get('/register');
-        if (getenv('APP_ENV' != 'production')) {
-            $response->assertStatus(200);
-        } else {
-            $response->assertStatus(404);
-        }
+        $this->get('/register')->assertOk();
     }
 
-    public function test_registration_route_is_unavailable_outside_local_environment()
+    public function test_registration_screen_redirects_to_login_when_stripe_is_not_configured()
     {
-        // The /register route is only loaded in APP_ENV=local.
-        // In the test environment it does not exist.
+        config(['services.stripe.key' => null]);
+
+        $this->get('/register')->assertRedirect(route('login'));
+    }
+
+    public function test_user_can_register()
+    {
+        $response = $this->post('/register', [
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ]);
+
+        $this->assertAuthenticated();
+        $response->assertRedirect(route('dashboard', absolute: false));
+
+        $user = User::where('email', 'test@example.com')->first();
+        $this->assertNotNull($user);
+        $this->assertNotNull($user->trial_ends_at);
+    }
+
+    public function test_registration_is_unavailable_when_stripe_is_not_configured()
+    {
+        config(['services.stripe.key' => null]);
+
         $this->post('/register', [
             'name' => 'Test User',
             'email' => 'test@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
-        ])->assertStatus(404);
+        ])->assertStatus(503);
+
+        $this->assertGuest();
     }
 }

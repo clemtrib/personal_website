@@ -25,6 +25,7 @@ interface Freelancer {
 const props = defineProps<{ freelancer: Freelancer }>();
 
 const page = usePage();
+const saasName = import.meta.env.VITE_SAAS_NAME || 'clemtrib';
 
 function displayUrl(url: string): string {
     return url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
@@ -68,7 +69,7 @@ async function submitReport() {
                         <rect x="4" y="4" width="48" height="48" rx="12" fill="#4ade80"/>
                         <path d="M30 12L17 30H26L22 44L37 25H28Z" fill="white"/>
                     </svg>
-                    <span class="font-bold text-sm tracking-tight">faktio</span>
+                    <span class="font-bold text-sm tracking-tight">{{ saasName }}</span>
                 </Link>
                 <Link href="/" class="text-sm text-muted-foreground hover:text-foreground">← Accueil</Link>
             </div>

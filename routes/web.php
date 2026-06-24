@@ -157,6 +157,7 @@ Route::post('/freelancers/{slug}/report', [ProfileReportController::class, 'stor
 
 Route::get('/google/redirect', [GoogleAuthController::class, 'redirect']);
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');
+Route::get('/auth/google/crm/redirect', [GoogleAuthController::class, 'crmRedirect'])->name('google.crm.redirect');
 
 Route::get('/auth/google', function (GoogleMeetService $meet): RedirectResponse {
     return Redirect::away($meet->getAuthUrl());

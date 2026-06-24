@@ -1,0 +1,137 @@
+<script setup lang="ts">
+import { Head, useForm } from '@inertiajs/vue3';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import InputError from '@/components/InputError.vue';
+import { type BreadcrumbItem } from '@/types';
+import { TransitionRoot } from '@headlessui/vue';
+
+interface LandingContent {
+    badge_text: string;
+    hero_title_line2: string;
+    hero_description: string;
+    cta_text: string;
+    card1_title: string;
+    card1_description: string;
+    card2_title: string;
+    card2_description: string;
+    card3_title: string;
+    card3_description: string;
+    pricing_title: string;
+    pricing_subtitle: string;
+}
+
+const props = defineProps<{ content: LandingContent }>();
+
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'Page d\'accueil', href: '/admin/landing' }];
+
+const form = useForm({ ...props.content });
+
+const saasName = import.meta.env.VITE_SAAS_NAME || 'clemtrib';
+
+function submit() {
+    form.patch('/admin/landing');
+}
+</script>
+
+<template>
+    <AppLayout :breadcrumbs="breadcrumbs">
+        <Head title="Modifier — Page d'accueil" />
+        <div class="p-6 max-w-3xl space-y-6">
+            <h1 class="text-2xl font-bold">Page d'accueil ({{ saasName }})</h1>
+            <p class="text-sm text-muted-foreground">
+                Modifie le contenu affiché sur la page de présentation publique (/).
+            </p>
+
+            <form @submit.prevent="submit" class="space-y-6">
+                <div class="grid gap-2">
+                    <Label for="badge_text">Badge (au-dessus du titre)</Label>
+                    <Input id="badge_text" v-model="form.badge_text" />
+                    <InputError :message="form.errors.badge_text" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="hero_title_line2">Titre — deuxième ligne (sous « {{ saasName }} »)</Label>
+                    <Input id="hero_title_line2" v-model="form.hero_title_line2" />
+                    <InputError :message="form.errors.hero_title_line2" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="hero_description">Sous-titre</Label>
+                    <Textarea id="hero_description" v-model="form.hero_description" rows="2" />
+                    <InputError :message="form.errors.hero_description" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="cta_text">Texte du bouton principal</Label>
+                    <Input id="cta_text" v-model="form.cta_text" />
+                    <InputError :message="form.errors.cta_text" />
+                </div>
+
+                <div class="grid gap-4 rounded-lg border p-4">
+                    <p class="text-sm font-medium">Carte 1 — {{ saasName }} CRM</p>
+                    <div class="grid gap-2">
+                        <Label for="card1_title">Titre</Label>
+                        <Input id="card1_title" v-model="form.card1_title" />
+                        <InputError :message="form.errors.card1_title" />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="card1_description">Description</Label>
+                        <Textarea id="card1_description" v-model="form.card1_description" rows="2" />
+                        <InputError :message="form.errors.card1_description" />
+                    </div>
+                </div>
+
+                <div class="grid gap-4 rounded-lg border p-4">
+                    <p class="text-sm font-medium">Carte 2 — Répertoire freelance</p>
+                    <div class="grid gap-2">
+                        <Label for="card2_title">Titre</Label>
+                        <Input id="card2_title" v-model="form.card2_title" />
+                        <InputError :message="form.errors.card2_title" />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="card2_description">Description</Label>
+                        <Textarea id="card2_description" v-model="form.card2_description" rows="2" />
+                        <InputError :message="form.errors.card2_description" />
+                    </div>
+                </div>
+
+                <div class="grid gap-4 rounded-lg border p-4">
+                    <p class="text-sm font-medium">Carte 3 — Portfolio</p>
+                    <div class="grid gap-2">
+                        <Label for="card3_title">Titre</Label>
+                        <Input id="card3_title" v-model="form.card3_title" />
+                        <InputError :message="form.errors.card3_title" />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label for="card3_description">Description</Label>
+                        <Textarea id="card3_description" v-model="form.card3_description" rows="2" />
+                        <InputError :message="form.errors.card3_description" />
+                    </div>
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="pricing_title">Titre de la section tarifs</Label>
+                    <Input id="pricing_title" v-model="form.pricing_title" />
+                    <InputError :message="form.errors.pricing_title" />
+                </div>
+
+                <div class="grid gap-2">
+                    <Label for="pricing_subtitle">Sous-titre de la section tarifs</Label>
+                    <Input id="pricing_subtitle" v-model="form.pricing_subtitle" />
+                    <InputError :message="form.errors.pricing_subtitle" />
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <Button :disabled="form.processing">Enregistrer</Button>
+                    <TransitionRoot :show="form.recentlySuccessful" enter="transition ease-in-out" enter-from="opacity-0" leave="transition ease-in-out" leave-to="opacity-0">
+                        <p class="text-sm text-neutral-600">Enregistré.</p>
+                    </TransitionRoot>
+                </div>
+            </form>
+        </div>
+    </AppLayout>
+</template>

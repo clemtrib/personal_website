@@ -52,7 +52,7 @@ class MessageController extends Controller
             $message->message = $this->sanitizeInput($validatedData['message']);
             $message->save();
 
-            Mail::to(getenv('GOOGLE_MEET_EMAIL'))->send(new ContactMailable($message));
+            Mail::to(config('services.google.meet_email'))->send(new ContactMailable($message));
 
             return back()->with([
                 'flash' => [

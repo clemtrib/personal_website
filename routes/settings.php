@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\AlertController;
+use App\Http\Controllers\Admin\LandingContentController;
 use App\Http\Controllers\Admin\LegalPageController;
 use App\Http\Controllers\Admin\SupportController as AdminSupportController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
@@ -57,4 +59,14 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 
     Route::get('/support', [AdminSupportController::class, 'index'])->name('admin.support');
     Route::patch('/support/{supportMessage}/read', [AdminSupportController::class, 'markRead'])->name('admin.support.read');
+
+    Route::get('/landing', [LandingContentController::class, 'edit'])->name('admin.landing');
+    Route::patch('/landing', [LandingContentController::class, 'update'])->name('admin.landing.update');
+
+    Route::get('/alerts', [AlertController::class, 'index'])->name('admin.alerts');
+    Route::get('/alerts/create', [AlertController::class, 'create'])->name('admin.alerts.create');
+    Route::post('/alerts', [AlertController::class, 'store'])->name('admin.alerts.store');
+    Route::get('/alerts/{alert}/edit', [AlertController::class, 'edit'])->name('admin.alerts.edit');
+    Route::patch('/alerts/{alert}', [AlertController::class, 'update'])->name('admin.alerts.update');
+    Route::delete('/alerts/{alert}', [AlertController::class, 'destroy'])->name('admin.alerts.destroy');
 });

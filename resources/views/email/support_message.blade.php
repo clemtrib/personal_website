@@ -33,5 +33,5 @@
 @endsection
 
 @section('footer')
-<p>Notification automatique — formulaire de support faktio.</p>
+<p>Notification automatique — formulaire de support {{ config('site.saas_name') }}.</p>
 @endsection

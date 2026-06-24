@@ -78,57 +78,75 @@ defineProps<{
 
         <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
             <div class="grid auto-rows-min gap-4" :class="isAdmin ? 'md:grid-cols-3' : 'md:grid-cols-1'">
-                <div class="relative overflow-hidden rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
-                    <h3 class="mb-4 flex items-center text-xl font-medium"><Receipt class="mr-2" /> Facturation</h3>
-                    <div class="overflow-auto">
-                        <table class="w-full border border-gray-200 dark:border-gray-600">
-                            <thead class="bg-gray-100 dark:bg-gray-700">
+                <div class="relative overflow-hidden rounded-xl border border-sidebar-border/70 bg-card p-4 shadow-sm transition-shadow hover:shadow-md dark:border-sidebar-border">
+                    <h3 class="mb-4 flex items-center gap-2 text-lg font-semibold">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#4ade80]/15">
+                            <Receipt class="h-4 w-4 text-[#4ade80]" />
+                        </span>
+                        Facturation
+                    </h3>
+                    <div class="overflow-auto rounded-lg border border-sidebar-border/70 dark:border-sidebar-border">
+                        <table class="w-full">
+                            <thead class="bg-muted/50">
                                 <tr>
-                                    <th class="px-4 py-2 text-left">Année</th>
-                                    <th class="px-4 py-2 text-right">Sous-total</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">Année</th>
+                                    <th class="px-4 py-2 text-right text-xs font-medium uppercase tracking-wide text-muted-foreground">Sous-total</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr
                                     v-for="summary in annualSummary"
                                     :key="summary.year"
-                                    class="border-t border-gray-200 hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-800"
+                                    class="border-t border-sidebar-border/70 transition-colors hover:bg-muted/40 dark:border-sidebar-border"
                                 >
-                                    <td class="px-4 py-2 text-left text-green-400">
-                                        <a :href="route('bills.exportYearlyCsv', summary.year)">
+                                    <td class="px-4 py-2 text-left">
+                                        <a :href="route('bills.exportYearlyCsv', summary.year)" class="font-medium text-[#4ade80] hover:underline">
                                             {{ summary.year }}
                                         </a>
                                     </td>
-                                    <td class="px-4 py-2 text-right text-green-400">
-                                        <a :href="route('bills.exportYearlyCsv', summary.year)"> {{ summary.total_subtotal }} $ </a>
+                                    <td class="px-4 py-2 text-right">
+                                        <a :href="route('bills.exportYearlyCsv', summary.year)" class="font-medium text-[#4ade80] hover:underline"> {{ summary.total_subtotal }} $ </a>
                                     </td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
 
-                    <h4 class="mb-2 mt-4 text-lg font-medium">Dernières factures</h4>
-                    <div v-for="bill in recentBills" :key="bill.id" class="mb-2 rounded border border-gray-200 p-2 dark:border-gray-600">
-                        <p class="text-base">{{ bill.customer_name }}</p>
-                        <div class="grid grid-cols-2 gap-2">
-                            <span class="text-sm">
-                                <a :href="route('bills.download', bill.id)" target="_blank" class="text-green-400" :title="bill.id">{{
+                    <h4 class="mb-2 mt-4 text-sm font-semibold text-muted-foreground">Dernières factures</h4>
+                    <div
+                        v-for="bill in recentBills"
+                        :key="bill.id"
+                        class="mb-2 rounded-lg border border-sidebar-border/70 p-3 transition-colors hover:bg-muted/40 dark:border-sidebar-border"
+                    >
+                        <p class="text-sm font-medium">{{ bill.customer_name }}</p>
+                        <div class="mt-1 grid grid-cols-2 gap-2">
+                            <span class="text-xs text-muted-foreground">
+                                <a :href="route('bills.download', bill.id)" target="_blank" class="hover:text-foreground hover:underline" :title="bill.id">{{
                                     new Date(bill.created_at).toLocaleDateString('fr-FR')
                                 }}</a>
                             </span>
-                            <span class="text-right text-sm">{{ bill.subtotal }} $</span>
+                            <span class="text-right text-sm font-medium">{{ bill.subtotal }} $</span>
                         </div>
                     </div>
                 </div>
 
-                <div v-if="isAdmin" class="relative overflow-hidden rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
-                    <h3 class="mb-4 flex items-center text-xl font-medium"><Calendar class="mr-2" /> Rencontres à venir</h3>
-                    <div v-for="meet in meets" :key="meet.id" class="mb-2 rounded border border-gray-200 p-2 dark:border-gray-600">
-                        <p class="text-base text-green-400">
-                            <a :href="`mailto:${meet.recipient_email}`">{{ meet.recipient_fullname }}</a>
+                <div v-if="isAdmin" class="relative overflow-hidden rounded-xl border border-sidebar-border/70 bg-card p-4 shadow-sm transition-shadow hover:shadow-md dark:border-sidebar-border">
+                    <h3 class="mb-4 flex items-center gap-2 text-lg font-semibold">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/15">
+                            <Calendar class="h-4 w-4 text-blue-500" />
+                        </span>
+                        Rencontres à venir
+                    </h3>
+                    <div
+                        v-for="meet in meets"
+                        :key="meet.id"
+                        class="mb-2 rounded-lg border border-sidebar-border/70 p-3 transition-colors hover:bg-muted/40 dark:border-sidebar-border"
+                    >
+                        <p class="text-sm font-medium">
+                            <a :href="`mailto:${meet.recipient_email}`" class="text-blue-500 hover:underline">{{ meet.recipient_fullname }}</a>
                         </p>
-                        <p class="text-base">
-                            <a :href="meet.link">
+                        <p class="mt-1 text-xs text-muted-foreground">
+                            <a :href="meet.link" class="hover:text-foreground hover:underline">
                                 le
                                 {{ new Date(meet.start_datetime).toLocaleDateString() }}
                                 de
@@ -140,18 +158,27 @@ defineProps<{
                     </div>
                 </div>
 
-                <div v-if="isAdmin" class="relative overflow-hidden rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
-                    <h3 class="mb-4 flex items-center text-xl font-medium"><Mail class="mr-2" /> Derniers messages</h3>
-                    <div v-for="message in messages" :key="message.id" class="mb-2 rounded border border-gray-200 p-2 dark:border-gray-600">
-                        <p class="text-base text-green-400">
-                            <a :href="`mailto:${message.email}`">{{ message.fullname }}</a>
+                <div v-if="isAdmin" class="relative overflow-hidden rounded-xl border border-sidebar-border/70 bg-card p-4 shadow-sm transition-shadow hover:shadow-md dark:border-sidebar-border">
+                    <h3 class="mb-4 flex items-center gap-2 text-lg font-semibold">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15">
+                            <Mail class="h-4 w-4 text-amber-500" />
+                        </span>
+                        Derniers messages
+                    </h3>
+                    <div
+                        v-for="message in messages"
+                        :key="message.id"
+                        class="mb-2 rounded-lg border border-sidebar-border/70 p-3 transition-colors hover:bg-muted/40 dark:border-sidebar-border"
+                    >
+                        <p class="text-sm font-medium">
+                            <a :href="`mailto:${message.email}`" class="text-amber-500 hover:underline">{{ message.fullname }}</a>
                         </p>
-                        <p class="text-xs">{{ message.message }}</p>
+                        <p class="mt-1 text-xs text-muted-foreground">{{ message.message }}</p>
                     </div>
                 </div>
             </div>
 
-            <div class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 dark:border-sidebar-border md:min-h-min">
+            <div class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 bg-card shadow-sm dark:border-sidebar-border md:min-h-min">
                 <SalesChart :data="last12MonthsSales" />
             </div>
         </div>

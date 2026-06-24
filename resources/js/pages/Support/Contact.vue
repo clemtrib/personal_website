@@ -10,6 +10,7 @@ import { computed } from 'vue';
 const { executeRecaptcha } = useRecaptcha();
 const page = usePage();
 const success = computed(() => (page.props.flash as any)?.success_message as string | undefined);
+const saasName = import.meta.env.VITE_SAAS_NAME || 'clemtrib';
 
 const form = useForm({
     name: '',
@@ -26,7 +27,7 @@ async function submit() {
 </script>
 
 <template>
-    <Head title="Support · faktio" />
+    <Head :title="`Support · ${saasName}`" />
 
     <div class="min-h-screen bg-background text-foreground">
         <!-- Header -->
@@ -37,7 +38,7 @@ async function submit() {
                         <rect x="4" y="4" width="48" height="48" rx="12" fill="#4ade80"/>
                         <path d="M30 12L17 30H26L22 44L37 25H28Z" fill="white"/>
                     </svg>
-                    <span class="text-lg font-bold tracking-tight">faktio</span>
+                    <span class="text-lg font-bold tracking-tight">{{ saasName }}</span>
                 </Link>
                 <div class="flex items-center gap-4">
                     <Link href="/login" class="text-sm text-muted-foreground hover:text-foreground">Connexion</Link>

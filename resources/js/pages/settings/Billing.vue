@@ -59,6 +59,25 @@ const form = useForm({
 const logoForm = useForm({ logo: null as File | null });
 const logoPreview = ref<string | null>(props.billing_logo_url ?? null);
 
+const TPS_REGEX = /^\d{9}\s?RT\d{4}$/i;
+const TVQ_REGEX = /^\d{10}\s?TQ\d{4}$/i;
+
+function submitBilling() {
+    form.clearErrors('no_tps', 'no_tvq');
+
+    if (form.no_tps && !TPS_REGEX.test(form.no_tps)) {
+        form.setError('no_tps', 'Le numéro de TPS doit être au format 123456789RT0001.');
+    }
+    if (form.no_tvq && !TVQ_REGEX.test(form.no_tvq)) {
+        form.setError('no_tvq', 'Le numéro de TVQ doit être au format 1234567890TQ0001.');
+    }
+    if (form.errors.no_tps || form.errors.no_tvq) {
+        return;
+    }
+
+    form.patch(route('billing.update'));
+}
+
 function onLogoChange(e: Event) {
     const file = (e.target as HTMLInputElement).files?.[0];
     if (!file) return;
@@ -84,7 +103,7 @@ function deleteLogo() {
         <SettingsLayout>
             <HeadingSmall title="Facturation" description="Ces informations apparaissent dans la section « DE » de vos factures." />
 
-            <form @submit.prevent="form.patch(route('billing.update'))" class="mt-6 space-y-6">
+            <form @submit.prevent="submitBilling" class="mt-6 space-y-6">
 
                 <!-- Taxes -->
                 <div>
@@ -95,12 +114,28 @@ function deleteLogo() {
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div class="grid gap-2">
                             <Label for="no_tps">Numéro TPS</Label>
-                            <Input id="no_tps" class="mt-1 block w-full" v-model="form.no_tps" placeholder="ex. 123456789 RT0001" autocomplete="off" />
+                            <Input
+                                id="no_tps"
+                                class="mt-1 block w-full"
+                                v-model="form.no_tps"
+                                placeholder="ex. 123456789RT0001"
+                                pattern="\d{9}\s?RT\d{4}"
+                                title="Format attendu : 123456789RT0001"
+                                autocomplete="off"
+                            />
                             <InputError class="mt-1" :message="form.errors.no_tps" />
                         </div>
                         <div class="grid gap-2">
                             <Label for="no_tvq">Numéro TVQ</Label>
-                            <Input id="no_tvq" class="mt-1 block w-full" v-model="form.no_tvq" placeholder="ex. 1234567890 TQ0001" autocomplete="off" />
+                            <Input
+                                id="no_tvq"
+                                class="mt-1 block w-full"
+                                v-model="form.no_tvq"
+                                placeholder="ex. 1234567890TQ0001"
+                                pattern="\d{10}\s?TQ\d{4}"
+                                title="Format attendu : 1234567890TQ0001"
+                                autocomplete="off"
+                            />
                             <InputError class="mt-1" :message="form.errors.no_tvq" />
                         </div>
                     </div>

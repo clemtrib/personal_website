@@ -1,56 +1,99 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { ArrowRight, BarChart2, Users, FileText } from 'lucide-vue-next';
+import { onMounted, onUnmounted, ref } from 'vue';
+import gsap from 'gsap';
+import SiteHeader from '@/components/SiteHeader.vue';
+
+interface LandingContent {
+    badge_text: string;
+    hero_title_line2: string;
+    hero_description: string;
+    cta_text: string;
+    card1_title: string;
+    card1_description: string;
+    card2_title: string;
+    card2_description: string;
+    card3_title: string;
+    card3_description: string;
+    pricing_title: string;
+    pricing_subtitle: string;
+}
+
+const props = defineProps<{ content?: LandingContent | null }>();
+
+const saasName = import.meta.env.VITE_SAAS_NAME || 'clemtrib';
+
+const c = props.content ?? {
+    badge_text: 'Fait au Québec — par Clément Tribouillard',
+    hero_title_line2: 'pour les travailleurs autonomes du Québec',
+    hero_description: 'Facturation, clients, projets — et un répertoire pour vous faire trouver.',
+    cta_text: "Commencer — 14 jours gratuits",
+    card1_title: `${saasName} CRM`,
+    card1_description: 'Facturation professionnelle, gestion de clients, suivi de projets et tâches — tout ce qu\'il faut pour gérer votre activité.',
+    card2_title: 'Répertoire freelance',
+    card2_description: 'Trouvez un travailleur autonome qualifié — développeurs, designers, consultants et plus.',
+    card3_title: 'Clément Tribouillard',
+    card3_description: `Développeur web full-stack basé à Montréal. Créateur de ${saasName}.`,
+    pricing_title: 'Tarifs simples',
+    pricing_subtitle: "14 jours d'essai gratuit — aucune carte requise.",
+};
+
+const heroRef = ref<HTMLElement | null>(null);
+
+let ctx: gsap.Context | null = null;
+
+onMounted(() => {
+    ctx = gsap.context(() => {
+        if (heroRef.value) {
+            gsap.from(heroRef.value.querySelectorAll('[data-animate]'), {
+                opacity: 0,
+                y: 24,
+                duration: 0.6,
+                stagger: 0.12,
+                ease: 'power2.out',
+            });
+        }
+    });
+});
+
+onUnmounted(() => {
+    ctx?.revert();
+    ctx = null;
+});
 </script>
 
 <template>
-    <Head title="faktio — Gérez votre activité freelance" />
+    <Head :title="`${saasName} — Gérez votre activité freelance`" />
 
     <div class="min-h-screen bg-background text-foreground">
 
-        <!-- Header -->
-        <header class="border-b">
-            <div class="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-                <Link href="/" class="flex items-center gap-2">
-                    <svg width="32" height="32" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect x="4" y="4" width="48" height="48" rx="12" fill="#4ade80"/>
-                        <path d="M30 12L17 30H26L22 44L37 25H28Z" fill="white"/>
-                    </svg>
-                    <span class="text-lg font-bold tracking-tight">faktio</span>
-                </Link>
-                <div class="flex items-center gap-4">
-                    <Link href="/login" class="text-sm text-muted-foreground hover:text-foreground">Connexion</Link>
-                    <Link
-                        href="/register"
-                        class="rounded-md bg-[#4ade80] px-4 py-2 text-sm font-semibold text-[#0a192f] hover:bg-[#22c55e]"
-                    >
-                        Essai gratuit
-                    </Link>
-                </div>
-            </div>
-        </header>
+        <SiteHeader />
 
         <!-- Hero -->
-        <section class="py-24 text-center">
+        <section ref="heroRef" class="relative overflow-hidden py-24 text-center">
+            <div class="pointer-events-none absolute inset-0 -z-10 flex justify-center">
+                <div class="h-[420px] w-[420px] animate-pulse rounded-full bg-[#4ade80]/10 blur-3xl"></div>
+            </div>
             <div class="mx-auto max-w-3xl px-6">
-                <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-[#4ade80]/30 bg-[#4ade80]/10 px-4 py-1.5 text-sm font-medium text-[#4ade80]">
-                    Fait au Québec — par Clément Tribouillard
+                <div data-animate class="mb-6 inline-flex items-center gap-2 rounded-full border border-[#4ade80]/30 bg-[#4ade80]/10 px-4 py-1.5 text-sm font-medium text-[#4ade80]">
+                    {{ c.badge_text }}
                 </div>
-                <h1 class="text-5xl font-bold tracking-tight leading-tight">
-                    <span class="text-[#4ade80]">faktio</span><br>
-                    pour les travailleurs autonomes du Québec
+                <h1 data-animate class="text-5xl font-bold tracking-tight leading-tight">
+                    <span class="text-[#4ade80]">{{ saasName }}</span><br>
+                    {{ c.hero_title_line2 }}
                 </h1>
-                <p class="mt-6 text-xl text-muted-foreground">
-                    Facturation, clients, projets — et un répertoire pour vous faire trouver.
+                <p data-animate class="mt-6 text-xl text-muted-foreground">
+                    {{ c.hero_description }}
                 </p>
-                <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
+                <div data-animate class="mt-10 flex flex-wrap items-center justify-center gap-4">
                     <Link
                         href="/register"
-                        class="inline-flex items-center gap-2 rounded-md bg-[#4ade80] px-6 py-3 font-semibold text-[#0a192f] hover:bg-[#22c55e]"
+                        class="inline-flex items-center gap-2 rounded-md bg-[#4ade80] px-6 py-3 font-semibold text-[#0a192f] transition-transform hover:-translate-y-0.5 hover:bg-[#22c55e]"
                     >
-                        Commencer — 14 jours gratuits <ArrowRight class="h-4 w-4" />
+                        {{ c.cta_text }} <ArrowRight class="h-4 w-4" />
                     </Link>
-                    <Link href="/me" class="text-sm text-muted-foreground hover:text-foreground underline underline-offset-4">
+                    <Link href="/me" class="text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground">
                         Voir le portfolio de Clément →
                     </Link>
                 </div>
@@ -62,13 +105,13 @@ import { ArrowRight, BarChart2, Users, FileText } from 'lucide-vue-next';
             <div class="grid gap-6 md:grid-cols-3">
 
                 <!-- CRM SaaS -->
-                <div class="flex flex-col rounded-xl border-2 border-[#4ade80]/40 bg-card p-6 shadow-sm">
+                <div class="flex flex-col rounded-xl border-2 border-[#4ade80]/40 bg-card p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#4ade80]/10">
                     <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-[#4ade80]/15">
                         <BarChart2 class="h-5 w-5 text-[#4ade80]" />
                     </div>
-                    <h2 class="text-lg font-semibold">faktio CRM</h2>
+                    <h2 class="text-lg font-semibold">{{ c.card1_title }}</h2>
                     <p class="mt-2 flex-1 text-sm text-muted-foreground">
-                        Facturation professionnelle, gestion de clients, suivi de projets et tâches — tout ce qu'il faut pour gérer votre activité.
+                        {{ c.card1_description }}
                     </p>
                     <ul class="mt-4 space-y-1 text-sm text-muted-foreground">
                         <li class="flex items-center gap-2"><span class="text-[#4ade80]">✓</span> Clients &amp; factures PDF</li>
@@ -78,20 +121,20 @@ import { ArrowRight, BarChart2, Users, FileText } from 'lucide-vue-next';
                     </ul>
                     <Link
                         href="/register"
-                        class="mt-6 flex items-center justify-center gap-2 rounded-md bg-[#4ade80] px-4 py-2 text-sm font-semibold text-[#0a192f] hover:bg-[#22c55e]"
+                        class="mt-6 flex items-center justify-center gap-2 rounded-md bg-[#4ade80] px-4 py-2 text-sm font-semibold text-[#0a192f] transition-transform hover:-translate-y-0.5 hover:bg-[#22c55e]"
                     >
                         Essayer gratuitement <ArrowRight class="h-4 w-4" />
                     </Link>
                 </div>
 
                 <!-- Répertoire freelances -->
-                <div class="flex flex-col rounded-xl border bg-card p-6 shadow-sm">
+                <div class="flex flex-col rounded-xl border bg-card p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
                     <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/10">
                         <Users class="h-5 w-5 text-blue-500" />
                     </div>
-                    <h2 class="text-lg font-semibold">Répertoire freelance</h2>
+                    <h2 class="text-lg font-semibold">{{ c.card2_title }}</h2>
                     <p class="mt-2 flex-1 text-sm text-muted-foreground">
-                        Trouvez un travailleur autonome qualifié — développeurs, designers, consultants et plus.
+                        {{ c.card2_description }}
                     </p>
                     <ul class="mt-4 space-y-1 text-sm text-muted-foreground">
                         <li class="flex items-center gap-2"><span class="text-blue-400">✓</span> Profils vérifiés</li>
@@ -101,20 +144,20 @@ import { ArrowRight, BarChart2, Users, FileText } from 'lucide-vue-next';
                     </ul>
                     <Link
                         href="/freelancers"
-                        class="mt-6 flex items-center justify-center gap-2 rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted"
+                        class="mt-6 flex items-center justify-center gap-2 rounded-md border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted"
                     >
                         Voir le répertoire <ArrowRight class="h-4 w-4" />
                     </Link>
                 </div>
 
                 <!-- CV / Portfolio -->
-                <div class="flex flex-col rounded-xl border bg-card p-6 shadow-sm">
+                <div class="flex flex-col rounded-xl border bg-card p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
                     <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
                         <FileText class="h-5 w-5 text-muted-foreground" />
                     </div>
-                    <h2 class="text-lg font-semibold">Clément Tribouillard</h2>
+                    <h2 class="text-lg font-semibold">{{ c.card3_title }}</h2>
                     <p class="mt-2 flex-1 text-sm text-muted-foreground">
-                        Développeur web full-stack basé à Montréal. Créateur de faktio.
+                        {{ c.card3_description }}
                     </p>
                     <ul class="mt-4 space-y-1 text-sm text-muted-foreground">
                         <li class="flex items-center gap-2"><span>✓</span> Expériences &amp; formations</li>
@@ -124,7 +167,7 @@ import { ArrowRight, BarChart2, Users, FileText } from 'lucide-vue-next';
                     </ul>
                     <Link
                         href="/me"
-                        class="mt-6 flex items-center justify-center gap-2 rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted"
+                        class="mt-6 flex items-center justify-center gap-2 rounded-md border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted"
                     >
                         Voir le portfolio <ArrowRight class="h-4 w-4" />
                     </Link>
@@ -136,11 +179,11 @@ import { ArrowRight, BarChart2, Users, FileText } from 'lucide-vue-next';
         <!-- Pricing -->
         <section class="border-t py-20">
             <div class="mx-auto max-w-4xl px-6 text-center">
-                <h2 class="text-3xl font-bold">Tarifs simples</h2>
-                <p class="mt-3 text-muted-foreground">14 jours d'essai gratuit — aucune carte requise.</p>
+                <h2 class="text-3xl font-bold">{{ c.pricing_title }}</h2>
+                <p class="mt-3 text-muted-foreground">{{ c.pricing_subtitle }}</p>
                 <div class="mt-10 grid gap-6 sm:grid-cols-2 max-w-2xl mx-auto">
                     <!-- Mensuel -->
-                    <div class="flex flex-col rounded-xl border bg-card p-6 text-left">
+                    <div class="flex flex-col rounded-xl border bg-card p-6 text-left transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
                         <p class="text-sm font-medium text-muted-foreground">Mensuel</p>
                         <p class="mt-2 text-4xl font-bold">9 $<span class="text-lg font-normal text-muted-foreground"> CAD/mois</span></p>
                         <ul class="mt-6 space-y-2 text-sm text-muted-foreground flex-1">
@@ -151,13 +194,13 @@ import { ArrowRight, BarChart2, Users, FileText } from 'lucide-vue-next';
                         </ul>
                         <Link
                             href="/register"
-                            class="mt-6 flex items-center justify-center rounded-md border px-4 py-2 text-sm font-medium hover:bg-muted"
+                            class="mt-6 flex items-center justify-center rounded-md border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted"
                         >
                             Commencer l'essai gratuit
                         </Link>
                     </div>
                     <!-- Annuel -->
-                    <div class="flex flex-col rounded-xl border-2 border-[#4ade80]/60 bg-card p-6 text-left relative">
+                    <div class="flex flex-col rounded-xl border-2 border-[#4ade80]/60 bg-card p-6 text-left relative transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-[#4ade80]/10">
                         <span class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-[#4ade80] px-3 py-0.5 text-xs font-bold text-[#0a192f]">Économisez 17 %</span>
                         <p class="text-sm font-medium text-muted-foreground">Annuel</p>
                         <p class="mt-2 text-4xl font-bold">90 $<span class="text-lg font-normal text-muted-foreground"> CAD/an</span></p>
@@ -168,7 +211,7 @@ import { ArrowRight, BarChart2, Users, FileText } from 'lucide-vue-next';
                         </ul>
                         <Link
                             href="/register"
-                            class="mt-6 flex items-center justify-center rounded-md bg-[#4ade80] px-4 py-2 text-sm font-semibold text-[#0a192f] hover:bg-[#22c55e]"
+                            class="mt-6 flex items-center justify-center rounded-md bg-[#4ade80] px-4 py-2 text-sm font-semibold text-[#0a192f] transition-transform hover:-translate-y-0.5 hover:bg-[#22c55e]"
                         >
                             Commencer l'essai gratuit
                         </Link>
@@ -185,7 +228,7 @@ import { ArrowRight, BarChart2, Users, FileText } from 'lucide-vue-next';
                 <Link href="/support" class="hover:text-foreground">Support</Link>
                 <Link href="/login" class="hover:text-foreground">Connexion</Link>
             </div>
-            <p class="mt-4">© {{ new Date().getFullYear() }} faktio — par Clément Tribouillard</p>
+            <p class="mt-4">© {{ new Date().getFullYear() }} {{ saasName }} — par Clément Tribouillard</p>
         </footer>
 
     </div>

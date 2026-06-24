@@ -38,6 +38,7 @@
 </head>
 
 <body class="font-sans antialiased">
+    <div id="alert-banner-target"></div>
     @inertia
 </body>
 
