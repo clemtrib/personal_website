@@ -15,4 +15,7 @@ Route::prefix('dashboard/bills')->middleware(['auth', 'verified', 'subscribed', 
     Route::delete('/{bill}', [BillController::class, 'destroy'])->name('bills.destroy');
     Route::get('/bills/export/{year}', [BillController::class, 'exportYearlyCsv'])->name('bills.exportYearlyCsv');
     Route::patch('/bills/{bill}/toggle-payment', [BillController::class, 'togglePayment'])->name('bills.togglePayment');
+    Route::post('/{bill}/send-reminder/{reminderNumber}', [BillController::class, 'sendReminder'])
+        ->name('bills.sendReminder')
+        ->where('reminderNumber', '[12]');
 });

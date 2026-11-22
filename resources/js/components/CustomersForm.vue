@@ -26,6 +26,8 @@ const props = defineProps<{
         tjm?: string | number;
         email?: string;
         emails_cc?: string;
+        auto_reminder?: boolean;
+        communication_language?: string;
     } | null;
     rate_history?: Rate[];
 }>();
@@ -42,6 +44,8 @@ const form = useForm({
     tjm: props.customer?.tjm || '',
     email: props.customer?.email || '',
     emails_cc: props.customer?.emails_cc || '',
+    auto_reminder: props.customer?.auto_reminder ?? false,
+    communication_language: props.customer?.communication_language || 'fr',
 });
 
 const isEditMode = computed(() => !!props.customer?.id);
@@ -138,6 +142,41 @@ function formatDate(d: string) {
                     class="mt-1 block h-[42px] w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
                     <option value="CA">Canada</option>
                 </select>
+            </div>
+
+            <!-- Relances -->
+            <div class="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-600 dark:bg-gray-700">
+                <p class="mb-3 text-sm font-medium text-gray-700 dark:text-gray-200">Relances automatiques</p>
+                <div class="mb-3 flex items-center gap-3">
+                    <button
+                        type="button"
+                        @click="form.auto_reminder = !form.auto_reminder"
+                        class="relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors"
+                        :class="form.auto_reminder ? 'bg-indigo-600' : 'bg-gray-300 dark:bg-gray-600'"
+                    >
+                        <span
+                            class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
+                            :class="form.auto_reminder ? 'translate-x-6' : 'translate-x-1'"
+                        ></span>
+                    </button>
+                    <span class="text-sm text-gray-700 dark:text-gray-300">
+                        {{ form.auto_reminder ? 'Relance automatique activée' : 'Relance automatique désactivée' }}
+                    </span>
+                </div>
+                <div class="grid gap-2">
+                    <Label for="communication_language" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                        Langue des communications
+                    </Label>
+                    <select
+                        id="communication_language"
+                        v-model="form.communication_language"
+                        class="mt-1 block h-[42px] w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                    >
+                        <option value="fr">Français</option>
+                        <option value="en">English</option>
+                    </select>
+                    <p v-if="form.errors.communication_language" class="mt-1 text-sm text-red-600">{{ form.errors.communication_language }}</p>
+                </div>
             </div>
 
             <!-- Taux horaire -->

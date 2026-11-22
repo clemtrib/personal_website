@@ -11,17 +11,19 @@ class CustomerController extends Controller
 {
 
     const VALIDATION_RULES = [
-        'name' => 'required|string|max:255',
-        'company' => 'nullable|string|max:255',
-        'address_line_1' => 'nullable|string|max:255',
-        'address_line_2' => 'nullable|string|max:255',
-        'zip_code' => 'nullable|string|max:7',
-        'city' => 'nullable|string|max:255',
-        'province' => 'nullable|string|max:2',
-        'country' => 'nullable|string|max:2',
-        'tjm' => 'nullable|decimal:0,2',
-        'email' => 'nullable|string|max:255',
-        'emails_cc' => 'nullable|string|max:255',
+        'name'                   => 'required|string|max:255',
+        'company'                => 'nullable|string|max:255',
+        'address_line_1'         => 'nullable|string|max:255',
+        'address_line_2'         => 'nullable|string|max:255',
+        'zip_code'               => 'nullable|string|max:7',
+        'city'                   => 'nullable|string|max:255',
+        'province'               => 'nullable|string|max:2',
+        'country'                => 'nullable|string|max:2',
+        'tjm'                    => 'nullable|decimal:0,2',
+        'email'                  => 'nullable|string|max:255',
+        'emails_cc'              => 'nullable|string|max:255',
+        'auto_reminder'          => 'boolean',
+        'communication_language' => 'required|string|in:fr,en',
     ];
 
     public function index(Request $request)
@@ -57,6 +59,8 @@ class CustomerController extends Controller
         $customer->tjm = $validatedData['tjm'];
         $customer->email = $validatedData['email'];
         $customer->emails_cc = $validatedData['emails_cc'];
+        $customer->auto_reminder = $validatedData['auto_reminder'] ?? false;
+        $customer->communication_language = $validatedData['communication_language'];
 
         try {
             $customer->save();
@@ -80,7 +84,7 @@ class CustomerController extends Controller
     {
         abort_if($customer->user_id !== auth()->id(), 403);
         return Inertia::render('CustomersForm', [
-            'customer' => $customer->only(['id', 'name', 'company', 'address_line_1', 'address_line_2', 'zip_code', 'city', 'province', 'country', 'tjm', 'email', 'emails_cc']),
+            'customer'     => $customer->only(['id', 'name', 'company', 'address_line_1', 'address_line_2', 'zip_code', 'city', 'province', 'country', 'tjm', 'email', 'emails_cc', 'auto_reminder', 'communication_language']),
             'rate_history' => $customer->rates()->get(['rate', 'effective_date']),
         ]);
     }

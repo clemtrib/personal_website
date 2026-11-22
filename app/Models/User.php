@@ -58,6 +58,10 @@ class User extends Authenticatable implements MustVerifyEmail
         'public_phone',
         'public_website',
         'public_linkedin',
+        'reminder_delay_1',
+        'reminder_delay_2',
+        'reminder_message_fr',
+        'reminder_message_en',
     ];
 
     /**

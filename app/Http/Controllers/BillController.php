@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use Inertia\Inertia;
 use App\Mail\BillMailable;
+use App\Mail\BillReminderMailable;
 use App\Models\Bill;
+use App\Models\User;
 use App\Models\BillDetail;
 use App\Models\Customer;
 use App\Services\BillPdfService;
@@ -34,6 +36,7 @@ class BillController extends Controller
         $bills = Bill::query()
             ->where('user_id', auth()->id())
             ->where('is_cancelled', 0)
+            ->with('customer:id,auto_reminder,communication_language')
             ->when($request->customer, function ($query, $customer) {
                 $query->where('customer_id', $customer);
             })
@@ -48,13 +51,19 @@ class BillController extends Controller
             ->paginate(10);
 
         $bills->getCollection()->transform(fn($b) => array_merge($b->toArray(), [
-            'stripe_payment_link' => $b->stripe_payment_link,
+            'stripe_payment_link'    => $b->stripe_payment_link,
+            'customer_auto_reminder' => $b->customer?->auto_reminder ?? false,
+            'customer'               => null,
         ]));
 
+        $user = auth()->user();
+
         return Inertia::render('Bills', [
-            'customers' => Customer::where('user_id', auth()->id())->orderBy('name', 'ASC')->get(['id', 'name']),
-            'filters' => $request->only(['customer', 'id', 'start_date', 'end_date']),
-            'bills' => $bills,
+            'customers'       => Customer::where('user_id', auth()->id())->orderBy('name', 'ASC')->get(['id', 'name']),
+            'filters'         => $request->only(['customer', 'id', 'start_date', 'end_date']),
+            'bills'           => $bills,
+            'reminder_delay_1' => $user->reminder_delay_1,
+            'reminder_delay_2' => $user->reminder_delay_2,
         ]);
     }
 
@@ -195,6 +204,9 @@ class BillController extends Controller
     {
         abort_if($bill->user_id !== auth()->id(), 403);
         $bill->is_send = true;
+        if (!$bill->sent_at) {
+            $bill->sent_at = now();
+        }
 
         try {
             $pdfPath = $pdfService->generate($bill);
@@ -212,6 +224,47 @@ class BillController extends Controller
             return to_route('bills')->with('success', 'Email envoyé');
         } catch (\Exception $e) {
             return back()->with('error',  $e->getMessage());
+        }
+    }
+
+    /**
+     * Envoie manuellement une relance (1 ou 2) pour une facture impayée.
+     */
+    public function sendReminder(Bill $bill, int $reminderNumber, BillPdfService $pdfService)
+    {
+        abort_if($bill->user_id !== auth()->id(), 403);
+        abort_if($bill->is_paid || $bill->is_cancelled, 422);
+        abort_if(!$bill->is_send || !$bill->sent_at, 422);
+        abort_if($reminderNumber !== 1 && $reminderNumber !== 2, 422);
+
+        $user = User::find($bill->user_id);
+        $customer = $bill->customer;
+        $language = $customer->communication_language ?? 'fr';
+        $message = $language === 'en'
+            ? ($user->reminder_message_en ?? '')
+            : ($user->reminder_message_fr ?? '');
+
+        try {
+            $pdfPath = $pdfService->generate($bill);
+            $r = Mail::to($customer->email);
+            if ($customer->emails_cc) {
+                $r->cc(explode(';', $customer->emails_cc));
+            }
+            if (config('site.billing.email')) {
+                $r->bcc(config('site.billing.email'));
+            }
+            $r->send(new BillReminderMailable($bill, $pdfPath, $reminderNumber, $language, $message));
+
+            if ($reminderNumber === 1) {
+                $bill->first_reminder_sent_at = now();
+            } else {
+                $bill->second_reminder_sent_at = now();
+            }
+            $bill->save();
+
+            return to_route('bills')->with('success', "Relance #{$reminderNumber} envoyée");
+        } catch (\Exception $e) {
+            return back()->with('error', $e->getMessage());
         }
     }
 

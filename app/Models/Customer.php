@@ -30,7 +30,9 @@ class Customer extends Model
         'country',
         'tjm',
         'email',
-        'emails_cc'
+        'emails_cc',
+        'auto_reminder',
+        'communication_language',
     ];
 
     /**
@@ -48,8 +50,9 @@ class Customer extends Model
     protected function casts(): array
     {
         return [
-            'created_at' => 'datetime',
-            'updated_at' => 'datetime',
+            'created_at'             => 'datetime',
+            'updated_at'             => 'datetime',
+            'auto_reminder'          => 'boolean',
         ];
     }
 

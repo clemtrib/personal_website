@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
-import { AlertTriangle, Check, Copy, Download, Eraser, Link, Paperclip } from 'lucide-vue-next';
+import { AlertTriangle, Bell, BellOff, Check, Copy, Download, Eraser, Link, Paperclip } from 'lucide-vue-next';
 import { ref } from 'vue';
 import Pager from '../components/Pager.vue';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const props = defineProps<{
     customers: Array<{
@@ -21,6 +22,11 @@ const props = defineProps<{
             is_overdue: boolean;
             bill_date_display: string;
             stripe_payment_link: string | null;
+            sent_at: string | null;
+            first_reminder_sent_at: string | null;
+            second_reminder_sent_at: string | null;
+            reminder_status: 'none' | 'first_sent' | 'second_sent';
+            customer_auto_reminder: boolean;
         }>;
         current_page: number;
         last_page: number;
@@ -32,6 +38,8 @@ const props = defineProps<{
         start_date?: string;
         end_date?: string;
     };
+    reminder_delay_1?: number | null;
+    reminder_delay_2?: number | null;
 }>();
 
 const emit = defineEmits(['open-delete-modal']);
@@ -75,6 +83,62 @@ const copyPaymentLink = (billId: number, url: string) => {
     copiedId.value = billId;
     setTimeout(() => (copiedId.value = null), 2000);
 };
+
+// Calcule la date à partir de laquelle une relance devient disponible
+function getReminderAvailableDate(bill: (typeof props.bills.data)[0], reminderNumber: 1 | 2): Date | null {
+    if (reminderNumber === 1) {
+        if (!bill.sent_at || !props.reminder_delay_1) return null;
+        const d = new Date(bill.sent_at);
+        d.setDate(d.getDate() + props.reminder_delay_1);
+        return d;
+    } else {
+        if (!bill.first_reminder_sent_at || !props.reminder_delay_2) return null;
+        const d = new Date(bill.first_reminder_sent_at);
+        d.setDate(d.getDate() + props.reminder_delay_2);
+        return d;
+    }
+}
+
+function isReminderPeriodReached(bill: (typeof props.bills.data)[0], reminderNumber: 1 | 2): boolean {
+    const availableDate = getReminderAvailableDate(bill, reminderNumber);
+    return availableDate !== null && new Date() >= availableDate;
+}
+
+function formatDate(iso: string): string {
+    return new Date(iso).toLocaleDateString('fr-CA', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+function reminderTooltip(bill: (typeof props.bills.data)[0], reminderNumber: 1 | 2): string {
+    if (reminderNumber === 1 && bill.first_reminder_sent_at) {
+        return `Envoyée le ${formatDate(bill.first_reminder_sent_at)}`;
+    }
+    if (reminderNumber === 2 && bill.second_reminder_sent_at) {
+        return `Envoyée le ${formatDate(bill.second_reminder_sent_at)}`;
+    }
+    const availableDate = getReminderAvailableDate(bill, reminderNumber);
+    if (availableDate) {
+        return `Disponible le ${availableDate.toLocaleDateString('fr-CA', { day: '2-digit', month: '2-digit', year: 'numeric' })}`;
+    }
+    if (!props.reminder_delay_1 || !props.reminder_delay_2) {
+        return 'Configurez les délais de relance dans les paramètres';
+    }
+    return '';
+}
+
+const sendingReminder = ref<string | null>(null);
+
+function sendManualReminder(bill: (typeof props.bills.data)[0], reminderNumber: 1 | 2) {
+    const key = `${bill.id}-${reminderNumber}`;
+    sendingReminder.value = key;
+    router.post(
+        route('bills.sendReminder', { bill: bill.id, reminderNumber }),
+        {},
+        {
+            preserveState: false,
+            onFinish: () => { sendingReminder.value = null; },
+        },
+    );
+}
 
 // Toggle du statut de paiement
 const togglePaymentStatus = (billId: number, currentStatus: boolean) => {
@@ -149,6 +213,35 @@ const togglePaymentStatus = (billId: number, currentStatus: boolean) => {
                                     <AlertTriangle class="h-4 w-4" />
                                     En retard
                                 </div>
+                                <!-- Indicateur de relance -->
+                                <TooltipProvider v-if="bill.is_send && !bill.is_paid && !bill.is_cancelled">
+                                    <Tooltip>
+                                        <TooltipTrigger as-child>
+                                            <span class="flex items-center gap-1 text-xs">
+                                                <span
+                                                    class="inline-block h-2.5 w-2.5 rounded-full"
+                                                    :class="{
+                                                        'bg-gray-300 dark:bg-gray-600': bill.reminder_status === 'none',
+                                                        'bg-orange-400': bill.reminder_status === 'first_sent',
+                                                        'bg-red-500': bill.reminder_status === 'second_sent',
+                                                    }"
+                                                ></span>
+                                                <span class="text-muted-foreground">
+                                                    {{ bill.reminder_status === 'none' ? 'Aucune relance' : bill.reminder_status === 'first_sent' ? '1re relance envoyée' : '2e relance envoyée' }}
+                                                </span>
+                                            </span>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <span v-if="bill.reminder_status === 'none'">Aucune relance envoyée</span>
+                                            <span v-else-if="bill.reminder_status === 'first_sent'">
+                                                1re relance envoyée le {{ bill.first_reminder_sent_at ? formatDate(bill.first_reminder_sent_at) : '' }}
+                                            </span>
+                                            <span v-else>
+                                                2e relance envoyée le {{ bill.second_reminder_sent_at ? formatDate(bill.second_reminder_sent_at) : '' }}
+                                            </span>
+                                        </TooltipContent>
+                                    </Tooltip>
+                                </TooltipProvider>
                             </div>
                             <h3 class="mb-2 text-2xl">Facture #{{ bill.id }} - {{ bill.customer_name }}</h3>
                             <p class="mb-3">Total : {{ bill.total }} $</p>
@@ -206,6 +299,53 @@ const togglePaymentStatus = (billId: number, currentStatus: boolean) => {
                         >
                             <Link class="h-4 w-4" /> Payer
                         </a>
+                        <!-- Boutons de relance manuelle (uniquement si auto_reminder désactivé) -->
+                        <template v-if="!bill.customer_auto_reminder && bill.is_send && !bill.is_paid && !bill.is_cancelled">
+                            <!-- Relance 1 -->
+                            <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger as-child>
+                                        <button
+                                            @click="!bill.first_reminder_sent_at && isReminderPeriodReached(bill, 1) && sendManualReminder(bill, 1)"
+                                            :disabled="!!bill.first_reminder_sent_at || !isReminderPeriodReached(bill, 1) || sendingReminder === `${bill.id}-1`"
+                                            class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition"
+                                            :class="!bill.first_reminder_sent_at && isReminderPeriodReached(bill, 1)
+                                                ? 'bg-orange-100 hover:bg-orange-200 dark:bg-orange-900/30 dark:hover:bg-orange-900/50'
+                                                : 'cursor-not-allowed bg-gray-100 text-gray-400 dark:bg-gray-700 dark:text-gray-500'"
+                                        >
+                                            <Bell class="h-4 w-4" />
+                                            {{ bill.first_reminder_sent_at ? `Relance 1 : ${formatDate(bill.first_reminder_sent_at)}` : '1re relance' }}
+                                        </button>
+                                    </TooltipTrigger>
+                                    <TooltipContent v-if="reminderTooltip(bill, 1)">
+                                        {{ reminderTooltip(bill, 1) }}
+                                    </TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+
+                            <!-- Relance 2 -->
+                            <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger as-child>
+                                        <button
+                                            @click="!bill.second_reminder_sent_at && !!bill.first_reminder_sent_at && isReminderPeriodReached(bill, 2) && sendManualReminder(bill, 2)"
+                                            :disabled="!!bill.second_reminder_sent_at || !bill.first_reminder_sent_at || !isReminderPeriodReached(bill, 2) || sendingReminder === `${bill.id}-2`"
+                                            class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition"
+                                            :class="!bill.second_reminder_sent_at && !!bill.first_reminder_sent_at && isReminderPeriodReached(bill, 2)
+                                                ? 'bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50'
+                                                : 'cursor-not-allowed bg-gray-100 text-gray-400 dark:bg-gray-700 dark:text-gray-500'"
+                                        >
+                                            <BellOff class="h-4 w-4" />
+                                            {{ bill.second_reminder_sent_at ? `Relance 2 : ${formatDate(bill.second_reminder_sent_at)}` : '2e relance' }}
+                                        </button>
+                                    </TooltipTrigger>
+                                    <TooltipContent v-if="reminderTooltip(bill, 2)">
+                                        {{ reminderTooltip(bill, 2) }}
+                                    </TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+                        </template>
+
                         <button
                             @click="openDeleteModal(bill.id)"
                             class="flex items-center gap-2 rounded-lg bg-red-100 px-3 py-2 text-sm transition hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50"

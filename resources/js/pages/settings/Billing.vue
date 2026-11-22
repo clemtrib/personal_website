@@ -31,6 +31,10 @@ interface Props {
     billing_logo_url?: string | null;
     billing_product_name?: string | null;
     billing_payment_instructions?: string | null;
+    reminder_delay_1?: number | null;
+    reminder_delay_2?: number | null;
+    reminder_message_fr?: string | null;
+    reminder_message_en?: string | null;
 }
 
 const props = defineProps<Props>();
@@ -54,6 +58,10 @@ const form = useForm({
     billing_website: props.billing_website ?? '',
     billing_product_name: props.billing_product_name ?? '',
     billing_payment_instructions: props.billing_payment_instructions ?? '',
+    reminder_delay_1: props.reminder_delay_1 ?? null,
+    reminder_delay_2: props.reminder_delay_2 ?? null,
+    reminder_message_fr: props.reminder_message_fr ?? '',
+    reminder_message_en: props.reminder_message_en ?? '',
 });
 
 const logoForm = useForm({ logo: null as File | null });
@@ -219,6 +227,68 @@ function deleteLogo() {
                         style="min-height: 120px;"
                     />
                     <InputError class="mt-1" :message="form.errors.billing_payment_instructions" />
+                </div>
+
+                <!-- Relances automatiques -->
+                <div class="border-t pt-4">
+                    <p class="mb-1 text-sm font-medium">Relances automatiques</p>
+                    <p class="mb-4 text-xs text-muted-foreground">
+                        Configurez les délais et messages envoyés automatiquement aux clients dont la relance est activée.
+                    </p>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div class="grid gap-2">
+                            <Label for="reminder_delay_1">1re relance (jours après l'envoi)</Label>
+                            <Input
+                                id="reminder_delay_1"
+                                type="number"
+                                min="1"
+                                class="mt-1 block w-full"
+                                v-model="form.reminder_delay_1"
+                                placeholder="ex. 14"
+                                autocomplete="off"
+                            />
+                            <InputError class="mt-1" :message="form.errors.reminder_delay_1" />
+                        </div>
+                        <div class="grid gap-2">
+                            <Label for="reminder_delay_2">2e relance (jours après la 1re relance)</Label>
+                            <Input
+                                id="reminder_delay_2"
+                                type="number"
+                                min="1"
+                                class="mt-1 block w-full"
+                                v-model="form.reminder_delay_2"
+                                placeholder="ex. 7"
+                                autocomplete="off"
+                            />
+                            <InputError class="mt-1" :message="form.errors.reminder_delay_2" />
+                        </div>
+                    </div>
+
+                    <!-- Message FR -->
+                    <div class="mt-4 grid gap-2">
+                        <Label for="reminder_message_fr">Message de relance (Français)</Label>
+                        <textarea
+                            id="reminder_message_fr"
+                            v-model="form.reminder_message_fr"
+                            rows="4"
+                            class="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                            placeholder="Bonjour, nous vous rappelons que votre facture est toujours en attente de paiement..."
+                        ></textarea>
+                        <InputError class="mt-1" :message="form.errors.reminder_message_fr" />
+                    </div>
+
+                    <!-- Message EN -->
+                    <div class="mt-4 grid gap-2">
+                        <Label for="reminder_message_en">Message de relance (English)</Label>
+                        <textarea
+                            id="reminder_message_en"
+                            v-model="form.reminder_message_en"
+                            rows="4"
+                            class="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                            placeholder="Hello, this is a reminder that your invoice is still awaiting payment..."
+                        ></textarea>
+                        <InputError class="mt-1" :message="form.errors.reminder_message_en" />
+                    </div>
                 </div>
 
                 <div class="flex items-center gap-4">

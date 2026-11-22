@@ -53,6 +53,9 @@ class Bill extends Model
         'is_cancelled',
         'stripe_payment_link',
         'stripe_payment_intent_id',
+        'sent_at',
+        'first_reminder_sent_at',
+        'second_reminder_sent_at',
     ];
 
     /**
@@ -70,6 +73,7 @@ class Bill extends Model
     protected $appends = [
         'bill_date_display',
         'is_overdue',
+        'reminder_status',
     ];
 
     /**
@@ -80,13 +84,16 @@ class Bill extends Model
     protected function casts(): array
     {
         return [
-            'created_at' => 'datetime',
-            'updated_at' => 'datetime',
-            'start_date' => 'datetime',
-            'end_date' => 'datetime',
-            'is_paid' => 'boolean',
-            'is_send' => 'boolean',
-            'is_cancelled' => 'boolean',
+            'created_at'              => 'datetime',
+            'updated_at'              => 'datetime',
+            'start_date'              => 'datetime',
+            'end_date'                => 'datetime',
+            'sent_at'                 => 'datetime',
+            'first_reminder_sent_at'  => 'datetime',
+            'second_reminder_sent_at' => 'datetime',
+            'is_paid'                 => 'boolean',
+            'is_send'                 => 'boolean',
+            'is_cancelled'            => 'boolean',
         ];
     }
 
@@ -104,6 +111,18 @@ class Bill extends Model
     public function details()
     {
         return $this->hasMany(BillDetail::class);
+    }
+
+    /**
+     * Retourne le statut de relance : none, first_sent ou second_sent.
+     */
+    protected function reminderStatus(): Attribute
+    {
+        return Attribute::make(
+            get: fn() => $this->second_reminder_sent_at ? 'second_sent'
+                : ($this->first_reminder_sent_at ? 'first_sent'
+                : 'none')
+        );
     }
 
     /**
