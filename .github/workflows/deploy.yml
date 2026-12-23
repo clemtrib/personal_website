@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+  # Lancement manuel (onglet Actions › Run workflow) sur n'importe quelle branche
+  workflow_dispatch:
 
 jobs:
   deploy:
