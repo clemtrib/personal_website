@@ -21,6 +21,7 @@ interface Props {
     status?: string;
     no_tps?: string | null;
     no_tvq?: string | null;
+    neq?: string | null;
     billing_name?: string | null;
     billing_person_name?: string | null;
     billing_address_line_1?: string | null;
@@ -47,6 +48,7 @@ const breadcrumbs: BreadcrumbItem[] = [{ title: t('Facturation'), href: '/settin
 const form = useForm({
     no_tps: props.no_tps ?? '',
     no_tvq: props.no_tvq ?? '',
+    neq: props.neq ?? '',
     billing_name: props.billing_name ?? '',
     billing_person_name: props.billing_person_name ?? '',
     billing_address_line_1: props.billing_address_line_1 ?? '',
@@ -76,7 +78,7 @@ const panels = computed<SettingsTab[]>(() => [
         icon: Building2,
         fields: [
             'billing_person_name',
-            'billing_name',
+            'billing_name', 'neq',
             'billing_address_line_1',
             'billing_address_line_2',
             'billing_city',
@@ -181,6 +183,12 @@ function deleteLogo() {
                                     autocomplete="off"
                                 />
                                 <InputError class="mt-1" :message="form.errors.billing_name" />
+                            </div>
+                            <div class="grid gap-2">
+                                <Label for="neq">{{ $t('NEQ (numéro d\'entreprise du Québec)') }}</Label>
+                                <Input id="neq" class="mt-1 block w-full" v-model="form.neq" inputmode="numeric" maxlength="10" placeholder="1234567890" autocomplete="off" />
+                                <p class="text-xs text-muted-foreground">{{ $t('Facultatif ; apparaît dans vos contrats.') }}</p>
+                                <InputError class="mt-1" :message="form.errors.neq" />
                             </div>
                             <div class="grid gap-2">
                                 <Label for="billing_address_line_1">{{ $t('Adresse (ligne 1)') }}</Label>

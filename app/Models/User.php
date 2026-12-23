@@ -31,6 +31,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         'is_admin',
         'no_tps',
         'no_tvq',
+        'neq',
         'slug',
         'headline',
         'bio',
@@ -119,6 +120,16 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         );
 
         Mail::to($this)->send(new VerifyEmailMailable($url));
+    }
+
+    public function contracts()
+    {
+        return $this->hasMany(Contract::class);
+    }
+
+    public function contractClauses()
+    {
+        return $this->hasMany(ContractClause::class)->orderBy('order')->orderBy('id');
     }
 
     public function serviceOffers()

@@ -15,6 +15,7 @@ class CustomerController extends Controller
     const VALIDATION_RULES = [
         'name'                   => 'required|string|max:255',
         'company'                => 'nullable|string|max:255',
+        'neq'                    => ['nullable', 'regex:/^\d{10}$/'],
         'address_line_1'         => 'nullable|string|max:255',
         'address_line_2'         => 'nullable|string|max:255',
         'zip_code'               => 'nullable|string|max:7',

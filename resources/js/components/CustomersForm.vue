@@ -18,6 +18,7 @@ const props = defineProps<{
         id?: number;
         name?: string;
         company?: string;
+        neq?: string | null;
         address_line_1?: string;
         address_line_2?: string;
         zip_code?: string;
@@ -42,6 +43,7 @@ const defaultCommunicationLanguage = communicationLanguages.value.find((l) => l.
 const form = useForm({
     name: props.customer?.name || '',
     company: props.customer?.company || '',
+    neq: props.customer?.neq || '',
     address_line_1: props.customer?.address_line_1 || '',
     address_line_2: props.customer?.address_line_2 || '',
     zip_code: props.customer?.zip_code || '',
@@ -106,6 +108,13 @@ function formatDate(d: string) {
                 <Input id="company" type="text" tabindex="4" v-model="form.company"
                     class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
                 <p v-if="form.errors.company" class="mt-1 text-sm text-red-600">{{ form.errors.company }}</p>
+            </div>
+            <div>
+                <Label for="neq" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('NEQ (numéro d\'entreprise du Québec)') }}</Label>
+                <Input id="neq" type="text" inputmode="numeric" maxlength="10" v-model="form.neq" placeholder="1234567890"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+                <p class="mt-1 text-xs text-muted-foreground">{{ $t('Facultatif ; prérempli dans vos contrats.') }}</p>
+                <p v-if="form.errors.neq" class="mt-1 text-sm text-red-600">{{ form.errors.neq }}</p>
             </div>
 
             <!-- Adresse -->

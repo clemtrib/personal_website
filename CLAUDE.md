@@ -43,6 +43,13 @@ Protégé par le middleware `EnsureSubscribed` — redirige vers la page de tari
 - Création de factures : export PDF ou envoi par email au client
   - À l'envoi, un **Stripe Payment Link** est automatiquement généré et inclus dans le mail
 - Export CSV des factures sur une période donnée
+- Contrats de service (`/dashboard/contracts`) : document prérempli (prestataire depuis Paramètres › Facturation, client depuis sa fiche, NEQ inclus) et clauses glissées depuis une bibliothèque (vuedraggable)
+  - Clauses génériques versionnées dans `App\Support\ContractClauses` (droit québécois) ; clauses personnelles dans `contract_clauses` (scopées)
+  - Le texte des clauses est copié dans le contrat et nettoyé (`App\Support\HtmlSanitizer`) ; un contrat finalisé n'est plus modifiable (dupliquer pour une nouvelle version) ; export PDF (dompdf)
+- Mises en demeure (`/dashboard/demand-letters`) : même moteur que les contrats (table `contracts`, colonne `type` = `demand_letter`, numérotation MD-0001 séparée)
+  - Factures visées = factures envoyées, non annulées, non payées du client, paiements partiels déduits (`Contract::unpaidBillsFor`) ; montants relus en base à chaque enregistrement et figés à la finalisation
+  - Paragraphes dans `App\Support\DemandLetterClauses` ; variables `{{montant_du}}`, `{{date_limite}}`, `{{delai}}`, `{{nombre_factures}}` ; bloc glissable « Tableau des factures impayées » ; mention « Sous toutes réserves » et mode d'envoi dans `meta`
+  - Front partagé : `components/legal/*` (ClauseLibrary, DocumentClauses, DocumentToolbar), `composables/useLegalDocumentForm.ts`, `lib/legalDocuments.ts`
 - Gestionnaire de projets et tâches
 - Offres de service : titre de section, introduction et TJM paramétrables ; affichées sur le portfolio (admin) et sur le profil public `/freelancers/{slug}` (abonnés)
 - Page publique : choix du template (`users.portfolio_template` : classic, column, mosaic — `resources/js/lib/portfolioTemplates.ts`), appliqué au portfolio `/me` et aux profils freelances ; couleurs alternées selon les blocs affichés

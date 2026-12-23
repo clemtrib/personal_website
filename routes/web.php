@@ -71,6 +71,7 @@ require __DIR__ . '/meets.php';
 require __DIR__ . '/customers.php';
 require __DIR__ . '/bills.php';
 require __DIR__ . '/service-offers.php';
+require __DIR__ . '/contracts.php';
 
 /** TASKS MANAGER */
 Route::prefix('projects_manager')->middleware(['auth', 'verified', 'subscribed', 'onboarded'])->group(function () {

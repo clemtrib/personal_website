@@ -55,6 +55,7 @@ class ProfileController extends Controller
             'status'                        => $request->session()->get('status'),
             'no_tps'                        => $user->no_tps,
             'no_tvq'                        => $user->no_tvq,
+            'neq'                           => $user->neq,
             'billing_name'                  => $user->billing_name,
             'billing_address_line_1'        => $user->billing_address_line_1,
             'billing_address_line_2'        => $user->billing_address_line_2,
@@ -83,6 +84,7 @@ class ProfileController extends Controller
         $validated = $request->validate([
             'no_tps' => ['nullable', 'string', 'regex:/^\d{9}\s?RT\d{4}$/i'],
             'no_tvq' => ['nullable', 'string', 'regex:/^\d{10}\s?TQ\d{4}$/i'],
+            'neq' => ['nullable', 'regex:/^\d{10}$/'],
             'billing_name' => ['nullable', 'string', 'max:255'],
             'billing_address_line_1' => ['nullable', 'string', 'max:255'],
             'billing_address_line_2' => ['nullable', 'string', 'max:255'],
@@ -102,6 +104,7 @@ class ProfileController extends Controller
         ], [
             'no_tps.regex' => __('Le numéro de TPS doit être au format 123456789RT0001.'),
             'no_tvq.regex' => __('Le numéro de TVQ doit être au format 1234567890TQ0001.'),
+            'neq.regex' => __('Le NEQ doit comporter 10 chiffres.'),
         ]);
 
         $request->user()->fill($validated)->save();
