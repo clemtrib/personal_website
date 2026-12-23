@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
-import { MapPin, ArrowLeft, Clock, Mail, Phone, Globe, Linkedin, Flag, X } from 'lucide-vue-next';
+import { MapPin, ArrowLeft, Clock, Mail, Phone, Globe, Linkedin, Flag, X, Check, Star } from 'lucide-vue-next';
+import { serviceOfferIcon, type ServiceOffer } from '@/lib/serviceOffers';
 import { ref, watch } from 'vue';
 import { useRecaptcha } from '@/composables/useRecaptcha';
 
@@ -20,9 +21,22 @@ interface Freelancer {
     public_phone: string | null;
     public_website: string | null;
     public_linkedin: string | null;
+    services_title: string;
+    services_intro: string | null;
+    daily_rate: number | null;
 }
 
-const props = defineProps<{ freelancer: Freelancer }>();
+const props = defineProps<{ freelancer: Freelancer; services: ServiceOffer[] }>();
+
+// Contact à propos d'une offre : email pré-rempli, sinon site web
+function offerContactUrl(offer: ServiceOffer): string | null {
+    if (props.freelancer.public_email) {
+        const subject = encodeURIComponent(`Votre offre « ${offer.title} »`);
+        const body = encodeURIComponent(`Bonjour ${props.freelancer.name},\n\nJe suis intéressé(e) par votre offre « ${offer.title} ».\n\nMon besoin : `);
+        return `mailto:${props.freelancer.public_email}?subject=${subject}&body=${body}`;
+    }
+    return props.freelancer.public_website || null;
+}
 
 const page = usePage();
 const saasName = import.meta.env.VITE_SAAS_NAME || 'clemtrib';
@@ -108,6 +122,10 @@ async function submitReport() {
                         <Clock class="h-4 w-4 flex-shrink-0" />
                         À partir de {{ freelancer.hourly_rate_min }} $ / heure
                     </div>
+                    <div v-if="freelancer.daily_rate" class="mt-1 flex items-center gap-1 text-sm font-medium text-primary">
+                        <Clock class="h-4 w-4 flex-shrink-0" />
+                        TJM : {{ freelancer.daily_rate }} $ / jour
+                    </div>
                 </div>
             </div>
 
@@ -145,6 +163,46 @@ async function submitReport() {
             <fieldset v-if="freelancer.bio" class="rounded-xl border p-5">
                 <legend class="px-2 text-sm font-semibold">À propos</legend>
                 <p class="whitespace-pre-line text-sm text-muted-foreground">{{ freelancer.bio }}</p>
+            </fieldset>
+
+            <!-- Offres de service -->
+            <fieldset v-if="services.length" class="rounded-xl border p-5">
+                <legend class="px-2 text-sm font-semibold">{{ freelancer.services_title }}</legend>
+                <p v-if="freelancer.services_intro" class="mb-4 text-sm text-muted-foreground">{{ freelancer.services_intro }}</p>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <article
+                        v-for="offer in services"
+                        :key="offer.id"
+                        class="relative flex flex-col rounded-lg border p-4"
+                        :class="offer.is_featured ? 'border-primary' : ''"
+                    >
+                        <span v-if="offer.is_featured" class="absolute -top-2.5 right-3 flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">
+                            <Star class="h-3 w-3" /> En vedette
+                        </span>
+                        <div class="mb-2 flex items-center gap-2">
+                            <component :is="serviceOfferIcon(offer.icon)" class="h-5 w-5 flex-shrink-0 text-primary" />
+                            <h3 class="font-semibold">{{ offer.title }}</h3>
+                        </div>
+                        <p v-if="offer.audience" class="mb-2 text-xs text-muted-foreground">Pour : {{ offer.audience }}</p>
+                        <p class="mb-3 text-sm text-muted-foreground">{{ offer.summary }}</p>
+                        <ul v-if="offer.deliverables?.length" class="mb-3 space-y-1 text-sm">
+                            <li v-for="(item, i) in offer.deliverables" :key="i" class="flex items-start gap-2">
+                                <Check class="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" />
+                                <span>{{ item }}</span>
+                            </li>
+                        </ul>
+                        <p v-if="offer.process" class="mb-3 text-xs italic text-muted-foreground">{{ offer.process }}</p>
+                        <a
+                            v-if="offerContactUrl(offer)"
+                            :href="offerContactUrl(offer)!"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="mt-auto inline-flex w-fit items-center gap-1 text-sm font-medium text-primary hover:underline"
+                        >
+                            <Mail class="h-4 w-4" /> En discuter
+                        </a>
+                    </article>
+                </div>
             </fieldset>
 
             <!-- Formation -->

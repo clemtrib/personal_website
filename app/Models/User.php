@@ -53,6 +53,9 @@ class User extends Authenticatable implements MustVerifyEmail
         'profile_competences',
         'profile_experiences',
         'hourly_rate_min',
+        'services_title',
+        'services_intro',
+        'daily_rate',
         'profile_photo',
         'public_email',
         'public_phone',
@@ -106,5 +109,22 @@ class User extends Authenticatable implements MustVerifyEmail
         );
 
         Mail::to($this->email)->send(new VerifyEmailMailable($url));
+    }
+
+    public function serviceOffers()
+    {
+        return $this->hasMany(ServiceOffer::class)->orderBy('order')->orderBy('id');
+    }
+
+    /**
+     * TJM affiché : valeur saisie ; pour l'admin (portfolio), repli sur config('site.tjm').
+     */
+    public function effectiveDailyRate(): ?int
+    {
+        if ($this->daily_rate) {
+            return (int) $this->daily_rate;
+        }
+
+        return $this->isAdmin() && config('site.tjm') ? (int) config('site.tjm') : null;
     }
 }

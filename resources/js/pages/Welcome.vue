@@ -8,6 +8,7 @@ import axios from 'axios';
 
 import Navigation from '@/components/front/Navigation.vue';
 import HeroSection from '@/components/front/HeroSection.vue';
+import ServicesSection from '@/components/front/ServicesSection.vue';
 import SchoolsSection from '@/components/front/SchoolsSection.vue';
 import SkillsSection from '@/components/front/SkillsSection.vue';
 import ExperienceSection from '@/components/front/ExperienceSection.vue';
@@ -22,6 +23,7 @@ const page = ref([]),
     skills = ref([]),
     experiences = ref([]),
     hobbies = ref([]),
+    services = ref([]),
     config = ref([]),
     home = ref([]),
     meetings = ref([]),
@@ -50,6 +52,7 @@ onMounted(async () => {
         experiences.value = response.data.experiences;
         schools.value = response.data.schools;
         hobbies.value = response.data.hobbies;
+        services.value = response.data.services ?? [];
         skills.value = response.data.skills;
         config.value = response.data.config;
         home.value = response.data.content;
@@ -70,8 +73,17 @@ onMounted(async () => {
         <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
     </Head>
     <div class="font-sans scroll-smooth">
-        <Navigation :home=home :config=config :readyToLoad=readyToLoad :meetings=meetings />
+        <Navigation :home=home :config=config :readyToLoad=readyToLoad :meetings=meetings :hasServices="services.length > 0" />
         <HeroSection :home=home :readyToLoad=readyToLoad />
+        <ServicesSection
+            v-if="services.length"
+            :readyToLoad=readyToLoad
+            :services=services
+            :title="config.services_title || 'Services'"
+            :intro="config.services_intro"
+            :tjm="config.tjm"
+            :hasMeetings="meetings?.length > 0"
+        />
         <SchoolsSection v-if="schools.length" :schools=schools :readyToLoad=readyToLoad />
         <SkillsSection v-if="skills.length" :skills=skills :readyToLoad=readyToLoad />
         <ExperienceSection v-if="experiences.length" :experiences=experiences :readyToLoad=readyToLoad />

@@ -7,6 +7,7 @@ import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { LoaderCircle, MailCheck, MailX } from 'lucide-vue-next';
 import { ref, onMounted, nextTick, computed, watch } from 'vue';
 import gsap from 'gsap';
+import { useContactPrefill } from '@/composables/useContactPrefill';
 
 // Props
 const props = defineProps<{ readyToLoad: boolean }>();
@@ -17,6 +18,17 @@ const form = useForm({
     email: '',
     message: '',
     recaptcha_token: '',
+});
+
+// Pré-remplissage depuis une autre section (ex. bouton d'une offre de service)
+const { prefill } = useContactPrefill();
+let lastPrefill = '';
+watch(prefill, (value) => {
+    // On ne remplace pas un message que le visiteur a déjà commencé à écrire
+    if (value && (!form.message.trim() || form.message === lastPrefill)) {
+        form.message = value.message;
+        lastPrefill = value.message;
+    }
 });
 
 // Variables

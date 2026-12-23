@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ServiceOffer;
 use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -27,13 +28,16 @@ class FreelancerController extends Controller
             ->where('profile_visible', true)
             ->select(['id', 'name', 'slug', 'headline', 'bio', 'freelancer_location',
                       'profile_formation', 'profile_competences', 'profile_experiences', 'hourly_rate_min',
-                      'profile_photo', 'public_email', 'public_phone', 'public_website', 'public_linkedin'])
+                      'profile_photo', 'public_email', 'public_phone', 'public_website', 'public_linkedin',
+                      'services_title', 'services_intro', 'daily_rate'])
             ->firstOrFail();
 
         return Inertia::render('Freelancers/Show', [
             'freelancer' => array_merge($user->toArray(), [
                 'profile_photo_url' => $user->profile_photo ? Storage::disk('public')->url($user->profile_photo) : null,
+                'services_title'    => $user->services_title ?: ServiceOffer::DEFAULT_TITLE,
             ]),
+            'services' => ServiceOffer::publicFor($user->id),
         ]);
     }
 }

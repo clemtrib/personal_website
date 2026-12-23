@@ -24,7 +24,7 @@ Version en ligne : https://clementtribouillard.com
 ## Architecture fonctionnelle
 
 ### Frontoffice (public)
-- Présentation du profil (sections éditables : Hero, Formation, Compétences, Expériences, Loisirs, TJM)
+- Présentation du profil (sections éditables : Hero, Services, Formation, Compétences, Expériences, Loisirs, TJM)
 - Formulaire de contact
 - Prise de rendez-vous avec génération d'un lien Google Meet
 - Génération du CV au format PDF
@@ -43,6 +43,7 @@ Protégé par le middleware `EnsureSubscribed` — redirige vers la page de tari
   - À l'envoi, un **Stripe Payment Link** est automatiquement généré et inclus dans le mail
 - Export CSV des factures sur une période donnée
 - Gestionnaire de projets et tâches
+- Offres de service : titre de section, introduction et TJM paramétrables ; affichées sur le portfolio (admin) et sur le profil public `/freelancers/{slug}` (abonnés)
 - Tableau de bord :
   - Sommes facturées par année (3 dernières années)
   - Sommes facturées par mois (13 derniers mois)
@@ -57,7 +58,8 @@ Toutes les données métier (clients, factures, projets) sont scopées par `user
 
 ## Contenu éditable
 
-Les sections suivantes sont gérées dynamiquement et modifiables via le backoffice : **Hero, Formation, Compétences, Expériences, Loisirs, TJM**.
+Les sections suivantes sont gérées dynamiquement et modifiables via le backoffice : **Hero, Services, Formation, Compétences, Expériences, Loisirs, TJM**.
+Le TJM est stocké dans `users.daily_rate` ; `config('site.tjm')` sert de valeur par défaut pour le portfolio.
 
 ## Variables d'environnement Stripe
 

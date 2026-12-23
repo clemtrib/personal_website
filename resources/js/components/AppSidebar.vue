@@ -17,6 +17,7 @@ import {
     FolderKanban,
     Gamepad2,
     Gauge,
+    HandPlatter,
     GraduationCap,
     LayoutGrid,
     Lock,
@@ -117,6 +118,11 @@ const mainNavItemsCrm: NavItem[] = [
         title: 'Facturation',
         url: '/dashboard/bills/list',
         icon: Receipt,
+    },
+    {
+        title: 'Offres de service',
+        url: '/dashboard/service-offers/list',
+        icon: HandPlatter,
     },
 ];
 

@@ -8,6 +8,7 @@ use App\Models\Hobby;
 use App\Models\Skill;
 use App\Models\LandingContent;
 use App\Models\Page;
+use App\Models\ServiceOffer;
 use App\Models\User;
 use App\Models\Timeslot;
 use App\Models\Guser;
@@ -141,7 +142,8 @@ class SPAController extends Controller
      */
     private function getContent(): array
     {
-        $adminId = User::where('is_admin', true)->value('id');
+        $admin = User::where('is_admin', true)->first();
+        $adminId = $admin?->id;
         return [
             'config' => [
                 'social_networks' => [
@@ -149,8 +151,12 @@ class SPAController extends Controller
                     'github' => config('site.github'),
                     'linkedin' => config('site.linkedin'),
                 ],
-                'tjm' => config('site.tjm'),
+                // TJM éditable dans le backoffice, config('site.tjm') en valeur par défaut
+                'tjm' => $admin?->effectiveDailyRate() ?? config('site.tjm'),
+                'services_title' => $admin?->services_title ?: ServiceOffer::DEFAULT_TITLE,
+                'services_intro' => $admin?->services_intro,
             ],
+            'services' => ServiceOffer::publicFor($adminId),
             'experiences' => WorkExperience::where('user_id', $adminId)->orderByRaw('end_at IS NOT NULL, end_at DESC')->get(),
             'schools' => Education::where('user_id', $adminId)->orderByRaw('date IS NOT NULL, date DESC')->get(),
             'hobbies' => Hobby::where('user_id', $adminId)->orderBy('order', 'asc')->get(),

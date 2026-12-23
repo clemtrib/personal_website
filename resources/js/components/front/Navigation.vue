@@ -19,7 +19,9 @@ const props = defineProps < {
             github: string,
         } > ,
         tjm: number,
+        services_title?: string,
     };
+    hasServices?: boolean,
 } > ();
 
 const isOpen = ref(false);
@@ -35,6 +37,7 @@ const toggleMenu = () => {
 
             <!-- Menu desktop -->
             <ul class="hidden sm:flex gap-6 text-xs uppercase tracking-wider">
+                <li v-if="props.hasServices"><a href="#services" class="hover:text-green-400">{{ props.config?.services_title || 'Services' }}</a></li>
                 <li><a href="#schools" class="hover:text-green-400">Formation</a></li>
                 <li><a href="#skills" class="hover:text-green-400">Compétences</a></li>
                 <li><a href="#experiences" class="hover:text-green-400">Expériences</a></li>
@@ -56,6 +59,7 @@ const toggleMenu = () => {
         <!-- Menu mobile -->
         <transition name="fade">
             <ul v-show="isOpen" class="sm:hidden bg-[#0a192f] px-6 pb-4 space-y-3 text-sm uppercase tracking-wider">
+                <li v-if="props.hasServices"><a href="#services" class="block py-1 hover:text-green-400" @click="toggleMenu">{{ props.config?.services_title || 'Services' }}</a></li>
                 <li><a href="#schools" class="block py-1 hover:text-green-400" @click="toggleMenu">Formation</a></li>
                 <li><a href="#skills" class="block py-1 hover:text-green-400" @click="toggleMenu">Compétences</a></li>
                 <li><a href="#experiences" class="block py-1 hover:text-green-400" @click="toggleMenu">Expériences</a></li>
