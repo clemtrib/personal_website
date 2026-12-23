@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, useForm, router } from '@inertiajs/vue3';
+import { watch } from 'vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -7,6 +8,7 @@ import InputError from '@/components/InputError.vue';
 import { Globe } from 'lucide-vue-next';
 
 import { trans as t } from '@/composables/useTrans';
+import { sanitizeSlug } from '@/lib/slug';
 const props = defineProps<{
     step: number;
     billing_name?: string | null;
@@ -60,6 +62,15 @@ function skipProfile() {
 function complete() {
     router.post(route('onboarding.complete'));
 }
+
+// Identifiant public : lettres, chiffres et tirets uniquement (corrigé à la saisie)
+watch(
+    () => profileForm.slug,
+    (value) => {
+        const clean = sanitizeSlug(value ?? '');
+        if (clean !== value) profileForm.slug = clean;
+    },
+);
 </script>
 
 <template>

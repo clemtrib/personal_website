@@ -13,11 +13,18 @@ class FreelancerController extends Controller
     {
         $freelancers = User::where('profile_visible', true)
             ->whereNotNull('slug')
-            ->select(['id', 'name', 'slug', 'headline', 'bio', 'freelancer_location', 'profile_photo'])
+            ->select(['id', 'name', 'slug', 'headline', 'bio', 'freelancer_location', 'profile_photo', 'latitude', 'longitude', 'show_on_map'])
             ->get()
-            ->map(fn ($u) => array_merge($u->toArray(), [
-                'profile_photo_url' => $u->profile_photo ? Storage::disk('public')->url($u->profile_photo) : null,
-            ]));
+            ->map(function ($u) {
+                // Position (approximative, niveau ville) uniquement si le freelance a choisi d'apparaître sur la carte
+                $onMap = $u->show_on_map && $u->latitude !== null && $u->longitude !== null;
+
+                return array_merge($u->only(['id', 'name', 'slug', 'headline', 'bio', 'freelancer_location']), [
+                    'profile_photo_url' => $u->profile_photo ? Storage::disk('public')->url($u->profile_photo) : null,
+                    'latitude'          => $onMap ? $u->latitude : null,
+                    'longitude'         => $onMap ? $u->longitude : null,
+                ]);
+            });
 
         return Inertia::render('Freelancers/Index', ['freelancers' => $freelancers]);
     }

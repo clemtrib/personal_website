@@ -50,6 +50,11 @@ const groups: MenuGroup[] = [
         label: t('CRM'),
         items: [
             {
+                title: t('Offres de service'),
+                url: '/dashboard/service-offers/list',
+                icon: HandPlatter,
+            },
+            {
                 title: t('Clients'),
                 url: '/dashboard/customers/list',
                 icon: User,
@@ -58,11 +63,6 @@ const groups: MenuGroup[] = [
                 title: t('Facturation'),
                 url: '/dashboard/bills/list',
                 icon: Receipt,
-            },
-            {
-                title: t('Offres de service'),
-                url: '/dashboard/service-offers/list',
-                icon: HandPlatter,
             },
         ],
     },
@@ -166,14 +166,14 @@ const groups: MenuGroup[] = [
                 icon: MessageSquare,
             },
             {
-                title: t('Pages légales'),
-                url: '/admin/legal',
-                icon: ScrollText,
-            },
-            {
                 title: t("Page d'accueil"),
                 url: '/admin/landing',
                 icon: Sparkles,
+            },
+            {
+                title: t('Pages légales'),
+                url: '/admin/legal',
+                icon: ScrollText,
             },
             {
                 title: t('Alertes'),

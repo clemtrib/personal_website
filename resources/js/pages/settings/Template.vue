@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { Check, ExternalLink } from 'lucide-vue-next';
 import { ref } from 'vue';
 
@@ -13,7 +13,6 @@ import { type BreadcrumbItem } from '@/types';
 
 const props = defineProps<{
     portfolio_template: string;
-    portfolio_url: string | null;
     profile_url: string | null;
 }>();
 
@@ -49,18 +48,21 @@ const previewBlocks = ['hero', 'services', 'skills', 'schools', 'experiences'];
         <SettingsLayout>
             <HeadingSmall
                 :title="$t('Template de la page publique')"
-                :description="$t('Mise en page et couleurs de votre profil public. Les blocs vides sont masqués et les couleurs s\'alternent automatiquement.')"
+                :description="
+                    $t('Mise en page et couleurs de votre profil public. Les blocs vides sont masqués et les couleurs s\'alternent automatiquement.')
+                "
             />
 
             <div class="flex flex-wrap gap-4 text-sm">
-                <a v-if="portfolio_url" :href="portfolio_url" target="_blank" class="inline-flex items-center gap-1 text-primary hover:underline">
-                    <ExternalLink class="h-4 w-4" /> {{ $t('Voir le portfolio') }}
-                </a>
                 <a v-if="profile_url" :href="profile_url" target="_blank" class="inline-flex items-center gap-1 text-primary hover:underline">
-                    <ExternalLink class="h-4 w-4" /> {{ $t('Voir mon profil freelance') }}
+                    <ExternalLink class="h-4 w-4" /> {{ $t('Voir ma page publique') }}
                 </a>
-                <p v-if="!portfolio_url && !profile_url" class="text-muted-foreground">
-                    {{ $t('Le template s\'appliquera à votre profil public dès qu\'il sera visible (Répertoire freelance).') }}
+                <p v-else class="text-muted-foreground">
+                    {{ $t("Votre page publique n'est pas encore visible :") }}
+                    <Link href="/settings/freelancer" class="text-primary hover:underline">{{
+                        $t('renseignez votre identifiant public et activez la visibilité')
+                    }}</Link
+                    >.
                 </p>
             </div>
 
@@ -80,7 +82,8 @@ const previewBlocks = ['hero', 'services', 'skills', 'schools', 'experiences'];
                         <div
                             :class="{
                                 'flex h-full flex-col': template.id === 'classic',
-                                'mx-auto flex h-full w-3/5 flex-col overflow-hidden rounded-md border border-[var(--pf-border)]': template.id === 'column',
+                                'mx-auto flex h-full w-3/5 flex-col overflow-hidden rounded-md border border-[var(--pf-border)]':
+                                    template.id === 'column',
                                 'grid h-full grid-cols-2 gap-1.5': template.id === 'mosaic',
                             }"
                         >
@@ -91,7 +94,8 @@ const previewBlocks = ['hero', 'services', 'skills', 'schools', 'experiences'];
                                 :class="{
                                     'flex-[2]': block === 'hero' && template.id !== 'mosaic',
                                     'flex-1': block !== 'hero' && template.id !== 'mosaic',
-                                    'col-span-2 rounded-md': template.id === 'mosaic' && (block === 'hero' || block === 'services' || block === 'experiences'),
+                                    'col-span-2 rounded-md':
+                                        template.id === 'mosaic' && (block === 'hero' || block === 'services' || block === 'experiences'),
                                     'rounded-md': template.id === 'mosaic',
                                 }"
                                 :style="{ background: i % 2 === 0 ? 'var(--pf-tone-0)' : 'var(--pf-tone-1)' }"

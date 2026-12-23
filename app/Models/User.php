@@ -35,6 +35,9 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         'headline',
         'bio',
         'freelancer_location',
+        'latitude',
+        'longitude',
+        'show_on_map',
         'profile_visible',
         'billing_name',
         'billing_address_line_1',
@@ -96,6 +99,9 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
             'password' => 'hashed',
             'is_admin' => 'boolean',
             'profile_visible' => 'boolean',
+            'show_on_map' => 'boolean',
+            'latitude' => 'float',
+            'longitude' => 'float',
         ];
     }
 
@@ -121,6 +127,9 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
     }
 
     /** Templates de page publique (mise en page + palette), voir resources/js/lib/portfolioTemplates.ts */
+    /** Identifiant public (URL du profil) : lettres non accentuées, chiffres et tirets uniquement */
+    public const SLUG_REGEX = '/^[A-Za-z0-9-]+$/';
+
     public const PORTFOLIO_TEMPLATES = ['classic', 'column', 'mosaic'];
 
     public const DEFAULT_PORTFOLIO_TEMPLATE = 'classic';

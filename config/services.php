@@ -40,6 +40,12 @@ return [
         'meet_email'   => env('GOOGLE_MEET_EMAIL'),
     ],
 
+    // Géocodage des villes des freelances (carte du répertoire) — voir App\Services\Geocoder
+    'nominatim' => [
+        'url'        => env('NOMINATIM_URL', 'https://nominatim.openstreetmap.org'),
+        'user_agent' => env('NOMINATIM_USER_AGENT', env('APP_NAME', 'Laravel').' ('.env('APP_URL', 'http://localhost').')'),
+    ],
+
     'stripe' => [
         'key'            => env('STRIPE_KEY'),
         'secret'         => env('STRIPE_SECRET'),

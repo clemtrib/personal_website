@@ -19,6 +19,7 @@ Version en ligne : https://clementtribouillard.com
 - **PDF** : génération de CV et de factures (barryvdh/laravel-dompdf)
 - **Paiements** : Stripe — abonnements (Cashier) + Payment Links (paiement de factures)
 - **Intégrations externes** : Google Meet (génération automatique d'invitations lors de la prise de rendez-vous)
+- **Cartographie** : carte du répertoire `/freelancers` avec Leaflet (seule dépendance JS ajoutée pour cela, chargée à la demande) et fonds OpenStreetMap ; géocodage des villes via Nominatim (`App\Services\Geocoder`, résultats en cache, 1 requête/s max). Positions arrondies à ~1 km, affichées seulement si le freelance coche « Apparaître sur la carte »
 - **Déploiement** : GitHub Actions (`.github/workflows/deploy.yml`) pour les serveurs sans accès SSH
 
 ## Architecture fonctionnelle
@@ -44,6 +45,7 @@ Protégé par le middleware `EnsureSubscribed` — redirige vers la page de tari
 - Export CSV des factures sur une période donnée
 - Gestionnaire de projets et tâches
 - Offres de service : titre de section, introduction et TJM paramétrables ; affichées sur le portfolio (admin) et sur le profil public `/freelancers/{slug}` (abonnés)
+- Page publique : choix du template (`users.portfolio_template` : classic, column, mosaic — `resources/js/lib/portfolioTemplates.ts`), appliqué au portfolio `/me` et aux profils freelances ; couleurs alternées selon les blocs affichés
 - Tableau de bord :
   - Sommes facturées par année (3 dernières années)
   - Sommes facturées par mois (13 derniers mois)

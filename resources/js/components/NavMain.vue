@@ -39,18 +39,12 @@ const activeUrl = computed(() => {
     return best;
 });
 
-// --- Groupes ouverts : mémorisés dans le navigateur ; le groupe de la page courante est toujours ouvert ---
-const STORAGE_KEY = 'sidebar:groups';
+// --- Accordéon : un seul groupe ouvert à la fois ---
+// À chaque navigation, le groupe de la page courante s'ouvre et les autres se ferment.
+// Le dernier groupe ouvert est mémorisé pour les pages hors groupe (ex. Tableau de bord).
+const STORAGE_KEY = 'sidebar:group';
 
-function readStored(): Record<string, boolean> {
-    try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
-    } catch {
-        return {};
-    }
-}
-
-const open = ref<Record<string, boolean>>(readStored());
+const openKey = ref<string | null>(localStorage.getItem(STORAGE_KEY));
 
 function groupIsCurrent(group: MenuGroup): boolean {
     return group.items.some((item) => item.url === activeUrl.value);
@@ -59,16 +53,16 @@ function groupIsCurrent(group: MenuGroup): boolean {
 watch(
     activeUrl,
     () => {
-        for (const group of visibleGroups.value) {
-            if (groupIsCurrent(group)) open.value[group.key] = true;
-        }
+        const current = visibleGroups.value.find(groupIsCurrent);
+        if (current) openKey.value = current.key;
     },
     { immediate: true },
 );
 
 function setOpen(key: string, value: boolean) {
-    open.value = { ...open.value, [key]: value };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(open.value));
+    openKey.value = value ? key : openKey.value === key ? null : openKey.value;
+    if (openKey.value) localStorage.setItem(STORAGE_KEY, openKey.value);
+    else localStorage.removeItem(STORAGE_KEY);
 }
 </script>
 
@@ -89,7 +83,7 @@ function setOpen(key: string, value: boolean) {
     <Collapsible
         v-for="group in visibleGroups"
         :key="group.key"
-        :open="iconMode || !!open[group.key]"
+        :open="iconMode || openKey === group.key"
         class="group/collapsible"
         @update:open="(value: boolean) => setOpen(group.key, value)"
     >
@@ -102,7 +96,7 @@ function setOpen(key: string, value: boolean) {
                 <CollapsibleTrigger class="flex w-full items-center">
                     <span>{{ group.label }}</span>
                     <span
-                        v-if="!open[group.key] && groupIsCurrent(group)"
+                        v-if="openKey !== group.key && groupIsCurrent(group)"
                         class="ml-2 h-1.5 w-1.5 rounded-full bg-primary"
                         :title="$t('Page en cours')"
                     />

@@ -27,6 +27,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('settings/freelancer', [ProfileController::class, 'editFreelancer'])->name('freelancer.edit');
     Route::patch('settings/freelancer', [ProfileController::class, 'updateFreelancer'])->name('freelancer.update');
+    Route::post('settings/freelancer/geocode', [ProfileController::class, 'geocode'])->middleware('throttle:10,1')->name('freelancer.geocode');
     Route::post('settings/freelancer/photo', [ProfileController::class, 'updateProfilePhoto'])->name('freelancer.photo');
     Route::delete('settings/freelancer/photo', [ProfileController::class, 'deleteProfilePhoto'])->name('freelancer.photo.delete');
     Route::get('settings/template', [ProfileController::class, 'editTemplate'])->name('template.edit');

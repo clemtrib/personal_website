@@ -28,7 +28,7 @@ class ProfileUpdateRequest extends FormRequest
             ],
             'no_tps' => ['nullable', 'string', 'max:50'],
             'no_tvq' => ['nullable', 'string', 'max:50'],
-            'slug' => ['nullable', 'string', 'max:100', 'alpha_dash', Rule::unique(User::class)->ignore($this->user()->id)],
+            'slug' => ['nullable', 'string', 'max:100', 'regex:'.\App\Models\User::SLUG_REGEX, Rule::unique(User::class)->ignore($this->user()->id)],
             'headline' => ['nullable', 'string', 'max:255'],
             'bio' => ['nullable', 'string', 'max:2000'],
             'freelancer_location' => ['nullable', 'string', 'max:255'],

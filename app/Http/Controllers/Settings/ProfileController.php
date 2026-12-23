@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
 use App\Models\User;
+use App\Services\Geocoder;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -151,6 +153,9 @@ class ProfileController extends Controller
             'headline'             => $user->headline,
             'bio'                  => $user->bio,
             'freelancer_location'  => $user->freelancer_location,
+            'latitude'             => $user->latitude,
+            'longitude'            => $user->longitude,
+            'show_on_map'          => (bool) $user->show_on_map,
             'profile_visible'      => $user->profile_visible,
             'profile_formation'    => $user->profile_formation,
             'profile_competences'  => $user->profile_competences,
@@ -173,8 +178,7 @@ class ProfileController extends Controller
 
         return Inertia::render('settings/Template', [
             'portfolio_template' => $user->portfolioTemplate(),
-            // Pages publiques où le template s'applique (aperçu)
-            'portfolio_url'      => $user->isAdmin() ? url('/me') : null,
+            // Page publique du freelance (aperçu du template)
             'profile_url'        => $user->slug && $user->profile_visible ? route('freelancers.show', $user->slug) : null,
         ]);
     }
@@ -200,10 +204,13 @@ class ProfileController extends Controller
     public function updateFreelancer(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'slug'                => ['nullable', 'string', 'max:100', 'alpha_dash', \Illuminate\Validation\Rule::unique('users')->ignore($request->user()->id)],
+            'slug'                => ['nullable', 'string', 'max:100', 'regex:'.\App\Models\User::SLUG_REGEX, \Illuminate\Validation\Rule::unique('users')->ignore($request->user()->id)],
             'headline'            => ['nullable', 'string', 'max:255'],
             'bio'                 => ['nullable', 'string', 'max:2000'],
             'freelancer_location' => ['nullable', 'string', 'max:255'],
+            'latitude'            => ['nullable', 'numeric', 'between:-90,90', 'required_with:longitude'],
+            'longitude'           => ['nullable', 'numeric', 'between:-180,180', 'required_with:latitude'],
+            'show_on_map'         => ['boolean'],
             'profile_visible'     => ['boolean'],
             'profile_formation'   => ['nullable', 'string'],
             'profile_competences' => ['nullable', 'string'],
@@ -215,9 +222,61 @@ class ProfileController extends Controller
             'public_linkedin'     => ['nullable', 'url', 'max:255'],
         ]);
 
-        $request->user()->fill($validated)->save();
+        $user = $request->user();
+        $user->fill($validated);
+        $warning = $this->resolveMapPosition($user);
+        $user->save();
 
-        return to_route('freelancer.edit');
+        return to_route('freelancer.edit')->with($warning ? ['error' => $warning] : []);
+    }
+
+    /**
+     * Position sur la carte, toujours arrondie (~1 km, niveau ville) :
+     *  1. repère placé ou déplacé par le freelance sur l'aperçu → conservé ;
+     *  2. ville modifiée, ou position manquante alors que la carte est demandée → géocodage de la ville ;
+     *  3. sans ville → aucune position.
+     * Retourne un avertissement si la carte est demandée mais la ville introuvable.
+     */
+    private function resolveMapPosition(User $user): ?string
+    {
+        if (blank($user->freelancer_location)) {
+            $user->forceFill(['latitude' => null, 'longitude' => null]);
+
+            return null;
+        }
+
+        $placedByUser = $user->latitude !== null && $user->longitude !== null && $user->isDirty(['latitude', 'longitude']);
+        if ($placedByUser) {
+            $user->forceFill(['latitude' => Geocoder::round($user->latitude), 'longitude' => Geocoder::round($user->longitude)]);
+
+            return null;
+        }
+
+        $missing = $user->latitude === null || $user->longitude === null;
+        if (! $user->isDirty('freelancer_location') && ! ($missing && $user->show_on_map)) {
+            return null;
+        }
+
+        $location = app(Geocoder::class)->locate($user->freelancer_location);
+        $user->forceFill(['latitude' => $location['latitude'] ?? null, 'longitude' => $location['longitude'] ?? null]);
+
+        return ! $location && $user->show_on_map
+            ? __('Ville introuvable : précisez-la (ex. « Montréal, QC ») pour apparaître sur la carte.')
+            : null;
+    }
+
+    /**
+     * Aperçu : localise une ville pour placer le repère (le freelance peut ensuite le déplacer).
+     */
+    public function geocode(Request $request): JsonResponse
+    {
+        $request->validate(['location' => ['required', 'string', 'max:255']]);
+
+        $location = app(Geocoder::class)->locate($request->string('location'));
+
+        return $location
+            ? response()->json($location)
+            : response()->json(['message' => __('Ville introuvable.')], 422);
     }
 
     public function updateProfilePhoto(Request $request): RedirectResponse

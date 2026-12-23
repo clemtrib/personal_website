@@ -160,7 +160,11 @@ return [
     'ulid' => 'Le champ :attribute doit être un ULID valide.',
     'uuid' => 'Le champ :attribute doit être un UUID valide.',
 
-    'custom' => [],
+    'custom' => [
+        'slug' => [
+            'regex' => 'L\'identifiant public ne peut contenir que des lettres (sans accent), des chiffres et des tirets (-).',
+        ],
+    ],
 
     /*
     | Noms de champs affichés dans les messages (« Le champ email est obligatoire »).

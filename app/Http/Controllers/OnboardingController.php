@@ -72,7 +72,7 @@ class OnboardingController extends Controller
     public function saveProfile(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'slug'            => ['nullable', 'string', 'max:100', 'alpha_dash', \Illuminate\Validation\Rule::unique('users')->ignore($request->user()->id)],
+            'slug'            => ['nullable', 'string', 'max:100', 'regex:'.\App\Models\User::SLUG_REGEX, \Illuminate\Validation\Rule::unique('users')->ignore($request->user()->id)],
             'headline'        => ['nullable', 'string', 'max:255'],
             'profile_visible' => ['boolean'],
         ]);
