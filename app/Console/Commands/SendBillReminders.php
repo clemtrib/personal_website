@@ -22,7 +22,7 @@ class SendBillReminders extends Command
         foreach ($users as $user) {
             $bills = Bill::query()
                 ->where('user_id', $user->id)
-                ->where('is_paid', false)
+                ->where('payment_status', Bill::STATUS_UNPAID) // pas de relance si paiement partiel
                 ->where('is_cancelled', false)
                 ->where('is_send', true)
                 ->whereNotNull('sent_at')

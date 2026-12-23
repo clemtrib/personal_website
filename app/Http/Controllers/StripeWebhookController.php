@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Mail\BillPaidNotification;
 use App\Models\Bill;
 use App\Models\User;
+use App\Services\StripePaymentLinkService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -41,13 +42,24 @@ class StripeWebhookController extends Controller
             return;
         }
 
-        $bill = Bill::find($billId);
-        if ($bill && !$bill->is_paid) {
-            $bill->is_paid = true;
-            $bill->stripe_payment_intent_id = $session->payment_intent ?? null;
-            $bill->save();
+        if (($session->payment_status ?? 'paid') !== 'paid') {
+            return;
+        }
 
-            Log::info("Facture #{$bill->id} marquée comme payée via Stripe.");
+        $bill = Bill::find($billId);
+        if (!$bill) {
+            return;
+        }
+
+        $payment = $bill->recordStripePayment(
+            $session->id ?? null,
+            $session->payment_intent ?? null,
+            (int) ($session->amount_total ?? 0),
+        );
+
+        if ($payment) {
+            app(StripePaymentLinkService::class)->syncPaymentLinks($bill);
+            Log::info("Paiement Stripe historisé pour la facture #{$bill->id} ({$payment->amount} $).");
             $this->notifyOwner($bill);
         }
     }
@@ -55,9 +67,13 @@ class StripeWebhookController extends Controller
     private function handlePaymentIntentSucceeded(object $paymentIntent): void
     {
         $bill = Bill::where('stripe_payment_intent_id', $paymentIntent->id)->first();
-        if ($bill && !$bill->is_paid) {
-            $bill->is_paid = true;
-            $bill->save();
+        if (!$bill) {
+            return;
+        }
+
+        $payment = $bill->recordStripePayment(null, $paymentIntent->id, (int) ($paymentIntent->amount_received ?? 0));
+        if ($payment) {
+            app(StripePaymentLinkService::class)->syncPaymentLinks($bill);
             $this->notifyOwner($bill);
         }
     }

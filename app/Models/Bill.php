@@ -6,10 +6,15 @@ use App\Models\BillDetail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Support\Facades\DB;
 
 class Bill extends Model
 {
     use HasFactory;
+
+    public const STATUS_UNPAID  = 'unpaid';
+    public const STATUS_PARTIAL = 'partial';
+    public const STATUS_PAID    = 'paid';
 
     /**
      * The attributes that are mass assignable.
@@ -49,9 +54,16 @@ class Bill extends Model
         'id_tps',
         'id_tvq',
         'is_paid',
+        'payment_status',
         'is_send',
         'is_cancelled',
         'stripe_payment_link',
+        'stripe_payment_link_id',
+        'stripe_payment_link_active',
+        'stripe_balance_payment_link',
+        'stripe_balance_payment_link_id',
+        'stripe_balance_amount',
+        'balance_link_sent_at',
         'stripe_payment_intent_id',
         'sent_at',
         'first_reminder_sent_at',
@@ -65,6 +77,8 @@ class Bill extends Model
      */
     protected $hidden = [
         'hash',
+        'stripe_balance_payment_link_id',
+        'stripe_payment_link_id',
     ];
 
     /**
@@ -91,6 +105,8 @@ class Bill extends Model
             'sent_at'                 => 'datetime',
             'first_reminder_sent_at'  => 'datetime',
             'second_reminder_sent_at' => 'datetime',
+            'balance_link_sent_at'    => 'datetime',
+            'stripe_payment_link_active' => 'boolean',
             'is_paid'                 => 'boolean',
             'is_send'                 => 'boolean',
             'is_cancelled'            => 'boolean',
@@ -111,6 +127,88 @@ class Bill extends Model
     public function details()
     {
         return $this->hasMany(BillDetail::class);
+    }
+
+    /**
+     * Historique des paiements reçus pour cette facture.
+     */
+    public function payments()
+    {
+        return $this->hasMany(BillPayment::class)->orderBy('paid_at')->orderBy('id');
+    }
+
+    /**
+     * Somme déjà encaissée.
+     */
+    public function amountPaid(): float
+    {
+        return round((float) $this->payments()->sum('amount'), 2);
+    }
+
+    /**
+     * Enregistre un paiement et met à jour le statut de la facture.
+     */
+    public function recordPayment(array $attributes): BillPayment
+    {
+        return DB::transaction(function () use ($attributes) {
+            $payment = $this->payments()->create(array_merge(
+                ['user_id' => $this->user_id],
+                $attributes,
+            ));
+            $this->refreshPaymentStatus();
+
+            return $payment;
+        });
+    }
+
+    /**
+     * Enregistre un paiement Stripe de manière idempotente (le webhook et la page
+     * de confirmation peuvent tous deux le signaler). Retourne null si déjà historisé.
+     */
+    public function recordStripePayment(?string $sessionId, ?string $paymentIntentId, int $amountCents): ?BillPayment
+    {
+        $alreadyRecorded = BillPayment::query()
+            ->where('bill_id', $this->id)
+            ->where(function ($q) use ($sessionId, $paymentIntentId) {
+                $q->when($sessionId, fn($q) => $q->orWhere('stripe_session_id', $sessionId))
+                  ->when($paymentIntentId, fn($q) => $q->orWhere('stripe_payment_intent_id', $paymentIntentId));
+            })
+            ->exists();
+
+        if ($alreadyRecorded || (!$sessionId && !$paymentIntentId)) {
+            return null;
+        }
+
+        $amount = round($amountCents / 100, 2);
+        $isFull = $this->amountPaid() + $amount >= round((float) $this->total, 2) - 0.005;
+
+        if ($paymentIntentId) {
+            $this->stripe_payment_intent_id = $paymentIntentId;
+        }
+
+        return $this->recordPayment([
+            'amount'                   => $amount,
+            'paid_at'                  => now()->toDateString(),
+            'method'                   => BillPayment::METHOD_STRIPE,
+            'type'                     => $isFull ? BillPayment::TYPE_FULL : BillPayment::TYPE_PARTIAL,
+            'stripe_session_id'        => $sessionId,
+            'stripe_payment_intent_id' => $paymentIntentId,
+        ]);
+    }
+
+    /**
+     * Recalcule le statut à partir de l'historique :
+     * un paiement « complet » => payée, sinon au moins un paiement => partiellement payée.
+     */
+    public function refreshPaymentStatus(): void
+    {
+        $payments = $this->payments()->get(['type']);
+
+        $this->payment_status = $payments->contains('type', BillPayment::TYPE_FULL)
+            ? self::STATUS_PAID
+            : ($payments->isNotEmpty() ? self::STATUS_PARTIAL : self::STATUS_UNPAID);
+        $this->is_paid = $this->payment_status === self::STATUS_PAID;
+        $this->save();
     }
 
     /**

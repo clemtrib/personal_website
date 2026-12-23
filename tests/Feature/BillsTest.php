@@ -67,17 +67,89 @@ class BillsTest extends TestCase
         $this->assertDatabaseHas('bills', ['id' => $bill->id, 'is_cancelled' => true]);
     }
 
-    public function test_user_can_mark_bill_as_paid(): void
+    public function test_user_can_record_full_payment(): void
+    {
+        $user     = User::factory()->onboarded()->create();
+        $customer = Customer::factory()->create(['user_id' => $user->id]);
+        $bill     = Bill::factory()->create(['user_id' => $user->id, 'customer_id' => $customer->id, 'total' => 1000]);
+
+        $this->actingAs($user)
+            ->post("/dashboard/bills/{$bill->id}/payments", [
+                'type' => 'full', 'amount' => 1000, 'paid_at' => '2026-12-01', 'method' => 'interac',
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('bills', ['id' => $bill->id, 'is_paid' => true, 'payment_status' => 'paid']);
+        $this->assertDatabaseHas('bill_payments', [
+            'bill_id' => $bill->id, 'user_id' => $user->id, 'amount' => 1000, 'method' => 'interac', 'type' => 'full',
+        ]);
+    }
+
+    public function test_partial_payments_are_historised_and_bill_is_partially_paid(): void
+    {
+        $user     = User::factory()->onboarded()->create();
+        $customer = Customer::factory()->create(['user_id' => $user->id]);
+        $bill     = Bill::factory()->create(['user_id' => $user->id, 'customer_id' => $customer->id, 'total' => 1000]);
+
+        $this->actingAs($user)->post("/dashboard/bills/{$bill->id}/payments", [
+            'type' => 'partial', 'amount' => 300, 'paid_at' => '2026-12-01', 'method' => 'other', 'note' => 'Chèque',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('bills', ['id' => $bill->id, 'is_paid' => false, 'payment_status' => 'partial']);
+
+        $this->actingAs($user)->post("/dashboard/bills/{$bill->id}/payments", [
+            'type' => 'full', 'amount' => 700, 'paid_at' => '2026-12-10', 'method' => 'stripe',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('bills', ['id' => $bill->id, 'is_paid' => true, 'payment_status' => 'paid']);
+        $this->assertDatabaseCount('bill_payments', 2);
+    }
+
+    public function test_payment_validation(): void
     {
         $user     = User::factory()->onboarded()->create();
         $customer = Customer::factory()->create(['user_id' => $user->id]);
         $bill     = Bill::factory()->create(['user_id' => $user->id, 'customer_id' => $customer->id]);
 
         $this->actingAs($user)
-            ->get("/dashboard/bills/is_paid/{$bill->id}")
-            ->assertRedirect(route('bills'));
+            ->post("/dashboard/bills/{$bill->id}/payments", [
+                'type' => 'half', 'amount' => 0, 'paid_at' => 'hier', 'method' => 'paypal',
+            ])
+            ->assertSessionHasErrors(['type', 'amount', 'paid_at', 'method']);
 
-        $this->assertDatabaseHas('bills', ['id' => $bill->id, 'is_paid' => true]);
+        $this->assertDatabaseCount('bill_payments', 0);
+    }
+
+    public function test_deleting_last_payment_resets_status(): void
+    {
+        $user     = User::factory()->onboarded()->create();
+        $customer = Customer::factory()->create(['user_id' => $user->id]);
+        $bill     = Bill::factory()->create(['user_id' => $user->id, 'customer_id' => $customer->id, 'total' => 1000]);
+        $payment  = $bill->recordPayment([
+            'type' => 'partial', 'amount' => 200, 'paid_at' => '2026-12-01', 'method' => 'interac',
+        ]);
+
+        $this->actingAs($user)
+            ->delete("/dashboard/bills/{$bill->id}/payments/{$payment->id}")
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('bills', ['id' => $bill->id, 'payment_status' => 'unpaid', 'is_paid' => false]);
+        $this->assertDatabaseCount('bill_payments', 0);
+    }
+
+    public function test_partially_paid_bill_cannot_receive_manual_reminder(): void
+    {
+        $user     = User::factory()->onboarded()->create();
+        $customer = Customer::factory()->create(['user_id' => $user->id]);
+        $bill     = Bill::factory()->create([
+            'user_id' => $user->id, 'customer_id' => $customer->id, 'is_send' => true, 'sent_at' => now()->subDays(60),
+        ]);
+        $bill->recordPayment(['type' => 'partial', 'amount' => 10, 'paid_at' => '2026-12-01', 'method' => 'interac']);
+
+        $this->actingAs($user)
+            ->post("/dashboard/bills/{$bill->id}/send-reminder/1")
+            ->assertStatus(422);
     }
 
     public function test_cancelled_bills_are_excluded_from_list(): void
@@ -90,18 +162,5 @@ class BillsTest extends TestCase
             ->get('/dashboard/bills/list')
             ->assertOk()
             ->assertInertia(fn ($page) => $page->has('bills.data', 0));
-    }
-
-    public function test_toggle_payment_marks_bill_as_paid(): void
-    {
-        $user     = User::factory()->onboarded()->create();
-        $customer = Customer::factory()->create(['user_id' => $user->id]);
-        $bill     = Bill::factory()->create(['user_id' => $user->id, 'customer_id' => $customer->id, 'is_paid' => false]);
-
-        $this->actingAs($user)
-            ->patch("/dashboard/bills/bills/{$bill->id}/toggle-payment", ['is_paid' => true])
-            ->assertRedirect();
-
-        $this->assertDatabaseHas('bills', ['id' => $bill->id, 'is_paid' => true]);
     }
 }

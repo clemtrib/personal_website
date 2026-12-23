@@ -3,17 +3,21 @@
 namespace App\Http\Controllers;
 
 use Inertia\Inertia;
+use App\Mail\BillBalanceMailable;
 use App\Mail\BillMailable;
 use App\Mail\BillReminderMailable;
 use App\Models\Bill;
+use App\Models\BillPayment;
 use App\Models\User;
 use App\Models\BillDetail;
 use App\Models\Customer;
 use App\Services\BillPdfService;
+use App\Services\StripePaymentLinkService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
-use Stripe\StripeClient;
 
 class BillController extends Controller
 {
@@ -36,7 +40,7 @@ class BillController extends Controller
         $bills = Bill::query()
             ->where('user_id', auth()->id())
             ->where('is_cancelled', 0)
-            ->with('customer:id,auto_reminder,communication_language')
+            ->with(['customer:id,auto_reminder,communication_language', 'payments'])
             ->when($request->customer, function ($query, $customer) {
                 $query->where('customer_id', $customer);
             })
@@ -51,7 +55,12 @@ class BillController extends Controller
             ->paginate(10);
 
         $bills->getCollection()->transform(fn($b) => array_merge($b->toArray(), [
+            'amount_paid'            => round((float) $b->payments->sum('amount'), 2),
+            'amount_due'             => max(0, round((float) $b->total - (float) $b->payments->sum('amount'), 2)),
             'stripe_payment_link'    => $b->stripe_payment_link,
+            'stripe_balance_payment_link' => $b->stripe_balance_payment_link,
+            'stripe_balance_amount'  => $b->stripe_balance_amount !== null ? (float) $b->stripe_balance_amount : null,
+            'balance_link_sent_at'   => $b->balance_link_sent_at?->toIso8601String(),
             'customer_auto_reminder' => $b->customer?->auto_reminder ?? false,
             'customer'               => null,
         ]));
@@ -81,7 +90,7 @@ class BillController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request, BillPdfService $pdfService)
+    public function store(Request $request, BillPdfService $pdfService, StripePaymentLinkService $linkService)
     {
         $validatedData = $request->validate(self::VALIDATION_RULES_GENERATE_INVOICE);
 
@@ -132,33 +141,11 @@ class BillController extends Controller
             $bill->save();
 
             // Générer le lien de paiement Stripe — après save() pour avoir l'id
-            $stripeKey = $user->payment_stripe_secret_key;
-            if ($stripeKey) {
-                try {
-                    $stripe = new StripeClient($stripeKey);
-                    $paymentLink = $stripe->paymentLinks->create([
-                        'line_items' => [[
-                            'price_data' => [
-                                'currency'     => 'cad',
-                                'product_data' => ['name' => "Facture #{$bill->id}"],
-                                'unit_amount'  => (int) round($bill->total * 100),
-                            ],
-                            'quantity' => 1,
-                        ]],
-                        'metadata' => ['bill_id' => $bill->id],
-                        'after_completion' => [
-                            'type'     => 'redirect',
-                            'redirect' => ['url' => route('bills.paymentConfirm', $hash) . '?session_id={CHECKOUT_SESSION_ID}'],
-                        ],
-                        'restrictions' => [
-                            'completed_sessions' => ['limit' => 1],
-                        ],
-                    ]);
-                    $bill->stripe_payment_link = $paymentLink->url;
-                    $bill->save();
-                } catch (\Exception $stripeException) {
-                    // Non critique : la facture est créée sans lien
-                }
+            // (non critique : la facture est créée sans lien en cas d'échec)
+            if ($paymentLink = $linkService->create($bill, (float) $bill->total)) {
+                $bill->stripe_payment_link = $paymentLink->url;
+                $bill->stripe_payment_link_id = $paymentLink->id;
+                $bill->save();
             }
 
             foreach ($validatedData['lines'] as $line) {
@@ -233,7 +220,8 @@ class BillController extends Controller
     public function sendReminder(Bill $bill, int $reminderNumber, BillPdfService $pdfService)
     {
         abort_if($bill->user_id !== auth()->id(), 403);
-        abort_if($bill->is_paid || $bill->is_cancelled, 422);
+        // Aucune relance dès qu'un paiement (même partiel) a été enregistré
+        abort_if($bill->payment_status !== Bill::STATUS_UNPAID || $bill->is_cancelled, 422);
         abort_if(!$bill->is_send || !$bill->sent_at, 422);
         abort_if($reminderNumber !== 1 && $reminderNumber !== 2, 422);
 
@@ -269,15 +257,91 @@ class BillController extends Controller
     }
 
     /**
-     * Invoice is paid
+     * Enregistre un paiement (complet ou partiel) dans l'historique de la facture.
      */
-    public function isPaid(Bill $bill)
+    public function storePayment(Request $request, Bill $bill, StripePaymentLinkService $linkService)
     {
         abort_if($bill->user_id !== auth()->id(), 403);
-        $bill->is_paid = true;
+
+        if ($bill->is_cancelled) {
+            return back()->with('error', 'Impossible d\'enregistrer un paiement sur une facture annulée');
+        }
+        if ($bill->payment_status === Bill::STATUS_PAID) {
+            return back()->with('error', 'Cette facture est déjà entièrement payée');
+        }
+
+        $validated = $request->validate([
+            'type'    => ['required', Rule::in(BillPayment::TYPES)],
+            'amount'  => ['required', 'numeric', 'min:0.01', 'max:99999999.99'],
+            'paid_at' => ['required', 'date_format:Y-m-d'],
+            'method'  => ['required', Rule::in(BillPayment::METHODS)],
+            'note'    => ['nullable', 'string', 'max:255'],
+        ]);
+
         try {
+            $bill->recordPayment($validated);
+            $linkService->syncPaymentLinks($bill);
+
+            return back()->with('success', $validated['type'] === BillPayment::TYPE_FULL
+                ? 'Paiement enregistré : facture payée'
+                : 'Paiement partiel enregistré');
+        } catch (\Exception $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
+
+    /**
+     * Envoie au client le lien Stripe pour le solde restant (facture payée partiellement).
+     */
+    public function sendBalance(Bill $bill, BillPdfService $pdfService)
+    {
+        abort_if($bill->user_id !== auth()->id(), 403);
+        abort_if($bill->is_cancelled || $bill->payment_status !== Bill::STATUS_PARTIAL, 422);
+        abort_if(!$bill->stripe_balance_payment_link, 422);
+
+        $customer = $bill->customer;
+        if (!$customer?->email) {
+            return back()->with('error', 'Le client n\'a pas d\'adresse email');
+        }
+        $language = $customer->communication_language === 'en' ? 'en' : 'fr';
+
+        try {
+            $pdfPath = $pdfService->generate($bill);
+            $r = Mail::to($customer->email);
+            if ($customer->emails_cc) {
+                $r->cc(explode(';', $customer->emails_cc));
+            }
+            if (config('site.billing.email')) {
+                $r->bcc(config('site.billing.email'));
+            }
+            $r->send(new BillBalanceMailable($bill, $pdfPath, $language, $bill->amountPaid()));
+
+            $bill->balance_link_sent_at = now();
             $bill->save();
-            return to_route('bills')->with('success', 'Facture payée');
+
+            return back()->with('success', 'Lien du solde envoyé au client');
+        } catch (\Exception $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
+
+    /**
+     * Supprime un paiement saisi par erreur (les paiements Stripe ne sont pas supprimables).
+     */
+    public function destroyPayment(Bill $bill, BillPayment $payment, StripePaymentLinkService $linkService)
+    {
+        abort_if($bill->user_id !== auth()->id(), 403);
+        abort_if($payment->bill_id !== $bill->id, 404);
+        abort_if($payment->method === BillPayment::METHOD_STRIPE && $payment->stripe_session_id, 422);
+
+        try {
+            DB::transaction(function () use ($bill, $payment) {
+                $payment->delete();
+                $bill->refreshPaymentStatus();
+            });
+            $linkService->syncPaymentLinks($bill);
+
+            return back()->with('success', 'Paiement supprimé');
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -286,31 +350,16 @@ class BillController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Bill $bill)
+    public function destroy(Bill $bill, StripePaymentLinkService $linkService)
     {
         abort_if($bill->user_id !== auth()->id(), 403);
         $bill->is_cancelled = true;
         try {
             $bill->save();
+            $linkService->syncPaymentLinks($bill); // désactive les liens Stripe de la facture annulée
             return to_route('bills')->with('success', 'Facture annulée avec succès');
         } catch (\Exception $e) {
             return back()->with('error',  $e->getMessage());
-        }
-    }
-
-    /**
-     * Toggle payment status of a bill
-     */
-    public function togglePayment(Request $request, Bill $bill)
-    {
-        abort_if($bill->user_id !== auth()->id(), 403);
-        $bill->is_paid = $request->boolean('is_paid');
-
-        try {
-            $bill->save();
-            return back()->with('success', $bill->is_paid ? 'Facture marquée comme payée' : 'Facture marquée comme non payée');
-        } catch (\Exception $e) {
-            return back()->with('error', $e->getMessage());
         }
     }
 
@@ -323,7 +372,8 @@ class BillController extends Controller
             ->where('user_id', auth()->id())
             ->where('is_cancelled', 0)
             ->whereYear('created_at', $year)
-            ->select(['id', 'customer_name', 'customer_company', 'subtotal', 'tps', 'tvq', 'total', 'is_paid', 'created_at'])
+            ->select(['id', 'customer_name', 'customer_company', 'subtotal', 'tps', 'tvq', 'total', 'is_paid', 'payment_status', 'created_at'])
+            ->withSum('payments', 'amount')
             ->get();
 
         $headers = [
@@ -334,7 +384,7 @@ class BillController extends Controller
         $callback = function () use ($bills) {
             $file = fopen('php://output', 'w');
 
-            fputcsv($file, ['id', 'date', 'customer_name', 'customer_company', 'subtotal', 'tps', 'tvq', 'total', 'statut_paiement']);
+            fputcsv($file, ['id', 'date', 'customer_name', 'customer_company', 'subtotal', 'tps', 'tvq', 'total', 'statut_paiement', 'montant_recu']);
 
             foreach ($bills as $bill) {
                 fputcsv($file, [
@@ -346,7 +396,12 @@ class BillController extends Controller
                     $bill->tps,
                     $bill->tvq,
                     $bill->total,
-                    $bill->is_paid ? 'Payée' : 'En attente',
+                    match ($bill->payment_status) {
+                        Bill::STATUS_PAID    => 'Payée',
+                        Bill::STATUS_PARTIAL => 'Payée partiellement',
+                        default              => 'En attente',
+                    },
+                    number_format((float) ($bill->payments_sum_amount ?? 0), 2, '.', ''),
                 ]);
             }
             fclose($file);

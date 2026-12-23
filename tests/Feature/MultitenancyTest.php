@@ -99,8 +99,12 @@ class MultitenancyTest extends TestCase
         $bill     = Bill::factory()->create(['user_id' => $owner->id, 'customer_id' => $customer->id]);
 
         $this->actingAs($other)
-            ->get("/dashboard/bills/is_paid/{$bill->id}")
+            ->post("/dashboard/bills/{$bill->id}/payments", [
+                'type' => 'full', 'amount' => 10, 'paid_at' => now()->toDateString(), 'method' => 'interac',
+            ])
             ->assertForbidden();
+
+        $this->assertDatabaseCount('bill_payments', 0);
     }
 
     public function test_bill_list_only_shows_own_bills(): void

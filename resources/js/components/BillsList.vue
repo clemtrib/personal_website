@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
-import { AlertTriangle, Bell, BellOff, Check, Copy, Download, Eraser, Link, Paperclip } from 'lucide-vue-next';
+import { AlertTriangle, Bell, BellOff, Check, ChevronDown, ChevronRight, Copy, Download, Eraser, HandCoins, Link, Mail, Paperclip, Trash2 } from 'lucide-vue-next';
 import { ref } from 'vue';
 import Pager from '../components/Pager.vue';
+import RecordPaymentDialog from '../components/RecordPaymentDialog.vue';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const props = defineProps<{
@@ -19,9 +20,25 @@ const props = defineProps<{
             total: string;
             is_send: boolean;
             is_paid: boolean;
+            is_cancelled?: boolean;
+            payment_status: 'unpaid' | 'partial' | 'paid';
+            amount_paid: number;
+            amount_due: number;
+            payments: Array<{
+                id: number;
+                amount: string;
+                paid_at: string;
+                method: 'stripe' | 'interac' | 'other';
+                type: 'full' | 'partial';
+                note: string | null;
+                stripe_session_id: string | null;
+            }>;
             is_overdue: boolean;
             bill_date_display: string;
             stripe_payment_link: string | null;
+            stripe_balance_payment_link: string | null;
+            stripe_balance_amount: number | null;
+            balance_link_sent_at: string | null;
             sent_at: string | null;
             first_reminder_sent_at: string | null;
             second_reminder_sent_at: string | null;
@@ -77,8 +94,8 @@ const openDeleteModal = (id: number) => {
     emit('open-delete-modal', id);
 };
 
-const copiedId = ref<number | null>(null);
-const copyPaymentLink = (billId: number, url: string) => {
+const copiedId = ref<number | string | null>(null);
+const copyPaymentLink = (billId: number | string, url: string) => {
     navigator.clipboard.writeText(url);
     copiedId.value = billId;
     setTimeout(() => (copiedId.value = null), 2000);
@@ -140,19 +157,54 @@ function sendManualReminder(bill: (typeof props.bills.data)[0], reminderNumber: 
     );
 }
 
-// Toggle du statut de paiement
-const togglePaymentStatus = (billId: number, currentStatus: boolean) => {
-    router.patch(
-        route('bills.togglePayment', billId),
-        { is_paid: !currentStatus },
-        {
-            preserveState: true,
-            onSuccess: () => {
-                // La page se rechargera automatiquement avec les nouvelles données
-            },
-        },
-    );
+// Enregistrement / historique des paiements
+type BillItem = (typeof props.bills.data)[0];
+
+const paymentDialogOpen = ref(false);
+const paymentBill = ref<BillItem | null>(null);
+const openPaymentDialog = (bill: BillItem) => {
+    paymentBill.value = bill;
+    paymentDialogOpen.value = true;
 };
+
+const expandedHistory = ref<Set<number>>(new Set());
+const toggleHistory = (billId: number) => {
+    const s = new Set(expandedHistory.value);
+    s.has(billId) ? s.delete(billId) : s.add(billId);
+    expandedHistory.value = s;
+};
+
+const deletePayment = (billId: number, paymentId: number) => {
+    if (!confirm('Supprimer ce paiement de l\'historique ?')) return;
+    router.delete(route('bills.payments.destroy', { bill: billId, payment: paymentId }), { preserveScroll: true });
+};
+
+const sendingBalance = ref<number | null>(null);
+const sendBalance = (bill: BillItem) => {
+    const message = bill.balance_link_sent_at
+        ? `Le lien du solde a déjà été envoyé le ${formatDate(bill.balance_link_sent_at)}. Le renvoyer ?`
+        : `Envoyer au client le lien de paiement du solde (${Number(bill.stripe_balance_amount).toFixed(2)} $) ?`;
+    if (!confirm(message)) return;
+    sendingBalance.value = bill.id;
+    router.post(route('bills.sendBalance', bill.id), {}, {
+        preserveScroll: true,
+        onFinish: () => { sendingBalance.value = null; },
+    });
+};
+
+const statusLabels = { unpaid: 'Non payée', partial: 'Payée partiellement', paid: 'Payée' } as const;
+const statusClasses = {
+    unpaid: 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200',
+    partial: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200',
+    paid: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200',
+} as const;
+const methodLabels = { stripe: 'Stripe', interac: 'Interac', other: 'Autre' } as const;
+
+function formatPaymentDate(date: string): string {
+    // paid_at est une date AAAA-MM-JJ : on évite le décalage de fuseau horaire
+    const [y, m, d] = date.substring(0, 10).split('-');
+    return `${d}/${m}/${y}`;
+}
 </script>
 
 <template>
@@ -214,7 +266,7 @@ const togglePaymentStatus = (billId: number, currentStatus: boolean) => {
                                     En retard
                                 </div>
                                 <!-- Indicateur de relance -->
-                                <TooltipProvider v-if="bill.is_send && !bill.is_paid && !bill.is_cancelled">
+                                <TooltipProvider v-if="bill.is_send && bill.payment_status === 'unpaid' && !bill.is_cancelled">
                                     <Tooltip>
                                         <TooltipTrigger as-child>
                                             <span class="flex items-center gap-1 text-xs">
@@ -244,25 +296,26 @@ const togglePaymentStatus = (billId: number, currentStatus: boolean) => {
                                 </TooltipProvider>
                             </div>
                             <h3 class="mb-2 text-2xl">Facture #{{ bill.id }} - {{ bill.customer_name }}</h3>
-                            <p class="mb-3">Total : {{ bill.total }} $</p>
+                            <p class="mb-3">
+                                Total : {{ bill.total }} $
+                                <span v-if="bill.payment_status === 'partial'" class="text-sm text-muted-foreground">
+                                    · Reçu : {{ bill.amount_paid.toFixed(2) }} $ · Reste dû : {{ bill.amount_due.toFixed(2) }} $
+                                </span>
+                            </p>
                         </div>
 
-                        <!-- Switch Payé/Non payé -->
-                        <div class="flex items-center gap-3">
-                            <label class="flex items-center gap-2 text-sm">
-                                <span class="text-gray-600 dark:text-gray-400">Non payé</span>
-                                <button
-                                    @click="togglePaymentStatus(bill.id, bill.is_paid)"
-                                    class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
-                                    :class="bill.is_paid ? 'bg-green-600' : 'bg-gray-300 dark:bg-gray-600'"
-                                >
-                                    <span
-                                        class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
-                                        :class="bill.is_paid ? 'translate-x-6' : 'translate-x-1'"
-                                    ></span>
-                                </button>
-                                <span class="text-gray-600 dark:text-gray-400">Payé</span>
-                            </label>
+                        <!-- Statut de paiement -->
+                        <div class="flex flex-col items-end gap-2">
+                            <span class="rounded-full px-3 py-1 text-sm font-medium" :class="statusClasses[bill.payment_status]">
+                                {{ statusLabels[bill.payment_status] }}
+                            </span>
+                            <button
+                                v-if="bill.payment_status !== 'paid'"
+                                @click="openPaymentDialog(bill)"
+                                class="flex items-center gap-2 rounded-lg bg-green-600 px-3 py-2 text-sm text-white transition hover:bg-green-700"
+                            >
+                                <HandCoins class="h-4 w-4" /> Enregistrer un paiement
+                            </button>
                         </div>
                     </div>
 
@@ -282,7 +335,7 @@ const togglePaymentStatus = (billId: number, currentStatus: boolean) => {
                             <Paperclip class="h-4 w-4" />Envoyer par email
                         </a>
                         <button
-                            v-if="bill.stripe_payment_link"
+                            v-if="bill.stripe_payment_link && bill.payment_status === 'unpaid'"
                             @click="copyPaymentLink(bill.id, bill.stripe_payment_link)"
                             class="flex items-center gap-2 rounded-lg bg-green-100 px-3 py-2 text-sm transition hover:bg-green-200 dark:bg-green-900/30 dark:hover:bg-green-900/50"
                             :title="bill.stripe_payment_link"
@@ -292,15 +345,42 @@ const togglePaymentStatus = (billId: number, currentStatus: boolean) => {
                             {{ copiedId === bill.id ? 'Copié !' : 'Lien de paiement' }}
                         </button>
                         <a
-                            v-if="bill.stripe_payment_link"
+                            v-if="bill.stripe_payment_link && bill.payment_status === 'unpaid'"
                             :href="bill.stripe_payment_link"
                             target="_blank"
                             class="flex items-center gap-2 rounded-lg bg-green-100 px-3 py-2 text-sm transition hover:bg-green-200 dark:bg-green-900/30 dark:hover:bg-green-900/50"
                         >
                             <Link class="h-4 w-4" /> Payer
                         </a>
+                        <!-- Lien Stripe pour le solde restant (après un paiement partiel) -->
+                        <template v-if="bill.payment_status === 'partial' && bill.stripe_balance_payment_link">
+                            <button
+                                @click="copyPaymentLink(`balance-${bill.id}`, bill.stripe_balance_payment_link)"
+                                class="flex items-center gap-2 rounded-lg bg-amber-100 px-3 py-2 text-sm transition hover:bg-amber-200 dark:bg-amber-900/30 dark:hover:bg-amber-900/50"
+                                :title="bill.stripe_balance_payment_link"
+                            >
+                                <Check v-if="copiedId === `balance-${bill.id}`" class="h-4 w-4 text-green-600" />
+                                <Copy v-else class="h-4 w-4" />
+                                {{ copiedId === `balance-${bill.id}` ? 'Copié !' : `Lien du solde (${Number(bill.stripe_balance_amount).toFixed(2)} $)` }}
+                            </button>
+                            <a
+                                :href="bill.stripe_balance_payment_link"
+                                target="_blank"
+                                class="flex items-center gap-2 rounded-lg bg-amber-100 px-3 py-2 text-sm transition hover:bg-amber-200 dark:bg-amber-900/30 dark:hover:bg-amber-900/50"
+                            >
+                                <Link class="h-4 w-4" /> Payer le solde
+                            </a>
+                            <button
+                                @click="sendBalance(bill)"
+                                :disabled="sendingBalance === bill.id"
+                                class="flex items-center gap-2 rounded-lg bg-amber-100 px-3 py-2 text-sm transition hover:bg-amber-200 disabled:opacity-50 dark:bg-amber-900/30 dark:hover:bg-amber-900/50"
+                            >
+                                <Mail class="h-4 w-4" />
+                                {{ bill.balance_link_sent_at ? `Solde envoyé le ${formatDate(bill.balance_link_sent_at)}` : 'Envoyer le solde par email' }}
+                            </button>
+                        </template>
                         <!-- Boutons de relance manuelle (uniquement si auto_reminder désactivé) -->
-                        <template v-if="!bill.customer_auto_reminder && bill.is_send && !bill.is_paid && !bill.is_cancelled">
+                        <template v-if="!bill.customer_auto_reminder && bill.is_send && bill.payment_status === 'unpaid' && !bill.is_cancelled">
                             <!-- Relance 1 -->
                             <TooltipProvider>
                                 <Tooltip>
@@ -354,8 +434,50 @@ const togglePaymentStatus = (billId: number, currentStatus: boolean) => {
                             Annuler
                         </button>
                     </div>
+
+                    <!-- Historique des paiements -->
+                    <div v-if="bill.payments && bill.payments.length" class="mt-4 border-t border-gray-200 pt-3 dark:border-gray-700">
+                        <button @click="toggleHistory(bill.id)" class="flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
+                            <ChevronDown v-if="expandedHistory.has(bill.id)" class="h-4 w-4" />
+                            <ChevronRight v-else class="h-4 w-4" />
+                            Historique des paiements ({{ bill.payments.length }})
+                        </button>
+                        <table v-if="expandedHistory.has(bill.id)" class="mt-2 w-full text-left text-sm">
+                            <thead class="text-xs text-muted-foreground">
+                                <tr>
+                                    <th class="py-1 pr-3 font-medium">Date</th>
+                                    <th class="py-1 pr-3 font-medium">Somme</th>
+                                    <th class="py-1 pr-3 font-medium">Moyen</th>
+                                    <th class="py-1 pr-3 font-medium">Type</th>
+                                    <th class="py-1 pr-3 font-medium">Note</th>
+                                    <th class="py-1"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="payment in bill.payments" :key="payment.id" class="border-t border-gray-100 dark:border-gray-700/50">
+                                    <td class="py-1 pr-3">{{ formatPaymentDate(payment.paid_at) }}</td>
+                                    <td class="py-1 pr-3">{{ Number(payment.amount).toFixed(2) }} $</td>
+                                    <td class="py-1 pr-3">{{ methodLabels[payment.method] ?? payment.method }}</td>
+                                    <td class="py-1 pr-3">{{ payment.type === 'full' ? 'Complet' : 'Partiel' }}</td>
+                                    <td class="py-1 pr-3 text-muted-foreground">{{ payment.note }}</td>
+                                    <td class="py-1 text-right">
+                                        <button
+                                            v-if="!payment.stripe_session_id"
+                                            @click="deletePayment(bill.id, payment.id)"
+                                            class="text-red-500 hover:text-red-700"
+                                            title="Supprimer ce paiement"
+                                        >
+                                            <Trash2 class="h-4 w-4" />
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </li>
             </ul>
+
+            <RecordPaymentDialog v-model:open="paymentDialogOpen" :bill="paymentBill" />
 
             <Pager :links="bills.links" />
         </div>

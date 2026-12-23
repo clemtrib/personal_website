@@ -50,7 +50,8 @@ Données initiales seedées : `fr` et `en`.
 
 Logique quotidienne :
 1. Pour chaque utilisateur, récupérer ses settings (`reminder_delay_1`, `reminder_delay_2`).
-2. Sélectionner les factures : `is_paid = false`, `is_cancelled = false`, `is_send = true`, client avec `auto_reminder = true`.
+2. Sélectionner les factures : `payment_status = 'unpaid'`, `is_cancelled = false`, `is_send = true`, client avec `auto_reminder = true`.
+   > **Mis à jour (2026-12-22)** : le critère `is_paid = false` est remplacé par `payment_status = 'unpaid'` — une facture **payée partiellement** ne reçoit plus de relance (voir [paiements-partiels.md](paiements-partiels.md)).
 3. **1re relance** : `sent_at + reminder_delay_1 jours <= today` ET `first_reminder_sent_at IS NULL` → envoyer + mettre à jour `first_reminder_sent_at`.
 4. **2e relance** : `first_reminder_sent_at + reminder_delay_2 jours <= today` ET `second_reminder_sent_at IS NULL` → envoyer + mettre à jour `second_reminder_sent_at`.
 5. Logger les envois.
@@ -66,6 +67,7 @@ Enregistrement dans `routes/console.php` : `->daily()`.
 - `POST /dashboard/bills/{bill}/send-reminder/2` — envoie manuellement la 2e relance
 
 Les deux vérifient l'ownership (`user_id`) et mettent à jour les timestamps correspondants.
+Elles refusent (422) toute facture dont `payment_status` n'est pas `unpaid` (mis à jour 2026-12-22).
 
 **`CustomerController`** — mettre à jour `store()` et `update()` pour accepter `auto_reminder` et `communication_language`.
 
@@ -87,6 +89,7 @@ Les deux vérifient l'ownership (`user_id`) et mettent à jour les timestamps co
 
 **`BillsList.vue`** (liste des factures)
 - Indicateur visuel sur chaque ligne : `●` gris (aucune relance), `●` orange (1re relance envoyée), `●` rouge (2e relance envoyée).
+- Indicateur et boutons affichés uniquement pour les factures `payment_status = 'unpaid'` (mis à jour 2026-12-22).
 - Deux boutons "Relance 1" / "Relance 2" :
   - Si `auto_reminder = false` ET la période n'est pas atteinte : bouton désactivé + Tooltip indiquant la date prévue d'ouverture de la période.
   - Si la période est atteinte (même sans auto_reminder) : bouton actif → déclenche l'envoi manuel.
@@ -106,3 +109,11 @@ Les deux vérifient l'ownership (`user_id`) et mettent à jour les timestamps co
 | 6 | Settings form (Billing.vue) — champs relance |
 | 7 | CustomerForm.vue — auto_reminder + langue |
 | 8 | BillsList.vue — indicateurs + boutons relance |
+
+---
+
+## 8. Évolutions
+
+| Date | Évolution |
+|---|---|
+| 2026-12-22 | Paiements partiels : plus aucune relance (auto ou manuelle) dès qu'un paiement est enregistré — voir [paiements-partiels.md](paiements-partiels.md) |

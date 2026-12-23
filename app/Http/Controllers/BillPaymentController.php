@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Bill;
 use App\Models\User;
+use App\Services\StripePaymentLinkService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
@@ -25,15 +26,20 @@ class BillPaymentController extends Controller
                     $session = $stripe->checkout->sessions->retrieve($request->session_id);
 
                     $sessionBillId = $session->metadata->bill_id ?? null;
-                    $expectedAmount = (int) round($bill->total * 100);
+                    // Montant attendu : total de la facture, ou solde restant pour un lien « solde »
+                    $isBalanceLink = ($session->metadata->kind ?? null) === StripePaymentLinkService::KIND_BALANCE;
+                    $expectedAmount = $isBalanceLink && $bill->stripe_balance_amount !== null
+                        ? (int) round($bill->stripe_balance_amount * 100)
+                        : (int) round($bill->total * 100);
 
                     if ($session->payment_status === 'paid'
                         && (int) $sessionBillId === $bill->id
                         && $session->amount_total === $expectedAmount) {
-                        $bill->is_paid = true;
-                        $bill->stripe_payment_intent_id = $session->payment_intent ?? null;
-                        $bill->save();
-                        Log::info("Facture #{$bill->id} marquée payée via session Stripe directe.");
+                        if ($bill->recordStripePayment($session->id ?? $request->session_id, $session->payment_intent ?? null, (int) $session->amount_total)) {
+                            app(StripePaymentLinkService::class)->syncPaymentLinks($bill);
+                        }
+                        $bill->refresh();
+                        Log::info("Facture #{$bill->id} : paiement Stripe historisé via session directe.");
                     } elseif ($session->payment_status === 'paid') {
                         Log::warning("Session Stripe {$request->session_id} payée mais ne correspond pas à la facture #{$bill->id} (bill_id ou montant différent).");
                     }

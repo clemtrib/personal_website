@@ -52,7 +52,15 @@ class BillPaymentTest extends TestCase
 
         $this->get("/pay/{$bill->hash}/confirm?session_id=cs_test_1")->assertOk();
 
-        $this->assertDatabaseHas('bills', ['id' => $bill->id, 'is_paid' => true]);
+        $this->assertDatabaseHas('bills', ['id' => $bill->id, 'is_paid' => true, 'payment_status' => 'paid']);
+        $this->assertDatabaseHas('bill_payments', [
+            'bill_id' => $bill->id, 'amount' => 100, 'method' => 'stripe', 'type' => 'full',
+            'stripe_session_id' => 'cs_test_1', 'stripe_payment_intent_id' => 'pi_123',
+        ]);
+
+        // Un second passage (rechargement / webhook) ne doit pas dupliquer le paiement
+        $this->get("/pay/{$bill->hash}/confirm?session_id=cs_test_1")->assertOk();
+        $this->assertDatabaseCount('bill_payments', 1);
     }
 
     public function test_session_belonging_to_another_bill_does_not_mark_bill_as_paid(): void
