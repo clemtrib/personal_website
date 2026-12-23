@@ -145,6 +145,12 @@ class Bill extends Model
         return $this->hasMany(BillDetail::class);
     }
 
+    /** Contrats auxquels la facture est rattachée (lien posé depuis le contrat, la facture n'est pas modifiée) */
+    public function contracts()
+    {
+        return $this->belongsToMany(Contract::class, 'contract_bill')->withTimestamps();
+    }
+
     /**
      * Historique des paiements reçus pour cette facture.
      */

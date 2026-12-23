@@ -29,6 +29,8 @@ class DemandLetterClauses
     public const VARIABLES = [
         'montant_du'      => 'Solde total des factures visées',
         'nombre_factures' => 'Nombre de factures visées',
+        'contrat'         => 'Contrat de référence (numéro et titre)',
+        'date_contrat'    => 'Date du contrat (signature ou entrée en vigueur)',
         'delai'           => 'Délai accordé (jours)',
         'date_limite'     => 'Date limite de paiement',
     ];
@@ -46,6 +48,13 @@ class DemandLetterClauses
                 'title'    => 'Services rendus',
                 'body'     => '<p>Nous vous avons fourni des services de [nature des services] dans le cadre de [notre contrat du ___ / votre demande du ___]. Ces services vous ont été facturés comme suit :</p>',
                 'hint'     => 'Restez factuel : la lettre pourra être produite devant le tribunal.',
+            ],
+            [
+                'key'      => 'contract_reference',
+                'category' => 'facts',
+                'title'    => 'Contrat de référence',
+                'body'     => '<p>Ces services ont été rendus en exécution du contrat {{contrat}} conclu entre nous le {{date_contrat}}, dont les conditions de paiement n\'ont pas été respectées.</p>',
+                'hint'     => 'Ajouté automatiquement quand un contrat finalisé ou signé existe pour ce client. Choisissez le contrat dans le panneau latéral.',
             ],
             [
                 'key'      => 'bills_table',

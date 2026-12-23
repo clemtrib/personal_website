@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
-import { CirclePlus, Copy, FileDown, FileSignature, Gavel, LoaderCircle, Lock, Pencil, Trash2 } from 'lucide-vue-next';
+import { Calculator, CirclePlus, Copy, FileDown, FilePlus2, FileSignature, Gavel, LoaderCircle, Pencil, ShieldCheck, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 import DeleteModale from '@/components/DeleteModale.vue';
 import InputError from '@/components/InputError.vue';
 import Toast from '@/components/Toast.vue';
+import DocumentStatusBadge from '@/components/legal/DocumentStatusBadge.vue';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -13,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { formatDate, formatMoney } from '@/composables/useFormat';
 import { trans as t } from '@/composables/useTrans';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { LEGAL_ROUTES, type DocumentStatus, type LegalType } from '@/lib/legalDocuments';
 import { type BreadcrumbItem } from '@/types';
 
 /** Liste des documents juridiques d'un type : contrats de service ou mises en demeure */
@@ -20,7 +22,8 @@ interface DocumentRow {
     id: number;
     reference: string;
     title: string;
-    status: 'draft' | 'finalized';
+    status: DocumentStatus;
+    awaiting_signature?: boolean;
     customer_name: string | null;
     amount_due: number | null;
     updated_at: string;
@@ -34,41 +37,78 @@ interface CustomerOption {
 }
 
 const props = defineProps<{
-    type: 'contract' | 'demand_letter';
+    type: LegalType;
     documents: DocumentRow[];
     customers: CustomerOption[];
+    /** Avenant : contrats finalisés ou signés pouvant être modifiés */
+    contracts: { id: number; reference: string; title: string; customer_name: string | null }[];
     default_title: string;
 }>();
 
 const isLetter = computed(() => props.type === 'demand_letter');
-const prefix = computed(() => (isLetter.value ? 'demand-letters' : 'contracts'));
+const isAmendment = computed(() => props.type === 'amendment');
+const isQuote = computed(() => props.type === 'quote');
+const prefix = computed(() => LEGAL_ROUTES[props.type]);
 
 const labels = computed(() =>
-    isLetter.value
+    props.type === 'quote'
         ? {
-              title: t('Mises en demeure'),
-              intro: t(
-                  'Lettre préremplie avec vos coordonnées, celles du client et la liste de ses factures impayées ; complétez-la avec les paragraphes de la bibliothèque.',
-              ),
-              create: t('Nouvelle mise en demeure'),
-              empty: t("Aucune mise en demeure pour l'instant."),
-              first: t('Préparer une mise en demeure'),
-              dialog: t('Les factures envoyées et non payées du client sont reprises automatiquement ; vous pourrez en retirer.'),
-              essentials: t('Partir des paragraphes recommandés'),
-              essentialsHint: t('Sinon, la lettre est vierge : glissez-y les paragraphes de votre choix.'),
+              title: t('Soumissions'),
+              intro: t('Soumission chiffrée, acceptée par signature électronique du client, puis convertie en facture en un clic.'),
+              create: t('Nouvelle soumission'),
+              empty: t("Aucune soumission pour l'instant."),
+              first: t('Préparer une soumission'),
+              dialog: t('Vos coordonnées et celles du client sont préremplies ; ajoutez ensuite les lignes chiffrées.'),
+              essentials: t('Partir des conditions recommandées'),
+              essentialsHint: t('Sinon, seules les lignes chiffrées figurent dans la soumission.'),
           }
-        : {
-              title: t('Contrats'),
-              intro: t('Un document prérempli avec vos coordonnées et celles du client ; glissez-y les clauses de la bibliothèque.'),
-              create: t('Nouveau contrat'),
-              empty: t("Aucun contrat pour l'instant."),
-              first: t('Créer mon premier contrat'),
-              dialog: t(
-                  'Vos coordonnées (Paramètres › Facturation) et celles du client sont préremplies ; vous pourrez les ajuster dans le document.',
-              ),
-              essentials: t('Partir des clauses indispensables'),
-              essentialsHint: t('Sinon, le document est vierge : glissez-y les clauses de votre choix.'),
-          },
+        : props.type === 'nda'
+          ? {
+                title: t('Ententes de confidentialité'),
+                intro: t('Entente de confidentialité (NDA) préremplie avec vos coordonnées et celles du client, à signer électroniquement.'),
+                create: t('Nouvelle entente de confidentialité'),
+                empty: t("Aucune entente de confidentialité pour l'instant."),
+                first: t('Créer une entente de confidentialité'),
+                dialog: t('Vos coordonnées et celles du client sont préremplies ; vous pourrez les ajuster dans le document.'),
+                essentials: t('Partir des clauses indispensables'),
+                essentialsHint: t('Sinon, le document est vierge : glissez-y les clauses de votre choix.'),
+            }
+          : isAmendment.value
+            ? {
+                  title: t('Avenants'),
+                  intro: t("Modifiez un contrat finalisé ou signé sans le réécrire : l'avenant reprend ses parties et le cite."),
+                  create: t('Nouvel avenant'),
+                  empty: t("Aucun avenant pour l'instant."),
+                  first: t('Créer un avenant'),
+                  dialog: t('Choisissez le contrat à modifier : ses parties sont reprises dans l’avenant.'),
+                  essentials: t('Partir des clauses indispensables'),
+                  essentialsHint: t('Sinon, le document est vierge : glissez-y les clauses de votre choix.'),
+              }
+            : isLetter.value
+              ? {
+                    title: t('Mises en demeure'),
+                    intro: t(
+                        'Lettre préremplie avec vos coordonnées, celles du client et la liste de ses factures impayées ; complétez-la avec les paragraphes de la bibliothèque.',
+                    ),
+                    create: t('Nouvelle mise en demeure'),
+                    empty: t("Aucune mise en demeure pour l'instant."),
+                    first: t('Préparer une mise en demeure'),
+                    dialog: t('Les factures envoyées et non payées du client sont reprises automatiquement ; vous pourrez en retirer.'),
+                    essentials: t('Partir des paragraphes recommandés'),
+                    essentialsHint: t('Sinon, la lettre est vierge : glissez-y les paragraphes de votre choix.'),
+                }
+              : {
+                    title: t('Contrats'),
+                    intro: t('Un document prérempli avec vos coordonnées et celles du client ; glissez-y les clauses de la bibliothèque.'),
+                    create: t('Nouveau contrat'),
+                    empty: t("Aucun contrat pour l'instant."),
+                    first: t('Créer mon premier contrat'),
+                    dialog: t(
+                        'Vos coordonnées (Paramètres › Facturation) et celles du client sont préremplies ; vous pourrez les ajuster dans le document.',
+                    ),
+                    essentials: t('Partir des clauses indispensables'),
+                    essentialsHint: t('Sinon, le document est vierge : glissez-y les clauses de votre choix.'),
+                },
 );
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'CRM' }, { title: labels.value.title, href: `/dashboard/${prefix.value}/list` }];
@@ -81,12 +121,15 @@ const firstWithUnpaid = props.customers.find((c) => (c.unpaid_count ?? 0) > 0)?.
 const form = useForm({
     title: props.default_title,
     customer_id: (isLetter.value ? firstWithUnpaid : null) as number | null,
-    essentials: isLetter.value,
+    essentials: isLetter.value || isAmendment.value || isQuote.value,
+    related_contract_id: (props.contracts[0]?.id ?? null) as number | null,
 });
 const selectedCustomer = computed(() => props.customers.find((c) => c.id === form.customer_id));
 
 function create() {
-    form.post(route(`${prefix.value}.store`), { onSuccess: () => (showCreate.value = false) });
+    form.transform(({ related_contract_id, customer_id, ...data }) =>
+        isAmendment.value ? { ...data, related_contract_id } : { ...data, customer_id },
+    ).post(route(`${prefix.value}.store`), { onSuccess: () => (showCreate.value = false) });
 }
 
 const deleteId = ref<number | null>(null);
@@ -111,6 +154,9 @@ const deleteId = ref<number | null>(null);
                 class="flex flex-col items-center gap-3 rounded-xl border border-dashed p-10 text-center text-muted-foreground"
             >
                 <Gavel v-if="isLetter" class="h-10 w-10" />
+                <ShieldCheck v-else-if="type === 'nda'" class="h-10 w-10" />
+                <FilePlus2 v-else-if="isAmendment" class="h-10 w-10" />
+                <Calculator v-else-if="isQuote" class="h-10 w-10" />
                 <FileSignature v-else class="h-10 w-10" />
                 <p>{{ labels.empty }}</p>
                 <Button variant="outline" @click="showCreate = true">{{ labels.first }}</Button>
@@ -123,7 +169,7 @@ const deleteId = ref<number | null>(null);
                             <th class="px-4 py-3">{{ $t('Référence') }}</th>
                             <th class="px-4 py-3">{{ isLetter ? $t('Objet') : $t('Titre') }}</th>
                             <th class="px-4 py-3">{{ $t('Client') }}</th>
-                            <th v-if="isLetter" class="px-4 py-3 text-right">{{ $t('Montant réclamé') }}</th>
+                            <th v-if="isLetter || isQuote" class="px-4 py-3 text-right">{{ isLetter ? $t('Montant réclamé') : $t('Montant') }}</th>
                             <th class="px-4 py-3">{{ $t('Statut') }}</th>
                             <th class="px-4 py-3">{{ $t('Modifié le') }}</th>
                             <th class="px-4 py-3 text-right">{{ $t('Actions') }}</th>
@@ -136,20 +182,9 @@ const deleteId = ref<number | null>(null);
                                 <Link :href="route(`${prefix}.edit`, d.id)" class="font-medium hover:underline">{{ d.title }}</Link>
                             </td>
                             <td class="px-4 py-3">{{ d.customer_name || '—' }}</td>
-                            <td v-if="isLetter" class="px-4 py-3 text-right font-medium">{{ formatMoney(d.amount_due) }}</td>
+                            <td v-if="isLetter || isQuote" class="px-4 py-3 text-right font-medium">{{ formatMoney(d.amount_due) }}</td>
                             <td class="px-4 py-3">
-                                <span
-                                    v-if="d.status === 'finalized'"
-                                    class="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800 dark:bg-green-900/40 dark:text-green-300"
-                                >
-                                    <Lock class="h-3 w-3" /> {{ $t('Finalisé') }}
-                                </span>
-                                <span
-                                    v-else
-                                    class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"
-                                >
-                                    {{ $t('Brouillon') }}
-                                </span>
+                                <DocumentStatusBadge :status="d.status" :awaiting-signature="d.awaiting_signature" />
                             </td>
                             <td class="px-4 py-3 text-muted-foreground">{{ formatDate(d.updated_at) }}</td>
                             <td class="px-4 py-3">
@@ -203,7 +238,25 @@ const deleteId = ref<number | null>(null);
                         <InputError :message="form.errors.title" />
                     </div>
 
-                    <div class="grid gap-2">
+                    <div v-if="isAmendment" class="grid gap-2">
+                        <Label for="document_contract">{{ $t('Contrat modifié') }}</Label>
+                        <select
+                            id="document_contract"
+                            v-model="form.related_contract_id"
+                            required
+                            class="h-10 rounded-md border border-input bg-background px-3 text-sm shadow-sm"
+                        >
+                            <option v-for="c in contracts" :key="c.id" :value="c.id">
+                                {{ c.reference }} — {{ c.title }}{{ c.customer_name ? ` (${c.customer_name})` : '' }}
+                            </option>
+                        </select>
+                        <p v-if="!contracts.length" class="text-xs text-amber-700 dark:text-amber-400">
+                            {{ $t('Finalisez d’abord un contrat : seul un contrat finalisé ou signé peut être modifié par avenant.') }}
+                        </p>
+                        <InputError :message="form.errors.related_contract_id" />
+                    </div>
+
+                    <div v-else class="grid gap-2">
                         <Label for="document_customer">{{ $t('Client') }}</Label>
                         <select
                             id="document_customer"
@@ -244,7 +297,7 @@ const deleteId = ref<number | null>(null);
 
                     <DialogFooter>
                         <Button type="button" variant="outline" @click="showCreate = false">{{ $t('Annuler') }}</Button>
-                        <Button type="submit" :disabled="form.processing">
+                        <Button type="submit" :disabled="form.processing || (isAmendment && !contracts.length)">
                             <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
                             {{ $t('Créer') }}
                         </Button>

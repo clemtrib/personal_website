@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button';
+import { DateRangeInput } from '@/components/ui/date-range-input';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { DateRangeInput } from '@/components/ui/date-range-input';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { LoaderCircle, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, watch } from 'vue';
@@ -25,25 +25,31 @@ interface Line {
 const props = defineProps<{
     customers: Customer[];
     default_label?: string | null;
+    /** Conversion d'une soumission : client et lignes préremplis */
+    prefill?: { quote_id: number; quote_reference: string; customer_id: number | null; lines: Line[] } | null;
 }>();
 
 const form = useForm({
-    customer_id: null as number | null,
+    customer_id: (props.prefill?.customer_id ?? null) as number | null,
     date_range: null as string[] | null,
-    lines: [
-        { label: props.default_label ?? '', quantity: null, rate: null },
-    ] as Line[],
+    lines: (props.prefill?.lines.length
+        ? props.prefill.lines.map((l) => ({ ...l }))
+        : [{ label: props.default_label ?? '', quantity: null, rate: null }]) as Line[],
+    quote_id: props.prefill?.quote_id ?? null,
 });
 
 // Auto-remplir le taux uniquement sur la première ligne
-watch(() => form.customer_id, (id) => {
-    const customer = props.customers.find(c => c.id === id);
-    if (customer?.tjm && !form.lines[0].rate) {
-        form.lines[0].rate = customer.tjm;
-    }
-});
+watch(
+    () => form.customer_id,
+    (id) => {
+        const customer = props.customers.find((c) => c.id === id);
+        if (customer?.tjm && !form.lines[0].rate) {
+            form.lines[0].rate = customer.tjm;
+        }
+    },
+);
 
-const selectedCustomer = computed(() => props.customers.find(c => c.id === form.customer_id));
+const selectedCustomer = computed(() => props.customers.find((c) => c.id === form.customer_id));
 
 function addLine() {
     form.lines.push({ label: '', quantity: null, rate: null });
@@ -79,7 +85,6 @@ const page = usePage();
 
     <div class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
         <form @submit.prevent="onSubmit">
-
             <!-- Période de facturation -->
             <div class="mb-4">
                 <Label for="date_range" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Période de facturation') }}</Label>
@@ -123,11 +128,15 @@ const page = usePage();
                 <span></span>
             </div>
 
-            <div v-for="(line, index) in form.lines" :key="index" class="mb-2 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_100px_120px_90px_32px] sm:items-center">
+            <div
+                v-for="(line, index) in form.lines"
+                :key="index"
+                class="mb-2 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_100px_120px_90px_32px] sm:items-center"
+            >
                 <!-- Libellé -->
                 <div>
                     <Input
-                        :placeholder="index === 0 ? (default_label || $t('Libellé du produit / service')) : $t('Libellé du produit / service')"
+                        :placeholder="index === 0 ? default_label || $t('Libellé du produit / service') : $t('Libellé du produit / service')"
                         v-model="line.label"
                         required
                         class="w-full text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
@@ -190,7 +199,7 @@ const page = usePage();
             <!-- Ajouter une ligne -->
             <button
                 type="button"
-                class="mt-1 mb-5 flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-800 dark:text-indigo-400"
+                class="mb-5 mt-1 flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-800 dark:text-indigo-400"
                 @click="addLine"
             >
                 <Plus class="h-4 w-4" />

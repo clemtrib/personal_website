@@ -1,26 +1,37 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
-import { AlertTriangle, ArrowLeft, Copy, FileDown, LoaderCircle, Lock } from 'lucide-vue-next';
+import { AlertTriangle, ArrowLeft, Copy, FileDown, LoaderCircle, Lock, Send } from 'lucide-vue-next';
 import { ref } from 'vue';
 
+import DocumentStatusBadge from '@/components/legal/DocumentStatusBadge.vue';
+import SendDocumentDialog from '@/components/legal/SendDocumentDialog.vue';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import type { DocumentStatus } from '@/lib/legalDocuments';
 
 /** Barre d'actions d'un éditeur de document : statut, enregistrement, PDF, finalisation, duplication */
-const props = defineProps<{
-    form: { isDirty: boolean; processing: boolean };
-    contract: { id: number; reference: string; status: 'draft' | 'finalized' };
-    routePrefix: string;
-    blanks: number;
-    readonly: boolean;
-    /** Raison qui empêche la finalisation (ex. aucune facture sélectionnée) */
-    finalizeBlocked?: string | null;
-    canFinalize?: boolean;
-}>();
+const props = withDefaults(
+    defineProps<{
+        form: { isDirty: boolean; processing: boolean };
+        contract: { id: number; reference: string; status: DocumentStatus };
+        awaitingSignature?: boolean;
+        routePrefix: string;
+        blanks: number;
+        readonly: boolean;
+        /** Raison qui empêche la finalisation (ex. aucune facture sélectionnée) */
+        finalizeBlocked?: string | null;
+        canFinalize?: boolean;
+        /** Destinataires proposés pour l'envoi par courriel (document finalisé) */
+        sendDefaults?: { to: string; cc: string[] };
+    }>(),
+    // Sans valeur par défaut, Vue convertit une prop booléenne absente en false (bouton toujours désactivé)
+    { canFinalize: true, finalizeBlocked: null },
+);
 
 const emit = defineEmits<{ (e: 'save'): void }>();
 
 const showFinalize = ref(false);
+const showSend = ref(false);
 const finalizing = ref(false);
 
 function finalize() {
@@ -43,15 +54,7 @@ function finalize() {
     <div class="sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b bg-background/95 px-4 py-2 backdrop-blur">
         <Link :href="route(routePrefix)" class="rounded p-2 hover:bg-accent" :title="$t('Retour à la liste')"><ArrowLeft class="h-4 w-4" /></Link>
         <span class="font-mono text-xs text-muted-foreground">{{ contract.reference }}</span>
-        <span
-            v-if="readonly"
-            class="inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800 dark:bg-green-900/40 dark:text-green-300"
-        >
-            <Lock class="h-3 w-3" /> {{ $t('Finalisé') }}
-        </span>
-        <span v-else class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">{{
-            $t('Brouillon')
-        }}</span>
+        <DocumentStatusBadge :status="contract.status" :awaiting-signature="awaitingSignature" />
         <span v-if="!readonly && blanks" class="inline-flex items-center gap-1 text-xs text-amber-700 dark:text-amber-400">
             <AlertTriangle class="h-3.5 w-3.5" /> {{ $t(':count champ(s) à compléter', { count: blanks }) }}
         </span>
@@ -82,11 +85,23 @@ function finalize() {
             >
                 <Lock class="h-4 w-4" /> {{ $t('Finaliser') }}
             </Button>
+            <Button v-if="readonly && sendDefaults" size="sm" variant="outline" @click="showSend = true">
+                <Send class="h-4 w-4" /> {{ $t('Envoyer par courriel') }}
+            </Button>
             <Button size="sm" variant="ghost" @click="router.post(route(`${routePrefix}.duplicate`, contract.id))"
                 ><Copy class="h-4 w-4" /> {{ $t('Dupliquer') }}</Button
             >
         </div>
     </div>
+
+    <SendDocumentDialog
+        v-if="readonly && sendDefaults"
+        v-model:open="showSend"
+        :contract-id="contract.id"
+        :route-prefix="routePrefix"
+        :defaults="sendDefaults"
+        :signed="contract.status === 'signed'"
+    />
 
     <Dialog v-model:open="showFinalize">
         <DialogContent>

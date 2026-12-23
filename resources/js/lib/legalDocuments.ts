@@ -3,6 +3,9 @@
  * Voir App\Models\Contract et les bibliothèques App\Support\ContractClauses / DemandLetterClauses.
  */
 
+/** draft → finalized → signed (contrats signés électroniquement par les deux parties) */
+export type DocumentStatus = 'draft' | 'finalized' | 'signed';
+
 export interface Party {
     person_name: string | null;
     company: string | null;
@@ -110,3 +113,65 @@ export const emptyParty = (): Party => ({
     zip_code: null,
     email: null,
 });
+
+// --- Signature électronique et envois ---
+
+export interface SignatureSummary {
+    id: number;
+    role: 'provider' | 'customer';
+    name: string;
+    email: string;
+    status: 'pending' | 'signed' | 'cancelled' | 'expired';
+    sent_at: string | null;
+    token_expires_at: string | null;
+    signed_at: string | null;
+    signed_name: string | null;
+    ip: string | null;
+    has_image: boolean;
+}
+
+export interface SigningState {
+    signatures: SignatureSummary[];
+    document_sha256: string | null;
+    signed_at: string | null;
+    signed_sha256: string | null;
+    defaults: { name: string; email: string; provider_name: string };
+}
+
+export interface DocumentSendRow {
+    id: number;
+    kind: 'document' | 'signature_request' | 'signed_copy';
+    to: string;
+    cc: string | null;
+    subject: string;
+    created_at: string;
+}
+
+// --- Types de documents ---
+
+export type LegalType = 'contract' | 'demand_letter' | 'nda' | 'amendment' | 'quote';
+
+/** Préfixe des noms de route Laravel (contracts.edit, ndas.store, …) */
+export const LEGAL_ROUTES: Record<LegalType, string> = {
+    contract: 'contracts',
+    demand_letter: 'demand-letters',
+    nda: 'ndas',
+    amendment: 'amendments',
+    quote: 'quotes',
+};
+
+/** Soumission : ligne chiffrée */
+export interface QuoteLine {
+    label: string;
+    quantity: number | null;
+    rate: number | null;
+}
+
+/** Mêmes règles que les factures : TPS 5 % et TVQ 9,975 % si le prestataire a ses deux numéros */
+export function quoteTotals(lines: QuoteLine[], taxed: boolean) {
+    const round = (n: number) => Math.round(n * 100) / 100;
+    const subtotal = round(lines.reduce((sum, l) => sum + (Number(l.quantity) || 0) * (Number(l.rate) || 0), 0));
+    const tps = taxed ? round(subtotal * 0.05) : null;
+    const tvq = taxed ? round(subtotal * 0.09975) : null;
+    return { subtotal, tps, tvq, total: round(subtotal + (tps ?? 0) + (tvq ?? 0)) };
+}

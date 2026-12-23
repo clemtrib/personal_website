@@ -161,4 +161,63 @@ class DemandLetterTest extends TestCase
         $this->actingAs($intruder)->get('/dashboard/demand-letters/list')
             ->assertInertia(fn ($page) => $page->component('LegalDocuments', false)->where('type', 'demand_letter')->has('documents', 0));
     }
+
+    public function test_letter_can_be_prepared_from_an_overdue_bill_and_reuses_existing_draft(): void
+    {
+        $overdue = $this->bill(['total' => 800]);
+        $other = $this->bill(['total' => 200]);
+        $unsent = $this->bill(['is_send' => false]);
+
+        $this->actingAs($this->user)->post("/dashboard/demand-letters/from-bill/{$overdue->id}")->assertRedirect();
+        $letter = Contract::ofType(Contract::TYPE_DEMAND_LETTER)->sole();
+        $this->assertSame($this->customer->id, $letter->customer_id);
+        $this->assertEqualsCanonicalizing([$overdue->id, $other->id], array_column($letter->bills, 'id'));
+        $this->assertCount(count(DemandLetterClauses::ESSENTIALS), $letter->clauses);
+
+        // Le brouillon existant pour ce client est rouvert, pas dupliqué
+        $this->actingAs($this->user)->post("/dashboard/demand-letters/from-bill/{$other->id}")
+            ->assertRedirect("/dashboard/demand-letters/{$letter->id}/edit");
+        $this->assertSame(1, Contract::ofType(Contract::TYPE_DEMAND_LETTER)->count());
+
+        // Facture non envoyée : refusé ; facture d'un autre utilisateur : interdit ; pas de route côté contrats
+        $this->actingAs($this->user)->post("/dashboard/demand-letters/from-bill/{$unsent->id}")->assertSessionHas('error');
+        $foreign = Bill::factory()->create(['is_send' => true]);
+        $this->actingAs($this->user)->post("/dashboard/demand-letters/from-bill/{$foreign->id}")->assertForbidden();
+        $this->actingAs($this->user)->post("/dashboard/contracts/from-bill/{$overdue->id}")->assertNotFound();
+    }
+
+    public function test_bills_can_be_linked_to_a_contract_and_letter_cites_it(): void
+    {
+        $bill = $this->bill(['total' => 500]);
+        $foreignBill = Bill::factory()->create(['is_send' => true]);
+        $contract = Contract::createFor($this->user, [
+            'customer_id' => $this->customer->id, 'title' => 'Contrat de services', 'status' => Contract::STATUS_FINALIZED,
+            'effective_date' => '2026-03-01', 'provider' => [], 'customer' => [], 'clauses' => [['uid' => 'a', 'title' => 'T', 'body' => '<p>x</p>']],
+        ]);
+
+        // Rattachement (même sur un contrat finalisé) : seules les factures de l'utilisateur et du client sont retenues
+        $this->actingAs($this->user)->post("/dashboard/contracts/{$contract->id}/bills", ['bill_ids' => [$bill->id, $foreignBill->id]])->assertRedirect();
+        $this->assertSame([$bill->id], $contract->linkedBills()->pluck('bills.id')->all());
+        $this->actingAs(User::factory()->onboarded()->create())->post("/dashboard/contracts/{$contract->id}/bills", ['bill_ids' => []])->assertForbidden();
+
+        $this->actingAs($this->user)->get('/dashboard/bills/list')
+            ->assertInertia(fn ($page) => $page->where('bills.data.0.contracts.0.reference', 'CT-0001'));
+
+        // La mise en demeure cite automatiquement le contrat rattaché aux factures visées
+        $letter = $this->createLetter();
+        $this->assertSame($contract->id, $letter->related_contract_id);
+        $this->assertContains('generic:contract_reference', array_column($letter->clauses, 'source'));
+        $this->assertStringContainsString('CT-0001 « Contrat de services »', $letter->variables()['contrat']);
+        $this->assertSame('1 mars 2026', $letter->variables()['date_contrat']);
+
+        // Un contrat brouillon ou d'un autre client ne peut pas être cité
+        $draft = Contract::createFor($this->user, ['customer_id' => $this->customer->id, 'title' => 'Brouillon', 'provider' => [], 'customer' => []]);
+        $payload = [
+            'title' => $letter->title, 'effective_date' => '2027-01-15', 'customer_id' => $this->customer->id,
+            'provider' => $letter->provider, 'customer' => $letter->customer, 'clauses' => $letter->clauses,
+            'bill_ids' => [$bill->id], 'meta' => $letter->meta, 'related_contract_id' => $draft->id,
+        ];
+        $this->actingAs($this->user)->put("/dashboard/demand-letters/{$letter->id}", $payload)->assertSessionHasNoErrors();
+        $this->assertNull($letter->fresh()->related_contract_id);
+    }
 }

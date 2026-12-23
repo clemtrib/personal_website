@@ -11,6 +11,7 @@ use App\Models\Bill;
 use App\Models\BillPayment;
 use App\Models\User;
 use App\Models\BillDetail;
+use App\Models\Contract;
 use App\Models\Customer;
 use App\Services\BillPdfService;
 use App\Services\StripePaymentLinkService;
@@ -31,6 +32,7 @@ class BillController extends Controller
         'lines.*.label'      => ['required', 'string', 'max:255'],
         'lines.*.quantity'   => ['required', 'numeric', 'min:0.01'],
         'lines.*.rate'       => ['required', 'numeric', 'min:0'],
+        'quote_id'           => ['nullable', 'integer'],
     ];
 
     /**
@@ -41,7 +43,7 @@ class BillController extends Controller
         $bills = Bill::query()
             ->where('user_id', auth()->id())
             ->where('is_cancelled', 0)
-            ->with(['customer:id,auto_reminder,communication_language', 'payments'])
+            ->with(['customer:id,auto_reminder,communication_language', 'payments', 'contracts' => fn ($q) => $q->select('contracts.id', 'contracts.type', 'contracts.number')])
             ->when($request->customer, function ($query, $customer) {
                 $query->where('customer_id', $customer);
             })
@@ -49,8 +51,9 @@ class BillController extends Controller
                 $query->where('id', $id);
             })
             ->when($request->start_date && $request->end_date, function ($query) use ($request) {
-                $query->whereBetween('start_date', [$request->start_date, $request->end_date])
-                    ->orWhereBetween('end_date', [$request->start_date, $request->end_date]);
+                // Groupé : sans parenthèses, le OR annulerait le filtre user_id (factures des autres comptes)
+                $query->where(fn ($q) => $q->whereBetween('start_date', [$request->start_date, $request->end_date])
+                    ->orWhereBetween('end_date', [$request->start_date, $request->end_date]));
             })
             ->orderBy('id', 'DESC')
             ->paginate(10);
@@ -64,6 +67,7 @@ class BillController extends Controller
             'balance_link_sent_at'   => $b->balance_link_sent_at?->toIso8601String(),
             'customer_auto_reminder' => $b->customer?->auto_reminder ?? false,
             'customer'               => null,
+            'contracts'              => $b->contracts->map(fn ($c) => ['id' => $c->id, 'type' => $c->type, 'reference' => $c->reference])->values(),
         ]));
 
         $user = auth()->user();
@@ -80,11 +84,22 @@ class BillController extends Controller
     /**
      *
      */
-    public function create()
+    public function create(Request $request)
     {
+        // Conversion d'une soumission finalisée ou acceptée : client et lignes préremplis
+        $quote = $request->integer('quote')
+            ? Contract::where('user_id', auth()->id())->ofType(Contract::TYPE_QUOTE)->whereIn('status', [Contract::STATUS_FINALIZED, Contract::STATUS_SIGNED])->find($request->integer('quote'))
+            : null;
+
         return Inertia::render('BillsForm', [
             'customers' => Customer::where('user_id', auth()->id())->orderBy('name', 'ASC')->get(),
             'default_label' => auth()->user()->billing_product_name,
+            'prefill' => $quote ? [
+                'quote_id'        => $quote->id,
+                'quote_reference' => $quote->reference,
+                'customer_id'     => $quote->customer_id,
+                'lines'           => array_map(fn ($l) => ['label' => $l['label'], 'quantity' => (float) $l['quantity'], 'rate' => (float) $l['rate']], ($quote->meta ?? [])['lines'] ?? []),
+            ] : null,
         ]);
     }
 
@@ -95,7 +110,7 @@ class BillController extends Controller
     {
         $validatedData = $request->validate(self::VALIDATION_RULES_GENERATE_INVOICE);
 
-        $customer = Customer::findOrFail($validatedData['customer_id']);
+        $customer = Customer::where('user_id', auth()->id())->findOrFail($validatedData['customer_id']);
 
         // Générer un hash unique de 16 caractères
         do {
@@ -158,6 +173,11 @@ class BillController extends Controller
                     'quantity' => $line['quantity'],
                     'total'    => $lineTotal,
                 ]);
+            }
+
+            // Facture issue d'une soumission : lien conservé (affiché sur la facture et sur la soumission)
+            if (! empty($validatedData['quote_id'])) {
+                Contract::where('user_id', $user->id)->ofType(Contract::TYPE_QUOTE)->find($validatedData['quote_id'])?->linkedBills()->syncWithoutDetaching([$bill->id]);
             }
 
             return to_route('bills')->with('success', __('Facture créée avec succès'));

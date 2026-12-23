@@ -7,10 +7,12 @@ import { type MenuGroup, type MenuItem, type NavItem } from '@/types';
 import { Link } from '@inertiajs/vue3';
 import {
     Briefcase,
+    Calculator,
     Calendar,
     Circle,
     CircleCheckBig,
     Earth,
+    FilePlus2,
     FileSignature,
     FileText,
     Flag,
@@ -29,6 +31,7 @@ import {
     MessageSquare,
     Receipt,
     ScrollText,
+    ShieldCheck,
     Sparkles,
     User,
     Users,
@@ -62,9 +65,24 @@ const groups: MenuGroup[] = [
                 icon: User,
             },
             {
+                title: t('Soumissions'),
+                url: '/dashboard/quotes/list',
+                icon: Calculator,
+            },
+            {
                 title: t('Contrats'),
                 url: '/dashboard/contracts/list',
                 icon: FileSignature,
+            },
+            {
+                title: t('Avenants'),
+                url: '/dashboard/amendments/list',
+                icon: FilePlus2,
+            },
+            {
+                title: t('Ententes de confidentialité'),
+                url: '/dashboard/ndas/list',
+                icon: ShieldCheck,
             },
             {
                 title: t('Facturation'),

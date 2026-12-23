@@ -3,17 +3,22 @@
 namespace App\Models;
 
 use App\Services\Locales;
+use App\Support\AmendmentClauses;
 use App\Support\ContractClauses;
 use App\Support\DemandLetterClauses;
+use App\Support\NdaClauses;
+use App\Support\QuoteClauses;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Document juridique : contrat de service (type contract) ou lettre de mise en demeure (type demand_letter).
+ * Document juridique : contrat de service, lettre de mise en demeure, entente de confidentialité (NDA) ou avenant à un contrat.
  *
  * - Coordonnées des parties figées à la création (modifiables tant que le document est un brouillon).
  * - Clauses / paragraphes copiés dans le document : modifier la bibliothèque ne change pas les documents existants.
@@ -24,14 +29,29 @@ class Contract extends Model
 {
     public const TYPE_CONTRACT = 'contract';
     public const TYPE_DEMAND_LETTER = 'demand_letter';
+    public const TYPE_NDA = 'nda';
+    public const TYPE_AMENDMENT = 'amendment';
+    public const TYPE_QUOTE = 'quote';
 
+    /**
+     * prefix : référence (CT-0001) · library : clauses génériques · route : préfixe des noms de route
+     * signable : signature électronique possible · file : préfixe du nom de fichier PDF
+     */
     public const TYPES = [
-        self::TYPE_CONTRACT      => ['prefix' => 'CT', 'library' => ContractClauses::class, 'route' => 'contracts'],
-        self::TYPE_DEMAND_LETTER => ['prefix' => 'MD', 'library' => DemandLetterClauses::class, 'route' => 'demand-letters'],
+        self::TYPE_CONTRACT      => ['prefix' => 'CT', 'library' => ContractClauses::class, 'route' => 'contracts', 'signable' => true, 'file' => 'contrat'],
+        self::TYPE_DEMAND_LETTER => ['prefix' => 'MD', 'library' => DemandLetterClauses::class, 'route' => 'demand-letters', 'signable' => false, 'file' => 'mise-en-demeure'],
+        self::TYPE_NDA           => ['prefix' => 'NDA', 'library' => NdaClauses::class, 'route' => 'ndas', 'signable' => true, 'file' => 'entente-confidentialite'],
+        self::TYPE_AMENDMENT     => ['prefix' => 'AV', 'library' => AmendmentClauses::class, 'route' => 'amendments', 'signable' => true, 'file' => 'avenant'],
+        self::TYPE_QUOTE         => ['prefix' => 'SO', 'library' => QuoteClauses::class, 'route' => 'quotes', 'signable' => true, 'file' => 'soumission'],
     ];
+
+    /** Soumission : réglages par défaut (lignes chiffrées, validité) */
+    public const QUOTE_META = ['lines' => [], 'valid_days' => 30];
 
     public const STATUS_DRAFT = 'draft';
     public const STATUS_FINALIZED = 'finalized';
+    /** Contrat signé électroniquement par les deux parties */
+    public const STATUS_SIGNED = 'signed';
 
     /** Réglages par défaut d'une mise en demeure */
     public const DEMAND_LETTER_META = [
@@ -42,7 +62,10 @@ class Contract extends Model
         'salutation' => 'Madame, Monsieur,',
     ];
 
-    protected $fillable = ['user_id', 'type', 'customer_id', 'number', 'title', 'status', 'effective_date', 'provider', 'customer', 'clauses', 'bills', 'meta', 'finalized_at'];
+    protected $fillable = ['user_id', 'type', 'customer_id', 'related_contract_id', 'number', 'title', 'status', 'effective_date', 'provider', 'customer', 'clauses', 'bills', 'meta', 'finalized_at',
+        'original_pdf_path', 'document_sha256', 'signed_pdf_path', 'signed_pdf_sha256', 'signed_at'];
+
+    protected $hidden = ['original_pdf_path', 'signed_pdf_path'];
 
     protected $appends = ['reference'];
 
@@ -58,6 +81,7 @@ class Contract extends Model
             'meta'           => 'array',
             'effective_date' => 'date:Y-m-d',
             'finalized_at'   => 'datetime',
+            'signed_at'      => 'datetime',
         ];
     }
 
@@ -71,19 +95,96 @@ class Contract extends Model
         return $this->belongsTo(Customer::class, 'customer_id');
     }
 
+    /** Factures rattachées à ce contrat */
+    public function linkedBills(): BelongsToMany
+    {
+        return $this->belongsToMany(Bill::class, 'contract_bill')->withTimestamps();
+    }
+
+    /** Mise en demeure : contrat cité dans la lettre ; avenant : contrat modifié */
+    public function relatedContract(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'related_contract_id');
+    }
+
+    /** Date qui fait foi : signature électronique, sinon entrée en vigueur */
+    public function agreementDate(): ?Carbon
+    {
+        return $this->signed_at ?? $this->effective_date;
+    }
+
+    /**
+     * Contrats finalisés ou signés d'un client, citables dans une mise en demeure (plus récents d'abord).
+     *
+     * @return Collection<int, array{id: int, reference: string, title: string, date: ?string, signed: bool, bill_ids: list<int>}>
+     */
+    public static function citableContractsFor(int $userId, int $customerId): Collection
+    {
+        return static::where('user_id', $userId)->ofType(self::TYPE_CONTRACT)->where('customer_id', $customerId)
+            ->whereIn('status', [self::STATUS_FINALIZED, self::STATUS_SIGNED])
+            ->with('linkedBills:id')
+            ->orderByDesc('signed_at')->orderByDesc('effective_date')->orderByDesc('id')
+            ->get()
+            ->map(fn (self $c) => [
+                'id'        => $c->id,
+                'reference' => $c->reference,
+                'title'     => $c->title,
+                'date'      => $c->agreementDate()?->toDateString(),
+                'signed'    => $c->isSigned(),
+                'bill_ids'  => $c->linkedBills->pluck('id')->all(),
+            ]);
+    }
+
+    /** Contrat à citer par défaut : celui rattaché aux factures visées, sinon le plus récent signé */
+    public static function defaultRelatedContract(int $userId, int $customerId, array $billIds): ?int
+    {
+        $contracts = static::citableContractsFor($userId, $customerId);
+
+        return ($contracts->first(fn ($c) => array_intersect($c['bill_ids'], $billIds))
+            ?? $contracts->firstWhere('signed', true))['id'] ?? null;
+    }
+
+    public function signatures(): HasMany
+    {
+        return $this->hasMany(ContractSignature::class)->orderBy('id');
+    }
+
+    public function sends(): HasMany
+    {
+        return $this->hasMany(DocumentSend::class)->latest('id');
+    }
+
+    /** Dernière demande de signature non annulée pour un rôle (prestataire ou client) */
+    public function signatureFor(string $role): ?ContractSignature
+    {
+        return $this->signatures()->where('role', $role)->whereNull('cancelled_at')->latest('id')->first();
+    }
+
     public function scopeOfType(Builder $query, string $type): Builder
     {
         return $query->where('type', $type);
     }
 
+    /** Finalisé ou signé : le contenu n'est plus modifiable */
     public function isFinalized(): bool
     {
-        return $this->status === self::STATUS_FINALIZED;
+        return in_array($this->status, [self::STATUS_FINALIZED, self::STATUS_SIGNED], true);
+    }
+
+    public function isSigned(): bool
+    {
+        return $this->status === self::STATUS_SIGNED;
     }
 
     public function isDemandLetter(): bool
     {
         return $this->type === self::TYPE_DEMAND_LETTER;
+    }
+
+    /** Contrat, entente de confidentialité ou avenant : signature électronique possible */
+    public function isSignable(): bool
+    {
+        return self::TYPES[$this->type]['signable'] ?? false;
     }
 
     /** @return class-string<ContractClauses|DemandLetterClauses> */
@@ -169,6 +270,32 @@ class Contract extends Model
             ->values();
     }
 
+    public function isQuote(): bool
+    {
+        return $this->type === self::TYPE_QUOTE;
+    }
+
+    /**
+     * Soumission : sous-total, taxes (mêmes règles que les factures : TPS 5 % et TVQ 9,975 % si le prestataire
+     * a ses deux numéros) et total.
+     *
+     * @return array{subtotal: float, tps: ?float, tvq: ?float, total: float}
+     */
+    public function quoteTotals(): array
+    {
+        $subtotal = round(collect(($this->meta ?? [])['lines'] ?? [])->sum(fn ($l) => (float) ($l['quantity'] ?? 0) * (float) ($l['rate'] ?? 0)), 2);
+        $taxed = ! empty($this->provider['tps']) && ! empty($this->provider['tvq']);
+        $tps = $taxed ? round($subtotal * 0.05, 2) : null;
+        $tvq = $taxed ? round($subtotal * 0.09975, 2) : null;
+
+        return ['subtotal' => $subtotal, 'tps' => $tps, 'tvq' => $tvq, 'total' => round($subtotal + ($tps ?? 0) + ($tvq ?? 0), 2)];
+    }
+
+    public function quoteValidUntil(): ?Carbon
+    {
+        return $this->effective_date?->copy()->addDays((int) (($this->meta ?? [])['valid_days'] ?? self::QUOTE_META['valid_days']));
+    }
+
     public function meta(string $key): mixed
     {
         return ($this->meta ?? [])[$key] ?? self::DEMAND_LETTER_META[$key] ?? null;
@@ -184,19 +311,28 @@ class Contract extends Model
         return $this->effective_date?->copy()->addDays((int) $this->meta('delay_days'));
     }
 
-    /** Valeurs des variables {{…}} (mises en demeure) */
+    /** Valeurs des variables {{…}} : contrat cité (mise en demeure, avenant) et montants (mise en demeure) */
     public function variables(): array
     {
-        if (! $this->isDemandLetter()) {
-            return [];
+        $vars = [];
+        if (in_array($this->type, [self::TYPE_DEMAND_LETTER, self::TYPE_AMENDMENT], true)) {
+            $vars['contrat'] = $this->relatedContract ? "{$this->relatedContract->reference} « {$this->relatedContract->title} »" : '[contrat]';
+            $vars['date_contrat'] = $this->relatedContract?->agreementDate()?->translatedFormat('j F Y') ?? '[date du contrat]';
+        }
+        if ($this->isQuote()) {
+            $vars['total'] = Locales::money($this->quoteTotals()['total']);
+            $vars['date_validite'] = $this->quoteValidUntil()?->translatedFormat('j F Y') ?? '[date de validité]';
+        }
+        if ($this->isDemandLetter()) {
+            $vars += [
+                'montant_du'      => Locales::money($this->amountDue()),
+                'nombre_factures' => (string) count($this->bills ?? []),
+                'delai'           => (string) (int) $this->meta('delay_days'),
+                'date_limite'     => $this->deadline()?->translatedFormat('j F Y') ?? '[date limite]',
+            ];
         }
 
-        return [
-            'montant_du'      => Locales::money($this->amountDue()),
-            'nombre_factures' => (string) count($this->bills ?? []),
-            'delai'           => (string) (int) $this->meta('delay_days'),
-            'date_limite'     => $this->deadline()?->translatedFormat('j F Y') ?? '[date limite]',
-        ];
+        return $vars;
     }
 
     /** Corps d'une clause avec les variables remplacées (PDF) */
