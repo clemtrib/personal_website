@@ -79,7 +79,7 @@ class TaskProjectController extends Controller
 
         try {
             TaskProject::create($validated);
-            return to_route('project.list')->with('success', 'Projet créé avec succès');
+            return to_route('project.list')->with('success', __('Projet créé avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -120,7 +120,7 @@ class TaskProjectController extends Controller
                 'status'       => 'sometimes|in:active,completed,on_hold,cancelled',
             ]);
             $project->update($validated);
-            return to_route('project.list')->with('success', 'Projet modifié avec succès');
+            return to_route('project.list')->with('success', __('Projet modifié avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -132,7 +132,7 @@ class TaskProjectController extends Controller
 
         try {
             $project->delete();
-            return to_route('project.list')->with('success', 'Projet supprimé avec succès');
+            return to_route('project.list')->with('success', __('Projet supprimé avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }

@@ -16,8 +16,8 @@ const props = defineProps < {
 
 <template>
     <footer class="p-6 text-center bg-black text-white">
-        <p>codé à <span class="text-green-400">Montréal</span></p>
-        <p>avec <span class="text-green-400">Laravel 12</span> et <span class="text-green-400">Vue.js 3</span></p>
+        <p>{{ $t('codé à') }} <span class="text-green-400">{{ $t('Montréal') }}</span></p>
+        <p>{{ $t('avec') }} <span class="text-green-400">Laravel 12</span> {{ $t('et') }} <span class="text-green-400">Vue.js 3</span></p>
         <p>- <span class="text-green-400">2025</span> -</p>
         <div class="flex justify-center gap-4 mt-2">
             <a v-if="props.config?.social_networks?.github" :href="props.config.social_networks.github" class="hover:text-green-400" target="_blank">

@@ -58,7 +58,7 @@ class ContactController extends Controller
         );
 		try {
 			Contact::create($validated);
-			return to_route('contact.list')->with('success', 'Contact créé avec succès');
+			return to_route('contact.list')->with('success', __('Contact créé avec succès'));
 		} catch (\Exception $e) {
 			return back()->with('error', $e->getMessage());
 		}
@@ -85,7 +85,7 @@ class ContactController extends Controller
 		]);
 		try {
 			$contact->update($validated);
-			return to_route('contact.list')->with('success', 'Contact modifié avec succès');
+			return to_route('contact.list')->with('success', __('Contact modifié avec succès'));
 		} catch (\Exception $e) {
 			return back()->with('error', $e->getMessage());
 		}
@@ -96,7 +96,7 @@ class ContactController extends Controller
         $this->authorizeContact($contact);
 		try {
 			$contact->delete();
-			return to_route('contact.list')->with('success', 'Contact supprimé avec succès');
+			return to_route('contact.list')->with('success', __('Contact supprimé avec succès'));
 		} catch (\Exception $e) {
 			return back()->with('error', $e->getMessage());
 		}

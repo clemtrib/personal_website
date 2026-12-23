@@ -21,7 +21,7 @@ class RegisteredUserController extends Controller
     public function create(): Response|RedirectResponse
     {
         if (!$this->stripeIsConfigured()) {
-            return redirect()->route('login')->with('error', 'Les inscriptions ne sont pas disponibles pour le moment.');
+            return redirect()->route('login')->with('error', __('Les inscriptions ne sont pas disponibles pour le moment.'));
         }
 
         return Inertia::render('auth/Register');
@@ -37,7 +37,7 @@ class RegisteredUserController extends Controller
         abort_unless($this->stripeIsConfigured(), 503);
 
         if (!$this->verifyCaptcha($request)) {
-            return back()->withErrors(['email' => 'Échec de la vérification reCAPTCHA. Veuillez réessayer.']);
+            return back()->withErrors(['email' => __('Échec de la vérification reCAPTCHA. Veuillez réessayer.')]);
         }
 
         $request->validate([

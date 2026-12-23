@@ -40,7 +40,7 @@ class MessageController extends Controller
             if (!$this->verifyCaptcha($request)) {
                 return back()->with([
                     'flash' => [
-                        'failure_message' => 'Échec de la vérification reCAPTCHA.'
+                        'failure_message' => __('Échec de la vérification reCAPTCHA.')
                     ]
                 ]);
             }
@@ -56,7 +56,7 @@ class MessageController extends Controller
 
             return back()->with([
                 'flash' => [
-                    'success_message' => 'Merci pour votre message ! Je vous répondrai dès que possible.',
+                    'success_message' => __('Merci pour votre message ! Je vous répondrai dès que possible.'),
                 ]
             ]);
         } catch (\Exception $e) {
@@ -85,7 +85,7 @@ class MessageController extends Controller
 
         try {
             $message->update($validatedData);
-            return to_route('messages', ['json' => false])->with('success', 'Message modifié avec succès');
+            return to_route('messages', ['json' => false])->with('success', __('Message modifié avec succès'));
         } catch (\Exception $e) {
             return back()->with('error',  $e->getMessage());
         }
@@ -98,7 +98,7 @@ class MessageController extends Controller
     {
         try {
             $message->delete();
-            return to_route('messages', ['json' => false])->with('success', 'Message supprimé  avec succès');
+            return to_route('messages', ['json' => false])->with('success', __('Message supprimé avec succès'));
         } catch (\Exception $e) {
             return back()->with('error',  $e->getMessage());
         }

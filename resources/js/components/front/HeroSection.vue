@@ -16,7 +16,7 @@ const props = defineProps<{
 
 const parsedDescription = computed(() => {
     return (
-        props.home.hero_description
+        props.home?.hero_description
             ?.replace(/<h1>/g, '<h1 class="text-5xl">')
             .replace(/<h2>/g, '<h2 class="text-4xl">')
             .replace(/<h3>/g, '<h3 class="text-3xl">') ?? ''
@@ -74,7 +74,7 @@ onMounted(() => {
                     class="inline-flex items-center rounded border border-green-400 bg-[#0a192f] px-4 py-2 text-white transition-all duration-200 hover:bg-green-800"
                 >
                     <Download class="mr-2 h-5 w-5" />
-                    Télécharger mon CV
+                    {{ $t('Télécharger mon CV') }}
                 </a>
             </div>
             <!-- Colonne droite : image -->
@@ -93,7 +93,7 @@ onMounted(() => {
                 href="#contact"
                 class="gsap-hover block w-full rounded bg-green-400 px-6 py-3 text-center text-[#0a192f] transition hover:bg-green-300 md:w-auto"
             >
-                Me contacter
+                {{ $t('Me contacter') }}
             </a>
         </div>
     </section>

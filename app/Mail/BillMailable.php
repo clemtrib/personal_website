@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Bill;
+use App\Services\Locales;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -25,6 +26,8 @@ class BillMailable extends Mailable
     {
         $this->bill = $bill;
         $this->pdfPath = $pdfPath;
+        // Même langue que la facture (figée à sa création)
+        $this->locale($bill->locale ?: app(Locales::class)->defaultCode());
     }
 
     /**
@@ -32,11 +35,11 @@ class BillMailable extends Mailable
      */
     public function build()
     {
-        return $this->subject(sprintf('Votre facture #%d', $this->bill->id))
+        return $this->subject(__('Votre facture #:id', ['id' => $this->bill->id]))
             ->view('email.bill')->with([
                 'name'         => $this->bill->customer_name,
                 'billId'       => $this->bill->id,
-                'total'        => number_format($this->bill->total, 2),
+                'total'        => Locales::money($this->bill->total),
                 'paymentLink'  => $this->bill->stripe_payment_link,
                 'providerName' => $this->bill->provider_name,
             ])

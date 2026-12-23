@@ -37,6 +37,6 @@ class LandingContentController extends Controller
 
         LandingContent::first()->update($validated);
 
-        return back()->with('success', 'Page d\'accueil mise à jour.');
+        return back()->with('success', __('Page d\'accueil mise à jour.'));
     }
 }

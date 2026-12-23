@@ -14,7 +14,7 @@ class TrialExpiredMailable extends Mailable
 
     public function build()
     {
-        return $this->subject('Votre période d\'essai est terminée')
+        return $this->subject(__('Votre période d\'essai est terminée'))
             ->view('email.trial_expired')
             ->with([
                 'name'       => $this->user->name,

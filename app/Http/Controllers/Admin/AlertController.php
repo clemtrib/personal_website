@@ -34,7 +34,7 @@ class AlertController extends Controller
 
         Alert::create($validated);
 
-        return to_route('admin.alerts')->with('success', 'Alerte créée.');
+        return to_route('admin.alerts')->with('success', __('Alerte créée.'));
     }
 
     public function edit(Alert $alert): Response
@@ -50,14 +50,14 @@ class AlertController extends Controller
 
         $alert->update($validated);
 
-        return to_route('admin.alerts')->with('success', 'Alerte mise à jour.');
+        return to_route('admin.alerts')->with('success', __('Alerte mise à jour.'));
     }
 
     public function destroy(Alert $alert): RedirectResponse
     {
         $alert->delete();
 
-        return to_route('admin.alerts')->with('success', 'Alerte supprimée.');
+        return to_route('admin.alerts')->with('success', __('Alerte supprimée.'));
     }
 
     private function validateAlert(Request $request): array
@@ -68,14 +68,14 @@ class AlertController extends Controller
             'ends_at'   => ['nullable', 'date', 'after:now'],
             'scope'     => ['required', Rule::in(['all', 'crm'])],
         ], [
-            'content.required' => 'Le texte de l\'alerte est obligatoire.',
-            'ends_at.after'     => 'La date de fin doit être postérieure à maintenant.',
+            'content.required' => __('Le texte de l\'alerte est obligatoire.'),
+            'ends_at.after'     => __('La date de fin doit être postérieure à maintenant.'),
         ]);
 
         if (!empty($validated['starts_at']) && !empty($validated['ends_at'])
             && Carbon::parse($validated['ends_at'])->lte(Carbon::parse($validated['starts_at']))) {
             throw ValidationException::withMessages([
-                'ends_at' => 'La date de fin doit être postérieure à la date de début.',
+                'ends_at' => __('La date de fin doit être postérieure à la date de début.'),
             ]);
         }
 

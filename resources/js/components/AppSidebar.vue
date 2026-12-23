@@ -20,6 +20,7 @@ import {
     HandPlatter,
     GraduationCap,
     LayoutGrid,
+    Languages,
     Lock,
     Mail,
     Megaphone,
@@ -32,14 +33,15 @@ import {
 } from 'lucide-vue-next';
 import AppLogo from './AppLogo.vue';
 
+import { trans as t } from '@/composables/useTrans';
 const mainNavItemsAdmin: NavItem[] = [
     {
-        title: 'Utilisateurs',
+        title: t('Utilisateurs'),
         url: '/admin/users',
         icon: Users,
     },
     {
-        title: 'Signalements',
+        title: t('Signalements'),
         url: '/admin/reports',
         icon: Flag,
     },
@@ -49,60 +51,65 @@ const mainNavItemsAdmin: NavItem[] = [
         icon: MessageSquare,
     },
     {
-        title: 'Pages légales',
+        title: t('Pages légales'),
         url: '/admin/legal',
         icon: ScrollText,
     },
     {
-        title: "Page d'accueil",
+        title: t("Page d'accueil"),
         url: '/admin/landing',
         icon: Sparkles,
     },
     {
-        title: 'Alertes',
+        title: t('Alertes'),
         url: '/admin/alerts',
         icon: Megaphone,
+    },
+    {
+        title: t('Langues'),
+        url: '/admin/languages',
+        icon: Languages,
     },
 ];
 
 const mainNavItemsCms: NavItem[] = [
     {
-        title: 'Tableau de bord',
+        title: t('Tableau de bord'),
         url: '/dashboard',
         icon: LayoutGrid,
     },
     {
-        title: 'Pages',
+        title: t('Pages'),
         url: '/dashboard/pages/list',
         icon: FileText,
     },
     {
-        title: 'Diplômes',
+        title: t('Diplômes'),
         url: '/dashboard/education/list',
         icon: GraduationCap,
     },
     {
-        title: 'Compétences',
+        title: t('Compétences'),
         url: '/dashboard/skills/list',
         icon: CircleCheckBig,
     },
     {
-        title: 'Expériences',
+        title: t('Expériences'),
         url: '/dashboard/experiences/list',
         icon: Briefcase,
     },
     {
-        title: 'Loisirs',
+        title: t('Loisirs'),
         url: '/dashboard/hobbies/list',
         icon: Gamepad2,
     },
     {
-        title: 'Messages',
+        title: t('Messages'),
         url: '/dashboard/messages/list',
         icon: Mail,
     },
     {
-        title: 'Rencontres',
+        title: t('Rencontres'),
         url: '/dashboard/meets/list',
         icon: Calendar,
     },
@@ -110,17 +117,17 @@ const mainNavItemsCms: NavItem[] = [
 
 const mainNavItemsCrm: NavItem[] = [
     {
-        title: 'Clients',
+        title: t('Clients'),
         url: '/dashboard/customers/list',
         icon: User,
     },
     {
-        title: 'Facturation',
+        title: t('Facturation'),
         url: '/dashboard/bills/list',
         icon: Receipt,
     },
     {
-        title: 'Offres de service',
+        title: t('Offres de service'),
         url: '/dashboard/service-offers/list',
         icon: HandPlatter,
     },
@@ -129,32 +136,32 @@ const mainNavItemsCrm: NavItem[] = [
 const mainNavItemsBM: NavItem[] = [
     //
     {
-        title: 'Tableau de bord',
+        title: t('Tableau de bord'),
         url: '/projects_manager/dashboard',
         icon: Gauge,
     },
     {
-        title: 'Contacts',
+        title: t('Contacts'),
         url: '/projects_manager/contacts',
         icon: Users,
     },
     {
-        title: 'Projets',
+        title: t('Projets'),
         url: '/projects_manager/projects',
         icon: FolderKanban,
     },
     {
-        title: 'Tâches à effectuer',
+        title: t('Tâches à effectuer'),
         url: '/projects_manager/tasks',
         icon: Circle,
     },
     {
-        title: 'Créer une facture',
+        title: t('Créer une facture'),
         url: '/projects_manager/invoices/create',
         icon: Receipt,
     },
     {
-        title: 'Tâches facturées',
+        title: t('Tâches facturées'),
         url: '/projects_manager/tasks/archives',
         icon: CircleCheckBig,
     },
@@ -162,22 +169,22 @@ const mainNavItemsBM: NavItem[] = [
 
 const footerNavItems: NavItem[] = [
     {
-        title: 'Github Repo',
+        title: t('Github Repo'),
         href: 'https://github.com/clemtrib/personal_website',
         icon: Folder,
     },
     {
-        title: 'Website',
+        title: t('Website'),
         href: 'https://www.clementtribouillard.com',
         icon: Earth,
     },
     {
-        title: 'CGU',
+        title: t('CGU'),
         href: '/conditions-utilisation',
         icon: ScrollText,
     },
     {
-        title: 'Confidentialité',
+        title: t('Confidentialité'),
         href: '/politique-confidentialite',
         icon: Lock,
     },

@@ -31,7 +31,7 @@ class HobbyController extends Controller
         try {
             $hobby->save();
             $this->forgetCacheIfAdmin();
-            return to_route('hobbies')->with('success', 'Loisir créé avec succès');
+            return to_route('hobbies')->with('success', __('Loisir créé avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -52,7 +52,7 @@ class HobbyController extends Controller
         try {
             $hobby->update($validatedData);
             $this->forgetCacheIfAdmin();
-            return to_route('hobbies')->with('success', 'Loisir modifié avec succès');
+            return to_route('hobbies')->with('success', __('Loisir modifié avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -82,7 +82,7 @@ class HobbyController extends Controller
         try {
             $hobby->delete();
             $this->forgetCacheIfAdmin();
-            return to_route('hobbies')->with('success', 'Loisir supprimé avec succès');
+            return to_route('hobbies')->with('success', __('Loisir supprimé avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }

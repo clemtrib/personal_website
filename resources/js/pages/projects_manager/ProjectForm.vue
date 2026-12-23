@@ -5,10 +5,11 @@ import { type BreadcrumbItem } from '@/types';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
 
+import { trans as t } from '@/composables/useTrans';
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Projets', href: route('projects_manager.dashboard') },
-    { title: 'Projets', href: route('project.list') },
-    { title: 'Édition' },
+    { title: t('Projets'), href: route('projects_manager.dashboard') },
+    { title: t('Projets'), href: route('project.list') },
+    { title: t('Édition') },
 ];
 
 interface Customer { id: number; name: string; }
@@ -83,19 +84,19 @@ const handleSubmit = () => {
 
 <template>
     <Toast :flash="page.props.flash" />
-    <Head title="Projet" />
+    <Head :title="$t('Projet')" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
             <div class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 dark:border-sidebar-border md:min-h-min">
                 <form @submit.prevent="handleSubmit" class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
                     <h2 class="mb-4 text-xl font-semibold">
-                        {{ project?.id ? 'Modifier un projet' : 'Nouveau projet' }}
+                        {{ project?.id ? $t('Modifier un projet') : $t('Nouveau projet') }}
                     </h2>
 
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                         <div>
-                            <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">Nom du projet</label>
+                            <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{ $t('Nom du projet') }}</label>
                             <input
                                 v-model="form.name"
                                 type="text"
@@ -108,7 +109,7 @@ const handleSubmit = () => {
                         </div>
 
                         <div>
-                            <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">Numéro de contrat</label>
+                            <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{ $t('Numéro de contrat') }}</label>
                             <input
                                 v-model="form.contract_number"
                                 type="text"
@@ -120,35 +121,35 @@ const handleSubmit = () => {
                         </div>
 
                         <div>
-                            <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">Entreprise</label>
+                            <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{ $t('Entreprise') }}</label>
                             <select
                                 v-model="form.customer_id"
                                 required
                                 class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                                 :class="{ 'border-red-500': form.errors.customer_id }"
                             >
-                                <option :value="undefined">Sélectionner une entreprise</option>
+                                <option :value="undefined">{{ $t('Sélectionner une entreprise') }}</option>
                                 <option v-for="c in customers" :key="c.id" :value="c.id">{{ c.name }}</option>
                             </select>
                             <p v-if="form.errors.customer_id" class="mt-1 text-sm text-red-500">{{ form.errors.customer_id }}</p>
                         </div>
 
                         <div>
-                            <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">Contact</label>
+                            <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{ $t('Contact') }}</label>
                             <select
                                 v-model="form.contact_id"
                                 required
                                 class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                                 :class="{ 'border-red-500': form.errors.contact_id }"
                             >
-                                <option :value="undefined">Sélectionner un contact</option>
+                                <option :value="undefined">{{ $t('Sélectionner un contact') }}</option>
                                 <option v-for="c in contacts" :key="c.id" :value="c.id">{{ c.name }}</option>
                             </select>
                             <p v-if="form.errors.contact_id" class="mt-1 text-sm text-red-500">{{ form.errors.contact_id }}</p>
                         </div>
 
                         <div>
-                            <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">Description</label>
+                            <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{ $t('Description') }}</label>
                             <textarea
                                 v-model="form.description"
                                 class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
@@ -156,7 +157,7 @@ const handleSubmit = () => {
                         </div>
 
                         <div>
-                            <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">Budget total</label>
+                            <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{ $t('Budget total') }}</label>
                             <input
                                 v-model.number="form.total_budget"
                                 type="number"
@@ -167,15 +168,15 @@ const handleSubmit = () => {
                         </div>
 
                         <div>
-                            <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">Statut</label>
+                            <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{ $t('Statut') }}</label>
                             <select
                                 v-model="form.status"
                                 class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                             >
-                                <option value="active">Actif</option>
-                                <option value="completed">Terminé</option>
-                                <option value="on_hold">En pause</option>
-                                <option value="cancelled">Annulé</option>
+                                <option value="active">{{ $t('Actif') }}</option>
+                                <option value="completed">{{ $t('Terminé') }}</option>
+                                <option value="on_hold">{{ $t('En pause') }}</option>
+                                <option value="cancelled">{{ $t('Annulé') }}</option>
                             </select>
                         </div>
                     </div>
@@ -186,14 +187,14 @@ const handleSubmit = () => {
                             :disabled="form.processing"
                             class="flex-1 rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700 disabled:opacity-50"
                         >
-                            {{ form.processing ? 'Enregistrement…' : (project?.id ? 'Modifier' : 'Créer') }}
+                            {{ form.processing ? $t('Enregistrement…') : (project?.id ? $t('Modifier') : $t('Créer')) }}
                         </button>
                         <button
                             type="button"
                             @click="$inertia.get('/projects_manager/projects')"
                             class="rounded border px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700"
                         >
-                            Annuler
+                            {{ $t('Annuler') }}
                         </button>
                     </div>
                 </form>

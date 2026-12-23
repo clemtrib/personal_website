@@ -18,7 +18,7 @@ class CvPdfService
         }
 
         // Générer le PDF depuis une vue Blade (ex: resources/views/pdf/cv.blade.php)
-        Carbon::setLocale('fr');
+        Carbon::setLocale(app()->getLocale());
         $pdf = Pdf::loadView('pdf.cv', $data);
 
         // Sauvegarder le PDF dans le dossier storage/app

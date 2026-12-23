@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Settings;
 
 use App\Models\User;
+use App\Services\Locales;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -42,6 +43,8 @@ class ProfileUpdateRequest extends FormRequest
             'billing_phone' => ['nullable', 'string', 'max:50'],
             'billing_website' => ['nullable', 'string', 'max:255'],
             'billing_product_name' => ['nullable', 'string', 'max:255'],
+            // Langue d'interface : une des langues actives (null = langue par défaut)
+            'locale' => ['nullable', 'string', Rule::in(app(Locales::class)->codes())],
         ];
     }
 }

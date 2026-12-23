@@ -8,9 +8,10 @@ import { type BreadcrumbItem } from '@/types';
 import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 
+import { trans as t } from '@/composables/useTrans';
 const breadcrumbItems: BreadcrumbItem[] = [
     {
-        title: 'Appearance settings',
+        title: t('Paramètres d\'apparence'),
         href: '/settings/appearance',
     },
 ];
@@ -18,11 +19,11 @@ const breadcrumbItems: BreadcrumbItem[] = [
 
 <template>
     <AppLayout :breadcrumbs="breadcrumbItems">
-        <Head title="Appearance settings" />
+        <Head :title="$t('Paramètres d\'apparence')" />
 
         <SettingsLayout>
             <div class="space-y-6">
-                <HeadingSmall title="Appearance settings" description="Update your account's appearance settings" />
+                <HeadingSmall :title="$t('Paramètres d\'apparence')" :description="$t('Modifiez l\'apparence de votre compte')" />
                 <AppearanceTabs />
             </div>
         </SettingsLayout>

@@ -41,14 +41,14 @@ async function submit() {
                     <span class="text-lg font-bold tracking-tight">{{ saasName }}</span>
                 </Link>
                 <div class="flex items-center gap-4">
-                    <Link href="/login" class="text-sm text-muted-foreground hover:text-foreground">Connexion</Link>
+                    <Link href="/login" class="text-sm text-muted-foreground hover:text-foreground">{{ $t('Connexion') }}</Link>
                 </div>
             </div>
         </header>
 
         <div class="mx-auto max-w-lg px-6 py-16">
-            <h1 class="text-3xl font-bold">Contactez-nous</h1>
-            <p class="mt-2 text-muted-foreground">Une question, un problème ou une suggestion ? Nous vous répondons sous 24–48 h.</p>
+            <h1 class="text-3xl font-bold">{{ $t('Contactez-nous') }}</h1>
+            <p class="mt-2 text-muted-foreground">{{ $t('Une question, un problème ou une suggestion ? Nous vous répondons sous 24–48 h.') }}</p>
 
             <div v-if="success" class="mt-6 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800 dark:border-green-800 dark:bg-green-950 dark:text-green-200">
                 {{ success }}
@@ -56,8 +56,8 @@ async function submit() {
 
             <form v-else @submit.prevent="submit" class="mt-8 space-y-5">
                 <div class="grid gap-2">
-                    <Label for="name">Nom</Label>
-                    <Input id="name" v-model="form.name" placeholder="Jean Dupont" autocomplete="name" />
+                    <Label for="name">{{ $t('Nom') }}</Label>
+                    <Input id="name" v-model="form.name" :placeholder="$t('Jean Dupont')" autocomplete="name" />
                     <InputError :message="form.errors.name" />
                 </div>
                 <div class="grid gap-2">
@@ -66,31 +66,31 @@ async function submit() {
                     <InputError :message="form.errors.email" />
                 </div>
                 <div class="grid gap-2">
-                    <Label for="subject">Sujet</Label>
-                    <Input id="subject" v-model="form.subject" placeholder="Problème de facturation…" />
+                    <Label for="subject">{{ $t('Sujet') }}</Label>
+                    <Input id="subject" v-model="form.subject" :placeholder="$t('Problème de facturation…')" />
                     <InputError :message="form.errors.subject" />
                 </div>
                 <div class="grid gap-2">
-                    <Label for="message">Message</Label>
+                    <Label for="message">{{ $t('Message') }}</Label>
                     <textarea
                         id="message"
                         v-model="form.message"
                         rows="6"
-                        placeholder="Décrivez votre problème ou question…"
+                        :placeholder="$t('Décrivez votre problème ou question…')"
                         class="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                     />
                     <InputError :message="form.errors.message" />
                 </div>
                 <InputError :message="form.errors.recaptcha" />
-                <Button type="submit" class="w-full" :disabled="form.processing">Envoyer le message</Button>
+                <Button type="submit" class="w-full" :disabled="form.processing">{{ $t('Envoyer le message') }}</Button>
             </form>
         </div>
 
         <footer class="border-t py-6 text-center text-sm text-muted-foreground">
             <div class="flex items-center justify-center gap-6">
-                <Link href="/conditions-utilisation" class="hover:text-foreground">CGU</Link>
-                <Link href="/politique-confidentialite" class="hover:text-foreground">Confidentialité</Link>
-                <Link href="/" class="hover:text-foreground">Accueil</Link>
+                <Link href="/conditions-utilisation" class="hover:text-foreground">{{ $t('CGU') }}</Link>
+                <Link href="/politique-confidentialite" class="hover:text-foreground">{{ $t('Confidentialité') }}</Link>
+                <Link href="/" class="hover:text-foreground">{{ $t('Accueil') }}</Link>
             </div>
         </footer>
     </div>

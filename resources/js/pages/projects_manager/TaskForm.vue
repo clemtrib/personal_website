@@ -5,17 +5,18 @@ import { router } from '@inertiajs/vue3';
 import { reactive, watch } from 'vue';
 import RichEditor from '@/components/RichEditor.vue';
 
+import { trans as t } from '@/composables/useTrans';
 const breadcrumbs: BreadcrumbItem[] = [
     {
-        title: 'Projets',
+        title: t('Projets'),
         href: route('projects_manager.dashboard'),
     },
     {
-        title: 'Tâches à effectuer',
+        title: t('Tâches à effectuer'),
         href: route('task.list'),
     },
     {
-        title: 'Édition',
+        title: t('Édition'),
     },
 ];
 
@@ -96,24 +97,24 @@ const handleCancel = () => router.get('/projects_manager/tasks/');
     <AppLayout :breadcrumbs="breadcrumbs">
         <template #header>
             <h2 class="text-xl font-semibold leading-tight text-gray-800">
-                {{ props.task?.id ? 'Modifier la tâche' : 'Nouvelle tâche' }}
+                {{ props.task?.id ? $t('Modifier la tâche') : $t('Nouvelle tâche') }}
             </h2>
         </template>
 
         <form @submit.prevent="handleSubmit" class="mb-6 w-full rounded-lg bg-white p-6 shadow dark:bg-gray-800">
             <h2 class="mb-4 text-xl font-semibold">
-                {{ props.task?.id ? 'Modifier la tâche' : 'Nouvelle tâche' }}
+                {{ props.task?.id ? $t('Modifier la tâche') : $t('Nouvelle tâche') }}
             </h2>
 
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
-                    <label class="mb-2 block text-gray-700 dark:text-gray-300">Projet</label>
+                    <label class="mb-2 block text-gray-700 dark:text-gray-300">{{ $t('Projet') }}</label>
                     <select
                         v-model="formData.project_id"
                         required
                         class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                     >
-                        <option value="">Sélectionner un projet</option>
+                        <option value="">{{ $t('Sélectionner un projet') }}</option>
                         <option v-for="project in projects" :key="project.id" :value="project.id">
                             {{ project.name }}
                         </option>
@@ -121,7 +122,7 @@ const handleCancel = () => router.get('/projects_manager/tasks/');
                 </div>
 
                 <div>
-                    <label class="mb-2 block text-gray-700 dark:text-gray-300">Nom de la tâche</label>
+                    <label class="mb-2 block text-gray-700 dark:text-gray-300">{{ $t('Nom de la tâche') }}</label>
                     <input
                         v-model="formData.name"
                         type="text"
@@ -132,12 +133,12 @@ const handleCancel = () => router.get('/projects_manager/tasks/');
                 </div>
 
                 <div class="md:col-span-2">
-                    <label class="mb-2 block text-gray-700 dark:text-gray-300">Détails</label>
+                    <label class="mb-2 block text-gray-700 dark:text-gray-300">{{ $t('Détails') }}</label>
                     <RichEditor v-model="formData.details" />
                 </div>
 
                 <div>
-                    <label class="mb-2 block text-gray-700 dark:text-gray-300">Heures estimées</label>
+                    <label class="mb-2 block text-gray-700 dark:text-gray-300">{{ $t('Heures estimées') }}</label>
                     <input
                         v-model="formData.estimated_hours"
                         type="number"
@@ -149,7 +150,7 @@ const handleCancel = () => router.get('/projects_manager/tasks/');
                 </div>
 
                 <div>
-                    <label class="mb-2 block text-gray-700 dark:text-gray-300">Taux horaire</label>
+                    <label class="mb-2 block text-gray-700 dark:text-gray-300">{{ $t('Taux horaire') }}</label>
                     <input
                         v-model="formData.hourly_rate"
                         type="number"
@@ -161,7 +162,7 @@ const handleCancel = () => router.get('/projects_manager/tasks/');
                 </div>
 
                 <div>
-                    <label class="mb-2 block text-gray-700 dark:text-gray-300">Date limite</label>
+                    <label class="mb-2 block text-gray-700 dark:text-gray-300">{{ $t('Date limite') }}</label>
                     <input
                         v-model="formData.due_date"
                         type="date"
@@ -171,7 +172,7 @@ const handleCancel = () => router.get('/projects_manager/tasks/');
                 </div>
 
                 <div>
-                    <label class="mb-2 block text-gray-700 dark:text-gray-300">Utilisateurs</label>
+                    <label class="mb-2 block text-gray-700 dark:text-gray-300">{{ $t('Utilisateurs') }}</label>
                     <select
                         v-model="formData.user_ids"
                         multiple
@@ -185,13 +186,13 @@ const handleCancel = () => router.get('/projects_manager/tasks/');
                 </div>
 
                 <div>
-                    <label class="mb-2 block text-gray-700 dark:text-gray-300">Responsable</label>
+                    <label class="mb-2 block text-gray-700 dark:text-gray-300">{{ $t('Responsable') }}</label>
                     <select
                         v-model="formData.responsible_user_id"
                         required
                         class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                     >
-                        <option value="">Sélectionner un responsable</option>
+                        <option value="">{{ $t('Sélectionner un responsable') }}</option>
                         <option v-for="user in users" :key="user.id" :value="user.id">
                             {{ user.name }}
                         </option>
@@ -201,7 +202,7 @@ const handleCancel = () => router.get('/projects_manager/tasks/');
 
             <div class="mt-6 flex flex-col gap-2">
                 <button type="submit" class="w-full rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700">
-                    {{ props.task?.id ? 'Modifier' : 'Créer' }}
+                    {{ props.task?.id ? $t('Modifier') : $t('Créer') }}
                 </button>
             </div>
         </form>

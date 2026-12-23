@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -47,9 +47,9 @@
             @yield('footer')
             <p style="margin-top:8px;">
                 © {{ date('Y') }} {{ config('site.saas_name') }} &nbsp;·&nbsp;
-                <a href="{{ config('app.url') }}/conditions-utilisation">CGU</a> &nbsp;·&nbsp;
-                <a href="{{ config('app.url') }}/politique-confidentialite">Confidentialité</a> &nbsp;·&nbsp;
-                <a href="{{ config('app.url') }}/support">Support</a>
+                <a href="{{ config('app.url') }}/conditions-utilisation">{{ __('CGU') }}</a> &nbsp;·&nbsp;
+                <a href="{{ config('app.url') }}/politique-confidentialite">{{ __('Confidentialité') }}</a> &nbsp;·&nbsp;
+                <a href="{{ config('app.url') }}/support">{{ __('Support') }}</a>
             </p>
         </div>
     </div>

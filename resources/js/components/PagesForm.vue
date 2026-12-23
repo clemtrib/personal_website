@@ -9,6 +9,7 @@ import { computed, ref } from 'vue';
 import Toast from '../components/Toast.vue';
 import axios from 'axios';
 
+import { trans as t } from '@/composables/useTrans';
 const props = defineProps({
     page: {
         type: Object,
@@ -105,7 +106,7 @@ const handleRemoveImage = () => {
 
 const submit = () => {
     if (form.hero_description.trim() === '<p></p>' || form.hero_description.trim() === '<p><br></p>') {
-        form.setError('hero_description', 'Le champ Texte est obligatoire');
+        form.setError('hero_description', t('Le champ Texte est obligatoire'));
         return;
     }
 
@@ -137,7 +138,7 @@ const submit = () => {
             localStorage.setItem('flashType', 'success');
             window.location.href = route('pages');
         }).catch(error => {
-            const message = error.response?.data?.message || 'Erreur inconnue';
+            const message = error.response?.data?.message || t('Erreur inconnue');
             localStorage.setItem('flashMessage', message);
             localStorage.setItem('flashType', 'error');
             window.location.href = route('pages');
@@ -154,7 +155,7 @@ const page = usePage();
 
 <template>
     <Toast :flash="page.props.flash" />
-    <Head :title="isEditMode ? 'Modifier une page' : 'Ajouter une page'" />
+    <Head :title="isEditMode ? $t('Modifier une page') : $t('Ajouter une page')" />
 
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <form @submit.prevent="submit" enctype="multipart/form-data" class="flex flex-col lg:flex-row gap-8">
@@ -164,7 +165,7 @@ const page = usePage();
                 <!-- HERO -->
                 <fieldset class="border border-gray-300 dark:border-gray-600 rounded mb-6 overflow-hidden transition-all">
                     <legend class="mx-10 px-2 py-2 cursor-pointer text-lg" @click="toggleSection('page')">
-                        Page
+                        {{ $t('Page') }}
                     </legend>
                     <Transition name="accordion">
                         <div v-show="openSection === 'page'" class="p-4 space-y-4">
@@ -176,7 +177,7 @@ const page = usePage();
                                 </div>
 
                                 <div>
-                                    <Label for="page_name">Nom</Label>
+                                    <Label for="page_name">{{ $t('Nom') }}</Label>
                                     <Input id="page_name" type="text" v-model="form.page_name" required />
                                     <p v-if="form.errors.page_name" class="text-red-600 text-sm">{{ form.errors.page_name }}</p>
                                 </div>
@@ -188,31 +189,31 @@ const page = usePage();
                 <!-- HERO -->
                 <fieldset class="border border-gray-300 dark:border-gray-600 rounded mb-6 overflow-hidden transition-all">
                     <legend class="mx-10 px-2 py-2 cursor-pointer text-lg" @click="toggleSection('hero')">
-                        Entête
+                        {{ $t('Entête') }}
                     </legend>
                     <Transition name="accordion">
                         <div v-show="openSection === 'hero'" class="p-4 space-y-4">
 
                             <div>
-                                <Label for="hero_subtitle">Surtitre</Label>
+                                <Label for="hero_subtitle">{{ $t('Surtitre') }}</Label>
                                 <Input id="hero_subtitle" type="text" v-model="form.hero_subtitle" required />
                                 <p v-if="form.errors.hero_subtitle" class="text-red-600 text-sm">{{ form.errors.hero_subtitle }}</p>
                             </div>
 
                             <div>
-                                <Label for="hero_title">Titre</Label>
+                                <Label for="hero_title">{{ $t('Titre') }}</Label>
                                 <Input id="hero_title" type="text" v-model="form.hero_title" required />
                                 <p v-if="form.errors.hero_title" class="text-red-600 text-sm">{{ form.errors.hero_title }}</p>
                             </div>
 
                             <div>
-                                <Label for="hero_description">Texte</Label>
+                                <Label for="hero_description">{{ $t('Texte') }}</Label>
                                 <QuillEditor theme="snow" id="hero_description" v-model:content="form.hero_description" contentType="html" class="custom-quill-style" required />
                                 <p v-if="form.errors.hero_description" class="text-red-600 text-sm">{{ form.errors.hero_description }}</p>
                             </div>
 
                             <div>
-                                <Label for="hero_image">Image</Label>
+                                <Label for="hero_image">{{ $t('Image') }}</Label>
                                 <input id="hero_image" type="file" accept="image/*" @change="handleHeroFileChange" class="block w-full text-sm text-gray-500
                                                    file:mr-4 file:py-2 file:px-4
                                                    file:rounded-md file:border-0
@@ -228,19 +229,19 @@ const page = usePage();
                 <!-- Content -->
                 <fieldset class="border border-gray-300 dark:border-gray-600 rounded mb-6 overflow-hidden transition-all">
                     <legend class="mx-10 px-2 py-2 cursor-pointer text-lg" @click="toggleSection('content')">
-                        Contenu
+                        {{ $t('Contenu') }}
                     </legend>
                     <Transition name="accordion">
                         <div v-show="openSection === 'content'" class="p-4 space-y-4">
 
                             <div>
-                                <Label for="content_text">Texte</Label>
+                                <Label for="content_text">{{ $t('Texte') }}</Label>
                                 <QuillEditor theme="snow" id="content_text" v-model:content="form.content_text" contentType="html" class="custom-quill-style" />
                                 <p v-if="form.errors.content_text" class="text-red-600 text-sm">{{ form.errors.content_text }}</p>
                             </div>
 
                             <div>
-                                <Label for="content_image">Image</Label>
+                                <Label for="content_image">{{ $t('Image') }}</Label>
                                 <input id="content_image" type="file" accept="image/*" @change="handleFileChange" class="block w-full text-sm text-gray-500
                                                    file:mr-4 file:py-2 file:px-4
                                                    file:rounded-md file:border-0
@@ -255,38 +256,38 @@ const page = usePage();
 
                 <fieldset class="border border-gray-300 dark:border-gray-600 rounded mb-6 overflow-hidden transition-all">
                     <legend class="mx-10 px-2 py-2 cursor-pointer text-lg" @click="toggleSection('seo')">
-                        SEO
+                        {{ $t('SEO') }}
                     </legend>
                     <Transition name="accordion">
                         <div v-show="openSection === 'seo'" class="p-4 space-y-4">
                             <div>
 
                                 <div>
-                                    <Label for="seo_description">Description</Label>
+                                    <Label for="seo_description">{{ $t('Description') }}</Label>
                                     <Input id="seo_description" type="text" v-model="form.seo_description" />
                                     <p v-if="form.errors.seo_description" class="text-red-600 text-sm">{{ form.errors.seo_description }}</p>
                                 </div>
 
                                 <div>
-                                    <Label for="seo_og_title">Facebook - titre</Label>
+                                    <Label for="seo_og_title">{{ $t('Facebook - titre') }}</Label>
                                     <Input id="seo_og_title" type="text" v-model="form.seo_og_title" />
                                     <p v-if="form.errors.seo_og_title" class="text-red-600 text-sm">{{ form.errors.seo_og_title }}</p>
                                 </div>
 
                                 <div>
-                                    <Label for="seo_og_description">Facebook - description</Label>
+                                    <Label for="seo_og_description">{{ $t('Facebook - description') }}</Label>
                                     <Input id="seo_og_description" type="text" v-model="form.seo_og_description" />
                                     <p v-if="form.errors.seo_og_description" class="text-red-600 text-sm">{{ form.errors.seo_og_description }}</p>
                                 </div>
 
                                 <div>
-                                    <Label for="seo_twitter_title">Twitter - titre</Label>
+                                    <Label for="seo_twitter_title">{{ $t('Twitter - titre') }}</Label>
                                     <Input id="seo_twitter_title" type="text" v-model="form.seo_twitter_title" />
                                     <p v-if="form.errors.seo_twitter_title" class="text-red-600 text-sm">{{ form.errors.seo_twitter_title }}</p>
                                 </div>
 
                                 <div>
-                                    <Label for="seo_twitter_description">Twitter - description</Label>
+                                    <Label for="seo_twitter_description">{{ $t('Twitter - description') }}</Label>
                                     <Input id="seo_twitter_description" type="text" v-model="form.seo_twitter_description" />
                                     <p v-if="form.errors.seo_twitter_description" class="text-red-600 text-sm">{{ form.errors.seo_twitter_description }}</p>
                                 </div>
@@ -298,7 +299,7 @@ const page = usePage();
 
                 <div class="mt-6">
                     <Button type="submit" :disabled="form.processing">
-                                {{ isEditMode ? 'Mettre à jour' : 'Créer' }}
+                                {{ isEditMode ? $t('Mettre à jour') : $t('Créer') }}
                             </Button>
                 </div>
             </div>
@@ -307,27 +308,27 @@ const page = usePage();
             <div class="w-full lg:w-1/4">
 
                 <div v-if="imageHeroPreview" class="mb-4 border rounded-lg p-4 bg-gray-50 dark:bg-gray-700">
-                    <p class="text-sm text-gray-500 dark:text-gray-300 mb-2">Nouvelle image (hero) :</p>
-                    <img :src="imageHeroPreview" alt="Aperçu" class="w-full rounded-md shadow border mb-2" />
-                    <Button type="button" variant="destructive" @click="handleHeroRemoveImage">Supprimer l'image</Button>
+                    <p class="text-sm text-gray-500 dark:text-gray-300 mb-2">{{ $t('Nouvelle image (hero) :') }}</p>
+                    <img :src="imageHeroPreview" :alt="$t('Aperçu')" class="w-full rounded-md shadow border mb-2" />
+                    <Button type="button" variant="destructive" @click="handleHeroRemoveImage">{{ $t('Supprimer l\'image') }}</Button>
                 </div>
 
                 <div v-else-if="hasExistingHeroImage && props.page?.hero_image" class="border rounded-lg p-4 bg-gray-50 dark:bg-gray-700">
-                    <p class="text-sm text-gray-500 dark:text-gray-300 mb-2">Image actuelle (hero) :</p>
-                    <img :src="`${appUrl}/uploads-ovh/${props.page?.hero_image.split('/').pop()}`" alt="Image actuelle" class="w-full rounded-md shadow border mb-2" />
-                    <Button type="button" variant="destructive" @click="handleHeroRemoveImage">Supprimer l'image</Button>
+                    <p class="text-sm text-gray-500 dark:text-gray-300 mb-2">{{ $t('Image actuelle (hero) :') }}</p>
+                    <img :src="`${appUrl}/uploads-ovh/${props.page?.hero_image.split('/').pop()}`" :alt="$t('Image actuelle')" class="w-full rounded-md shadow border mb-2" />
+                    <Button type="button" variant="destructive" @click="handleHeroRemoveImage">{{ $t('Supprimer l\'image') }}</Button>
                 </div>
 
                 <div v-if="imagePreview" class="mb-4 border rounded-lg p-4 bg-gray-50 dark:bg-gray-700">
-                    <p class="text-sm text-gray-500 dark:text-gray-300 mb-2">Nouvelle image (contenu) :</p>
-                    <img :src="imagePreview" alt="Aperçu" class="w-full rounded-md shadow border mb-2" />
-                    <Button type="button" variant="destructive" @click="handleRemoveImage">Supprimer l'image</Button>
+                    <p class="text-sm text-gray-500 dark:text-gray-300 mb-2">{{ $t('Nouvelle image (contenu) :') }}</p>
+                    <img :src="imagePreview" :alt="$t('Aperçu')" class="w-full rounded-md shadow border mb-2" />
+                    <Button type="button" variant="destructive" @click="handleRemoveImage">{{ $t('Supprimer l\'image') }}</Button>
                 </div>
 
                 <div v-else-if="hasExistingImage && props.page?.content_image" class="border rounded-lg p-4 bg-gray-50 dark:bg-gray-700">
-                    <p class="text-sm text-gray-500 dark:text-gray-300 mb-2">Image actuelle (contenu) :</p>
-                    <img :src="`${appUrl}/uploads-ovh/${props.page?.content_image.split('/').pop()}`" alt="Image actuelle" class="w-full rounded-md shadow border mb-2" />
-                    <Button type="button" variant="destructive" @click="handleRemoveImage">Supprimer l'image</Button>
+                    <p class="text-sm text-gray-500 dark:text-gray-300 mb-2">{{ $t('Image actuelle (contenu) :') }}</p>
+                    <img :src="`${appUrl}/uploads-ovh/${props.page?.content_image.split('/').pop()}`" :alt="$t('Image actuelle')" class="w-full rounded-md shadow border mb-2" />
+                    <Button type="button" variant="destructive" @click="handleRemoveImage">{{ $t('Supprimer l\'image') }}</Button>
                 </div>
             </div>
         </form>

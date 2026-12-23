@@ -176,15 +176,15 @@ const submit = async () => {
 
 <template>
     <section id="meets" v-if="props.readyToLoad && props.meetings?.length" class="bg-[#0a192f] px-6 py-20 text-[#ccd6f6]" data-aos="fade-bottom">
-        <h2 class="mb-10 inline-block border-b-2 border-green-400 text-3xl font-bold">Prendre rendez-vous</h2>
+        <h2 class="mb-10 inline-block border-b-2 border-green-400 text-3xl font-bold">{{ $t('Prendre rendez-vous') }}</h2>
 
         <!-- L'utilisateur a déjà rendez-vous prochainement, il ne peut pas en programer un autre -->
         <template v-if="props.usermeet">
             <h3 class="mb-2 flex w-full justify-center text-lg">
-                Bonjour&nbsp;<span class="font-semibold">{{ props.googleauth?.google_name }}</span
+                {{ $t('Bonjour') }}<span class="font-semibold">{{ props.googleauth?.google_name }}</span
                 >,<br />
             </h3>
-            <p class="mb-2 flex w-full justify-center">Nous avons déjà une rencontre programmée.</p>
+            <p class="mb-2 flex w-full justify-center">{{ $t('Nous avons déjà une rencontre programmée.') }}</p>
             <p class="flex w-full justify-center pb-10 pt-10"><CalendarCheck2 :size="40" /></p>
             <p class="flex w-full flex-col items-center gap-2 text-white">
                 <span v-if="props.usermeet.start_datetime" class="flex items-center justify-center gap-2">
@@ -241,7 +241,7 @@ const submit = async () => {
                         :href="failureMeetingLink"
                         class="rounded border border-green-400 bg-[#0a192f] px-4 py-2 text-white transition-all duration-200 hover:bg-green-800"
                     >
-                        S'identifier avec Google
+                        {{ $t('S\'identifier avec Google') }}
                     </a>
                 </div>
             </div>
@@ -261,7 +261,7 @@ const submit = async () => {
                 <template v-if="props.googleauth">
                     <!-- Créneaux -->
                     <div ref="timeslotContainer" class="w-full">
-                        <h3 class="mb-2 text-lg font-semibold" v-if="selectedDate">Plages horaire disponibles :</h3>
+                        <h3 class="mb-2 text-lg font-semibold" v-if="selectedDate">{{ $t('Plages horaire disponibles :') }}</h3>
                         <div v-if="timeslots.length" class="flex flex-wrap gap-2">
                             <button
                                 v-for="slot in timeslots"
@@ -281,12 +281,12 @@ const submit = async () => {
                         </div>
 
                         <!-- Aucune plage horaire n'est disponible -->
-                        <p v-else-if="selectedDate" class="text-gray-400">Aucune plage horaire disponible pour cette date.</p>
+                        <p v-else-if="selectedDate" class="text-gray-400">{{ $t('Aucune plage horaire disponible pour cette date.') }}</p>
 
                         <!-- L'utilisateur est connecté et peut choisir une plage horaire -->
                         <template v-else>
-                            <h3 class="mb-2 text-lg font-semibold">{{ props.googleauth?.google_email }} est identifié.</h3>
-                            <p class="text-gray-400">Choisir une date dans le calendrier.</p>
+                            <h3 class="mb-2 text-lg font-semibold">{{ $t(':google_email est identifié.', { google_email: props.googleauth?.google_email }) }}</h3>
+                            <p class="text-gray-400">{{ $t('Choisir une date dans le calendrier.') }}</p>
                         </template>
                     </div>
 
@@ -312,7 +312,7 @@ const submit = async () => {
                                 type="text"
                                 required
                                 v-model="form.summary"
-                                placeholder="Objet de la rencontre"
+                                :placeholder="$t('Objet de la rencontre')"
                                 class="gsap-hover w-full rounded border border-[#64ffda] bg-[#0a192f] p-2 text-white"
                             />
                             <InputError :message="form.errors.summary" />
@@ -324,25 +324,25 @@ const submit = async () => {
                             :disabled="form.processing"
                         >
                             <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
-                            <span v-else>Envoyer</span>
+                            <span v-else>{{ $t('Envoyer') }}</span>
                         </Button>
                     </form>
                 </template>
 
                 <template v-else>
-                    <h3 class="mb-2 text-lg font-semibold">Envie de faire connaissance ?</h3>
+                    <h3 class="mb-2 text-lg font-semibold">{{ $t('Envie de faire connaissance ?') }}</h3>
                     <p>
-                        Utilisez le calendrier pour planifier une rencontre.<br />
-                        Une seule plage horaire peut être réservée par personne.<br />
-                        L’identification via Google est requise.<br />
-                        Une invitation Google Meet vous sera automatiquement envoyée avec le lien de connexion pour le jour et l’heure choisis.
+                        {{ $t('Utilisez le calendrier pour planifier une rencontre.') }}<br />
+                        {{ $t('Une seule plage horaire peut être réservée par personne.') }}<br />
+                        {{ $t('L’identification via Google est requise.') }}<br />
+                        {{ $t('Une invitation Google Meet vous sera automatiquement envoyée avec le lien de connexion pour le jour et l’heure choisis.') }}
                     </p>
-                    <p class="italic">Les horaires affichés sont ceux du fuseau de Montréal.<br />&nbsp;</p>
+                    <p class="italic">{{ $t('Les horaires affichés sont ceux du fuseau de Montréal.') }}<br />&nbsp;</p>
                     <a
                         :href="googleauthurl"
                         class="rounded border border-green-400 bg-[#0a192f] px-4 py-2 text-white transition-all duration-200 hover:bg-green-800"
                     >
-                        S'identifier avec Google
+                        {{ $t('S\'identifier avec Google') }}
                     </a>
                 </template>
             </div>

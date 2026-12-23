@@ -10,6 +10,7 @@ import AlertBanner from './components/AlertBanner.vue';
 import { ZiggyVue } from 'ziggy-js';
 
 import { initializeTheme } from './composables/useAppearance';
+import { currentHtmlLang, trans, transChoice } from './composables/useTrans';
 import Toast from 'vue-toastification';
 import 'vue-toastification/dist/index.css';
 import AOS from 'aos';
@@ -45,6 +46,11 @@ createInertiaApp({
                 timeout: 5000
             })
             .use(VCalendar, {});
+
+        // Traduction de l'interface : $t('Texte source') dans les gabarits
+        app.config.globalProperties.$t = trans;
+        app.config.globalProperties.$tc = transChoice;
+        app.config.globalProperties.$htmlLang = currentHtmlLang;
 
         Sentry.init({
             app,

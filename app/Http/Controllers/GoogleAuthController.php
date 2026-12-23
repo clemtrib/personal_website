@@ -105,7 +105,7 @@ class GoogleAuthController extends Controller
     private function handleCrmCallback(Request $request)
     {
         if (!$request->has('code')) {
-            return redirect()->route('login')->with('error', 'Erreur de connexion avec Google.');
+            return redirect()->route('login')->with('error', __('Erreur de connexion avec Google.'));
         }
 
         $client = new Google_Client();

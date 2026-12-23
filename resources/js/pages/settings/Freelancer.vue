@@ -14,6 +14,7 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { type BreadcrumbItem } from '@/types';
 
+import { trans as t } from '@/composables/useTrans';
 interface Props {
     status?: string;
     slug?: string | null;
@@ -35,7 +36,7 @@ interface Props {
 const props = defineProps<Props>();
 
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Répertoire freelance', href: '/settings/freelancer' },
+    { title: t('Répertoire freelance'), href: '/settings/freelancer' },
 ];
 
 const form = useForm({
@@ -76,7 +77,7 @@ function submitPhoto() {
 }
 
 function deletePhoto() {
-    if (!confirm('Supprimer la photo de profil ?')) return;
+    if (!confirm(t('Supprimer la photo de profil ?'))) return;
     deletePhotoForm.delete(route('freelancer.photo.delete'), {
         onSuccess: () => { photoPreview.value = null; },
     });
@@ -85,27 +86,27 @@ function deletePhoto() {
 
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
-        <Head title="Répertoire freelance" />
+        <Head :title="$t('Répertoire freelance')" />
 
         <SettingsLayout>
             <HeadingSmall
-                title="Répertoire de travailleurs autonomes"
-                description="Renseignez ces informations et activez la visibilité pour apparaître dans le répertoire public de freelancers."
+                :title="$t('Répertoire de travailleurs autonomes')"
+                :description="$t('Renseignez ces informations et activez la visibilité pour apparaître dans le répertoire public de freelancers.')"
             />
 
             <!-- Photo de profil -->
             <div class="mt-6 rounded-xl border p-5">
-                <h3 class="mb-4 text-sm font-semibold">Photo de profil</h3>
+                <h3 class="mb-4 text-sm font-semibold">{{ $t('Photo de profil') }}</h3>
                 <div class="flex items-center gap-5">
                     <div class="flex h-20 w-20 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10">
-                        <img v-if="photoPreview" :src="photoPreview" alt="Photo de profil" class="h-full w-full object-cover" />
+                        <img v-if="photoPreview" :src="photoPreview" :alt="$t('Photo de profil')" class="h-full w-full object-cover" />
                         <span v-else class="text-2xl font-bold text-primary">?</span>
                     </div>
                     <div class="flex flex-col gap-2">
                         <input ref="photoInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" @change="onPhotoSelected" />
                         <div class="flex gap-2">
                             <Button type="button" variant="outline" size="sm" @click="photoInput?.click()">
-                                Choisir une photo
+                                {{ $t('Choisir une photo') }}
                             </Button>
                             <Button
                                 v-if="photoForm.photo"
@@ -114,7 +115,7 @@ function deletePhoto() {
                                 :disabled="photoForm.processing"
                                 @click="submitPhoto"
                             >
-                                {{ photoForm.processing ? 'Envoi…' : 'Enregistrer la photo' }}
+                                {{ photoForm.processing ? $t('Envoi…') : $t('Enregistrer la photo') }}
                             </Button>
                             <Button
                                 v-if="photoPreview && !photoForm.photo"
@@ -124,10 +125,10 @@ function deletePhoto() {
                                 :disabled="deletePhotoForm.processing"
                                 @click="deletePhoto"
                             >
-                                Supprimer
+                                {{ $t('Supprimer') }}
                             </Button>
                         </div>
-                        <p class="text-xs text-muted-foreground">JPG, PNG ou WebP · max 2 Mo</p>
+                        <p class="text-xs text-muted-foreground">{{ $t('JPG, PNG ou WebP · max 2 Mo') }}</p>
                     </div>
                 </div>
             </div>
@@ -136,72 +137,72 @@ function deletePhoto() {
 
                 <!-- Identité -->
                 <div class="grid gap-2">
-                    <Label for="slug">Identifiant public (slug)</Label>
-                    <Input id="slug" v-model="form.slug" placeholder="ex. jean-dupont" autocomplete="off" />
+                    <Label for="slug">{{ $t('Identifiant public (slug)') }}</Label>
+                    <Input id="slug" v-model="form.slug" :placeholder="$t('ex. jean-dupont')" autocomplete="off" />
                     <p class="text-xs text-muted-foreground">
-                        URL de votre profil : /freelancers/<strong>{{ form.slug || 'votre-slug' }}</strong>
+                        {{ $t('URL de votre profil : /freelancers/') }}<strong>{{ form.slug || 'votre-slug' }}</strong>
                     </p>
                     <InputError :message="form.errors.slug" />
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="headline">Titre professionnel</Label>
-                    <Input id="headline" v-model="form.headline" placeholder="ex. Développeur web fullstack" autocomplete="off" />
+                    <Label for="headline">{{ $t('Titre professionnel') }}</Label>
+                    <Input id="headline" v-model="form.headline" :placeholder="$t('ex. Développeur web fullstack')" autocomplete="off" />
                     <InputError :message="form.errors.headline" />
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="freelancer_location">Ville / Région</Label>
-                    <Input id="freelancer_location" v-model="form.freelancer_location" placeholder="ex. Montréal, QC" autocomplete="off" />
+                    <Label for="freelancer_location">{{ $t('Ville / Région') }}</Label>
+                    <Input id="freelancer_location" v-model="form.freelancer_location" :placeholder="$t('ex. Montréal, QC')" autocomplete="off" />
                     <InputError :message="form.errors.freelancer_location" />
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="bio">Présentation</Label>
+                    <Label for="bio">{{ $t('Présentation') }}</Label>
                     <textarea
                         id="bio"
                         class="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                         v-model="form.bio"
                         rows="4"
-                        placeholder="Décrivez votre activité, vos expertises, votre approche..."
+                        :placeholder="$t('Décrivez votre activité, vos expertises, votre approche...')"
                     />
                     <InputError :message="form.errors.bio" />
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="hourly_rate_min">Taux horaire minimum ($/h)</Label>
+                    <Label for="hourly_rate_min">{{ $t('Taux horaire minimum ($/h)') }}</Label>
                     <Input
                         id="hourly_rate_min"
                         type="number"
                         min="0"
                         v-model.number="form.hourly_rate_min"
-                        placeholder="ex. 80"
+                        :placeholder="$t('ex. 80')"
                         class="w-40"
                     />
                     <p v-if="form.hourly_rate_min" class="text-xs text-muted-foreground">
-                        Affiché : <strong>À partir de {{ form.hourly_rate_min }} $ / heure</strong>
+                        {{ $t('Affiché :') }} <strong>{{ $t('À partir de :hourly_rate_min $ / heure', { hourly_rate_min: form.hourly_rate_min }) }}</strong>
                     </p>
                     <InputError :message="form.errors.hourly_rate_min" />
                 </div>
 
                 <!-- Contact -->
                 <div class="rounded-xl border p-5 space-y-4">
-                    <h3 class="text-sm font-semibold">Informations de contact <span class="text-xs font-normal text-muted-foreground">(optionnelles)</span></h3>
+                    <h3 class="text-sm font-semibold">{{ $t('Informations de contact') }} <span class="text-xs font-normal text-muted-foreground">{{ $t('(optionnelles)') }}</span></h3>
 
                     <div class="grid gap-2">
-                        <Label for="public_email">Courriel public</Label>
-                        <Input id="public_email" type="email" v-model="form.public_email" placeholder="ex. jean@example.com" autocomplete="off" />
+                        <Label for="public_email">{{ $t('Courriel public') }}</Label>
+                        <Input id="public_email" type="email" v-model="form.public_email" :placeholder="$t('ex. jean@example.com')" autocomplete="off" />
                         <InputError :message="form.errors.public_email" />
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="public_phone">Téléphone</Label>
-                        <Input id="public_phone" v-model="form.public_phone" placeholder="ex. +1 514 000-0000" autocomplete="off" />
+                        <Label for="public_phone">{{ $t('Téléphone') }}</Label>
+                        <Input id="public_phone" v-model="form.public_phone" :placeholder="$t('ex. +1 514 000-0000')" autocomplete="off" />
                         <InputError :message="form.errors.public_phone" />
                     </div>
 
                     <div class="grid gap-2">
-                        <Label for="public_website">Site web</Label>
+                        <Label for="public_website">{{ $t('Site web') }}</Label>
                         <Input id="public_website" v-model="form.public_website" placeholder="https://monsite.com" autocomplete="off" />
                         <InputError :message="form.errors.public_website" />
                     </div>
@@ -215,7 +216,7 @@ function deletePhoto() {
 
                 <!-- Sections enrichies -->
                 <div class="grid gap-2">
-                    <Label>Formation <span class="text-xs text-muted-foreground">(facultatif)</span></Label>
+                    <Label>{{ $t('Formation') }} <span class="text-xs text-muted-foreground">{{ $t('(facultatif)') }}</span></Label>
                     <QuillEditor
                         theme="snow"
                         v-model:content="form.profile_formation"
@@ -226,7 +227,7 @@ function deletePhoto() {
                 </div>
 
                 <div class="grid gap-2">
-                    <Label>Compétences <span class="text-xs text-muted-foreground">(facultatif)</span></Label>
+                    <Label>{{ $t('Compétences') }} <span class="text-xs text-muted-foreground">{{ $t('(facultatif)') }}</span></Label>
                     <QuillEditor
                         theme="snow"
                         v-model:content="form.profile_competences"
@@ -237,7 +238,7 @@ function deletePhoto() {
                 </div>
 
                 <div class="grid gap-2">
-                    <Label>Expériences <span class="text-xs text-muted-foreground">(facultatif)</span></Label>
+                    <Label>{{ $t('Expériences') }} <span class="text-xs text-muted-foreground">{{ $t('(facultatif)') }}</span></Label>
                     <QuillEditor
                         theme="snow"
                         v-model:content="form.profile_experiences"
@@ -254,11 +255,11 @@ function deletePhoto() {
                         class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
                         v-model="form.profile_visible"
                     />
-                    <Label for="profile_visible">Afficher mon profil dans le répertoire public</Label>
+                    <Label for="profile_visible">{{ $t('Afficher mon profil dans le répertoire public') }}</Label>
                 </div>
 
                 <div class="flex items-center gap-4">
-                    <Button :disabled="form.processing">Enregistrer</Button>
+                    <Button :disabled="form.processing">{{ $t('Enregistrer') }}</Button>
                     <TransitionRoot
                         :show="form.recentlySuccessful"
                         enter="transition ease-in-out"
@@ -266,7 +267,7 @@ function deletePhoto() {
                         leave="transition ease-in-out"
                         leave-to="opacity-0"
                     >
-                        <p class="text-sm text-neutral-600">Enregistré.</p>
+                        <p class="text-sm text-neutral-600">{{ $t('Enregistré.') }}</p>
                     </TransitionRoot>
                 </div>
             </form>

@@ -13,12 +13,16 @@ class SupportMessageMailable extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public function __construct(public SupportMessage $support) {}
+    public function __construct(public SupportMessage $support)
+    {
+        // Notification à l'admin : langue par défaut de la plateforme
+        $this->locale(app(\App\Services\Locales::class)->defaultCode());
+    }
 
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '[Support] ' . $this->support->subject,
+            subject: __('[Support] :subject', ['subject' => $this->support->subject]),
             replyTo: [$this->support->email],
         );
     }

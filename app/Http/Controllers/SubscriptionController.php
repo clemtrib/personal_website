@@ -138,12 +138,12 @@ class SubscriptionController extends Controller
         $subscription = $user->subscription('default');
 
         if (!$subscription || $subscription->canceled()) {
-            return back()->withErrors(['subscription' => 'Aucun abonnement actif à annuler.']);
+            return back()->withErrors(['subscription' => __('Aucun abonnement actif à annuler.')]);
         }
 
         $subscription->cancel();
 
-        return back()->with('flash.success_message', 'Abonnement annulé — accès maintenu jusqu\'à la fin de la période payée.');
+        return back()->with('flash.success_message', __('Abonnement annulé — accès maintenu jusqu\'à la fin de la période payée.'));
     }
 
     /**

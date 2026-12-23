@@ -75,14 +75,14 @@ const page = usePage();
 
 <template>
     <Toast :flash="page.props.flash" />
-    <Head title="Nouvelle facture" />
+    <Head :title="$t('Nouvelle facture')" />
 
     <div class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
         <form @submit.prevent="onSubmit">
 
             <!-- Période de facturation -->
             <div class="mb-4">
-                <Label for="date_range" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Période de facturation</Label>
+                <Label for="date_range" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Période de facturation') }}</Label>
                 <DateRangeInput
                     id="date_range"
                     type="text"
@@ -97,29 +97,29 @@ const page = usePage();
 
             <!-- Client -->
             <div class="mb-6">
-                <Label for="customer_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Client</Label>
+                <Label for="customer_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Client') }}</Label>
                 <select
                     id="customer_id"
                     required
                     v-model="form.customer_id"
                     class="mt-1 block h-[42px] w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                 >
-                    <option :value="null" disabled>Sélectionner un client</option>
+                    <option :value="null" disabled>{{ $t('Sélectionner un client') }}</option>
                     <option v-for="customer in customers" :key="customer.id" :value="customer.id">{{ customer.name }}</option>
                 </select>
             </div>
 
             <!-- Lignes de facturation -->
             <div class="mb-2">
-                <Label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Lignes de facturation</Label>
+                <Label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Lignes de facturation') }}</Label>
             </div>
 
             <!-- En-tête colonnes -->
             <div class="mb-1 hidden grid-cols-[1fr_100px_120px_90px_32px] gap-2 text-xs font-medium text-gray-500 dark:text-gray-400 sm:grid">
-                <span>Libellé</span>
-                <span>Quantité</span>
-                <span>Taux ($/unité)</span>
-                <span class="text-right">Sous-total</span>
+                <span>{{ $t('Libellé') }}</span>
+                <span>{{ $t('Quantité') }}</span>
+                <span>{{ $t('Taux ($/unité)') }}</span>
+                <span class="text-right">{{ $t('Sous-total') }}</span>
                 <span></span>
             </div>
 
@@ -127,7 +127,7 @@ const page = usePage();
                 <!-- Libellé -->
                 <div>
                     <Input
-                        :placeholder="index === 0 ? (default_label || 'Libellé du produit / service') : 'Libellé du produit / service'"
+                        :placeholder="index === 0 ? (default_label || $t('Libellé du produit / service')) : $t('Libellé du produit / service')"
                         v-model="line.label"
                         required
                         class="w-full text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
@@ -143,7 +143,7 @@ const page = usePage();
                         type="number"
                         min="0"
                         step="0.5"
-                        placeholder="ex. 8"
+                        :placeholder="$t('ex. 8')"
                         v-model.number="line.quantity"
                         required
                         class="w-full text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
@@ -159,7 +159,7 @@ const page = usePage();
                         type="number"
                         min="0"
                         step="0.25"
-                        :placeholder="selectedCustomer?.tjm ? `${selectedCustomer.tjm} $` : 'ex. 95'"
+                        :placeholder="selectedCustomer?.tjm ? `${selectedCustomer.tjm} $` : $t('ex. 95')"
                         v-model.number="line.rate"
                         required
                         class="w-full text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
@@ -181,7 +181,7 @@ const page = usePage();
                     :disabled="form.lines.length === 1"
                     class="flex items-center justify-center rounded-md p-1 text-gray-400 hover:text-red-500 disabled:opacity-30"
                     @click="removeLine(index)"
-                    title="Supprimer cette ligne"
+                    :title="$t('Supprimer cette ligne')"
                 >
                     <Trash2 class="h-4 w-4" />
                 </button>
@@ -194,15 +194,15 @@ const page = usePage();
                 @click="addLine"
             >
                 <Plus class="h-4 w-4" />
-                Ajouter une ligne
+                {{ $t('Ajouter une ligne') }}
             </button>
 
             <!-- Sous-total estimé -->
             <div v-if="subtotal" class="mb-6 rounded-lg border border-blue-100 bg-blue-50 px-4 py-3 text-sm dark:border-blue-800 dark:bg-blue-900/20">
-                <span class="text-gray-600 dark:text-gray-300">Sous-total estimé : </span>
+                <span class="text-gray-600 dark:text-gray-300">{{ $t('Sous-total estimé :') }} </span>
                 <strong class="text-gray-900 dark:text-white">{{ subtotal }} $</strong>
                 <span v-if="selectedCustomer?.tjm" class="ml-2 text-xs text-gray-400">
-                    — taux client : {{ selectedCustomer.tjm }} $/h
+                    {{ $t('— taux client : :tjm $/h', { tjm: selectedCustomer.tjm }) }}
                 </span>
             </div>
 
@@ -210,7 +210,7 @@ const page = usePage();
             <div class="mt-2">
                 <Button type="submit" class="w-full" :disabled="form.processing">
                     <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
-                    Créer la facture
+                    {{ $t('Créer la facture') }}
                 </Button>
             </div>
         </form>

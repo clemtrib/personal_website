@@ -49,7 +49,7 @@ const openDeleteModal = (id: number) => {
 <template>
     <div class="relative h-full w-full">
         <div class="relative z-10 p-4">
-            <h2 class="mb-4 text-2xl font-bold">Rencontres</h2>
+            <h2 class="mb-4 text-2xl font-bold">{{ $t('Rencontres') }}</h2>
 
             <ScheduleXCalendar :calendar-app="calendarApp">
                 <template #timeGridEvent="{ calendarEvent }">

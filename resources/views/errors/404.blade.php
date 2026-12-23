@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 — Page introuvable · {{ config('site.saas_name') }}</title>
+    <title>404 — {{ __('Page introuvable') }} · {{ config('site.saas_name') }}</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f172a; color: #f1f5f9; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
@@ -30,13 +30,13 @@
             <span>{{ config('site.saas_name') }}</span>
         </a>
         <div class="code">404</div>
-        <h1>Page introuvable</h1>
-        <p>La page que vous cherchez n'existe pas ou a été déplacée.</p>
-        <a href="/" class="btn">Retour à l'accueil</a>
+        <h1>{{ __('Page introuvable') }}</h1>
+        <p>{{ __('La page que vous cherchez n\'existe pas ou a été déplacée.') }}</p>
+        <a href="/" class="btn">{{ __('Retour à l\'accueil') }}</a>
         <div class="links">
-            <a href="/login">Connexion</a>
-            <a href="/conditions-utilisation">CGU</a>
-            <a href="/politique-confidentialite">Confidentialité</a>
+            <a href="/login">{{ __('Connexion') }}</a>
+            <a href="/conditions-utilisation">{{ __('CGU') }}</a>
+            <a href="/politique-confidentialite">{{ __('Confidentialité') }}</a>
         </div>
     </div>
 </body>

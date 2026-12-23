@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Bill;
+use App\Services\Locales;
 use Illuminate\Mail\Mailable;
 
 class BillReminderMailable extends Mailable
@@ -13,20 +14,19 @@ class BillReminderMailable extends Mailable
         public int $reminderNumber,
         public string $language,
         public string $reminderMessage,
-    ) {}
+    ) {
+        // Langue de communication du client (fr_CA, en_CA…) : sujet et gabarit rendus dans cette langue
+        $this->locale($language);
+    }
 
     public function build()
     {
-        $subject = $this->language === 'en'
-            ? sprintf('Payment reminder — Invoice #%d', $this->bill->id)
-            : sprintf('Rappel de paiement — Facture #%d', $this->bill->id);
-
-        return $this->subject($subject)
-            ->view("email.bill_reminder_{$this->language}")
+        return $this->subject(__('Rappel de paiement — Facture #:id', ['id' => $this->bill->id]))
+            ->view('email.bill_reminder')
             ->with([
                 'name'            => $this->bill->customer_name,
                 'billId'          => $this->bill->id,
-                'total'           => number_format($this->bill->total, 2),
+                'total'           => Locales::money($this->bill->total),
                 'paymentLink'     => $this->bill->stripe_payment_link,
                 'providerName'    => $this->bill->provider_name,
                 'reminderMessage' => $this->reminderMessage,

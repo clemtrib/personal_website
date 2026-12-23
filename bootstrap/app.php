@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\SetLocale;
 use App\Providers\FlashServiceProvider;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -18,10 +19,18 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->web(append: [
+            SetLocale::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
             StartSession::class,
             ShareErrorsFromSession::class,
+        ]);
+        $middleware->api(append: [
+            SetLocale::class,
+        ]);
+        // Cookie de langue lisible et modifiable côté client (sélecteur de langue)
+        $middleware->encryptCookies(except: [
+            SetLocale::COOKIE,
         ]);
         $middleware->validateCsrfTokens(except: [
             'api/stripe/*',

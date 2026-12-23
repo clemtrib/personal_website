@@ -8,12 +8,13 @@ import BillsList from '../components/BillsList.vue';
 import DeleteModale from '../components/DeleteModale.vue';
 import Toast from '../components/Toast.vue';
 
+import { trans as t } from '@/composables/useTrans';
 const breadcrumbs: BreadcrumbItem[] = [
     {
         title: 'CRM',
     },
     {
-        title: 'Facturation',
+        title: t('Facturation'),
     },
 ];
 
@@ -53,7 +54,7 @@ onMounted(async () => {
 
 <template>
     <Toast :flash="page.props.flash" />
-    <Head title="Facturation" />
+    <Head :title="$t('Facturation')" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <!-- Contenu principal -->
@@ -61,7 +62,7 @@ onMounted(async () => {
             <div class="relative h-full overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
                 <a :href="route('bills.create')" class="flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent">
                     <component :is="CirclePlus" />
-                    <span>Ajouter</span>
+                    <span>{{ $t('Ajouter') }}</span>
                 </a>
             </div>
         </div>

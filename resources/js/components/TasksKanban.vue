@@ -3,6 +3,7 @@ import { router } from '@inertiajs/vue3';
 import { onMounted, reactive, ref, watch } from 'vue';
 import draggable from 'vuedraggable';
 
+import { trans as t } from '@/composables/useTrans';
 // Types
 interface Task {
     id: number;
@@ -24,10 +25,10 @@ const props = defineProps<Props>();
 
 // Configuration des statuts
 const statuses = [
-    { key: 'pending', label: 'En attente' },
-    { key: 'in_progress', label: 'En cours' },
-    { key: 'completed', label: 'Terminées' },
-    { key: 'cancelled', label: 'Annulées' },
+    { key: 'pending', label: t('En attente') },
+    { key: 'in_progress', label: t('En cours') },
+    { key: 'completed', label: t('Terminées') },
+    { key: 'cancelled', label: t('Annulées') },
 ];
 
 // État réactif
@@ -71,7 +72,7 @@ const updateTaskStatus = async (taskId: number, newStatus: string) => {
                 },
                 onError: (errors) => {
                     console.error('Erreur lors de la mise à jour:', errors);
-                    throw new Error('Échec de la mise à jour');
+                    throw new Error(t('Échec de la mise à jour'));
                 },
             },
         );
@@ -113,7 +114,7 @@ const onColumnChange = async (evt: any, newStatus: string) => {
                 // Remettre le bon statut
                 task.status = oldStatus;
 
-                alert('Erreur lors de la mise à jour du statut');
+                alert(t('Erreur lors de la mise à jour du statut'));
             }
         }
     }
@@ -173,7 +174,7 @@ onMounted(() => {
                             class="mt-2 inline-block text-xs text-blue-600 hover:text-blue-800"
                             @click.stop
                         >
-                            Voir détails →
+                            {{ $t('Voir détails →') }}
                         </a>
                     </div>
                 </template>
@@ -189,8 +190,8 @@ onMounted(() => {
                                 d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a1 1 0 011-1h6a1 1 0 011 1v2M7 7v0"
                             ></path>
                         </svg>
-                        <p class="text-sm">Aucune tâche</p>
-                        <p class="text-xs">Glissez une tâche ici</p>
+                        <p class="text-sm">{{ $t('Aucune tâche') }}</p>
+                        <p class="text-xs">{{ $t('Glissez une tâche ici') }}</p>
                     </div>
                 </template>
             </draggable>

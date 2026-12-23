@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 @php
 use Illuminate\Support\Str;
@@ -47,11 +47,11 @@ use Illuminate\Support\Str;
 
 <body>
     <div class="header">
-        <h2>Facture #{{ $bill->id }}</h2>
+        <h2>{{ __('Facture #:id', ['id' => $bill->id]) }}</h2>
         <p>{{ $bill->bill_date_display }}</p>
     </div>
 
-    <h3>De :</h3>
+    <h3>{{ __('De :') }}</h3>
     <table width="100%" style="margin-bottom: 20px;">
         <tr style="height: 80px;">
             <td style="vertical-align: top; width: 50%;">
@@ -89,7 +89,7 @@ use Illuminate\Support\Str;
         </tr>
     </table>
 
-    <h3>À :</h3>
+    <h3>{{ __('À :') }}</h3>
     <p>
         @if(!empty($bill->customer_name))
         {{ $bill->customer_name }}<br />
@@ -108,13 +108,13 @@ use Illuminate\Support\Str;
         @endif
     </p>
 
-    <h3>Détails</h3>
+    <h3>{{ __('Détails') }}</h3>
     <table id="products">
         <tr>
-            <th>Libellé</th>
-            <th>Quantité</th>
-            <th>Prix unitaire</th>
-            <th>Total</th>
+            <th>{{ __('Libellé') }}</th>
+            <th>{{ __('Quantité') }}</th>
+            <th>{{ __('Prix unitaire') }}</th>
+            <th>{{ __('Total') }}</th>
         </tr>
         @foreach($bill->details as $detail)
         <tr>
@@ -126,25 +126,25 @@ use Illuminate\Support\Str;
         @endforeach
     </table>
 
-    <p>Sous-total : {{ number_format($bill->subtotal, 2) }} $</p>
-    <p>TPS (5%) : {{ $bill->tps !== null ? number_format($bill->tps, 2) . ' $' : 'N/A' }}</p>
-    <p>TVQ (9,975%) : {{ $bill->tvq !== null ? number_format($bill->tvq, 2) . ' $' : 'N/A' }}</p>
-    <h3>Total à payer : {{ number_format($bill->total, 2) }} $</h3>
+    <p>{{ __('Sous-total :') }} {{ number_format($bill->subtotal, 2) }} $</p>
+    <p>{{ __('TPS (5%) :') }} {{ $bill->tps !== null ? number_format($bill->tps, 2) . ' $' : __('N/A') }}</p>
+    <p>{{ __('TVQ (9,975%) :') }} {{ $bill->tvq !== null ? number_format($bill->tvq, 2) . ' $' : __('N/A') }}</p>
+    <h3>{{ __('Total à payer :') }} {{ number_format($bill->total, 2) }} $</h3>
 
     @if(!empty($bill->stripe_payment_link) || !empty($bill->payment_instructions))
     <div class="footer" style="margin-top: 24px; padding-top: 12px; border-top: 1px solid #ccc;">
         @if(!empty($bill->stripe_payment_link))
-        <p><strong>Payer en ligne :</strong> <a href="{{ $bill->stripe_payment_link }}">{{ $bill->stripe_payment_link }}</a></p>
+        <p><strong>{{ __('Payer en ligne :') }}</strong> <a href="{{ $bill->stripe_payment_link }}">{{ $bill->stripe_payment_link }}</a></p>
         @endif
         @if(!empty($bill->payment_instructions))
-        <strong>Instructions de paiement</strong><br />
+        <strong>{{ __('Instructions de paiement') }}</strong><br />
         {!! $bill->payment_instructions !!}
         @endif
     </div>
     @endif
 
     @if($no_taxes)
-    <p class="footer">Non inscrit aux taxes – TPS et TVQ non applicables.</p>
+    <p class="footer">{{ __('Non inscrit aux taxes – TPS et TVQ non applicables.') }}</p>
     @endif
 </body>
 

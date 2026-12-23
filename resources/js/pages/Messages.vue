@@ -6,13 +6,14 @@ import MessagesList from '../components/MessagesList.vue';
 import Toast from '../components/Toast.vue';
 import { computed } from 'vue';
 
+import { trans as t } from '@/composables/useTrans';
 const breadcrumbs: BreadcrumbItem[] = [
     {
-        title: 'CMS',
+        title: t('CMS'),
         href: route('dashboard'),
     },
     {
-        title: 'Messages',
+        title: t('Messages'),
         href: '/dashboard/messages/list',
     }
 ];
@@ -24,7 +25,7 @@ const messages = computed(() => page.props.messages);
 
 <template>
     <Toast :flash="page.props.flash" />
-    <Head title="Messages" />
+    <Head :title="$t('Messages')" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">

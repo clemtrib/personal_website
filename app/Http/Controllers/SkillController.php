@@ -33,7 +33,7 @@ class SkillController extends Controller
         try {
             $skill->save();
             $this->forgetCacheIfAdmin();
-            return to_route('skills', ['json' => false])->with('success', 'Compétence créée avec succès');
+            return to_route('skills', ['json' => false])->with('success', __('Compétence créée avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -52,7 +52,7 @@ class SkillController extends Controller
         try {
             $skill->update($validatedData);
             $this->forgetCacheIfAdmin();
-            return to_route('skills', ['json' => false])->with('success', 'Compétence modifiée avec succès');
+            return to_route('skills', ['json' => false])->with('success', __('Compétence modifiée avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -82,7 +82,7 @@ class SkillController extends Controller
         try {
             $skill->delete();
             $this->forgetCacheIfAdmin();
-            return to_route('skills', ['json' => false])->with('success', 'Compétence supprimée avec succès');
+            return to_route('skills', ['json' => false])->with('success', __('Compétence supprimée avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }

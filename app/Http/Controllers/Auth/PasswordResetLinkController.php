@@ -33,13 +33,13 @@ class PasswordResetLinkController extends Controller
         ]);
 
         if (!$this->verifyCaptcha($request)) {
-            return back()->withErrors(['email' => 'Échec de la vérification reCAPTCHA. Veuillez réessayer.']);
+            return back()->withErrors(['email' => __('Échec de la vérification reCAPTCHA. Veuillez réessayer.')]);
         }
 
         Password::sendResetLink(
             $request->only('email')
         );
 
-        return back()->with('status', __('A reset link will be sent if the account exists.'));
+        return back()->with('status', __('Si un compte correspond à cette adresse, un lien de réinitialisation vous sera envoyé.'));
     }
 }

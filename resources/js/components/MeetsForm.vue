@@ -43,14 +43,14 @@ const page = usePage();
 
 <template>
     <Toast :flash="page.props.flash" />
-    <Head :title="isEditMode ? 'Modifier une plage horaire' : 'Ajouter une plage horaire'" />
+    <Head :title="isEditMode ? $t('Modifier une plage horaire') : $t('Ajouter une plage horaire')" />
 
     <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <form @submit.prevent="onSubmit">
             <!-- Range de date -->
             <div class="mb-4">
                 <Label for="datetime_range" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Plage de dates
+                {{ $t('Plage de dates') }}
                 </Label>
                 <RangeInput id="datetime_range" type="text" required autofocus tabindex="1" v-model="form.datetime_range" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                 />
@@ -59,27 +59,27 @@ const page = usePage();
             <!-- Durée -->
             <div class="mb-4">
                 <Label for="duration" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Durée des rencontres
+                {{ $t('Durée des rencontres') }}
                 </Label>
                 <select id="duration" v-model="form.duration" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white">
-                    <option value="15">15 minutes</option>
-                    <option value="30" selected>30 minutes</option>
-                    <option value="45">45 minutes</option>
-                    <option value="60">60 minutes</option>
+                    <option value="15">{{ $t('15 minutes') }}</option>
+                    <option value="30" selected>{{ $t('30 minutes') }}</option>
+                    <option value="45">{{ $t('45 minutes') }}</option>
+                    <option value="60">{{ $t('60 minutes') }}</option>
                 </select>
             </div>
 
             <!-- Jours disponibles - select multiple -->
             <div class="mb-4">
                 <Label for="days-multiple" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                Jours disponibles
+                {{ $t('Jours disponibles') }}
                 </Label>
                 <select id="days-multiple" v-model="form.days_multiple" multiple class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white h-40">
-                    <option value=1>Lundi</option>
-                    <option value=2>Mardi</option>
-                    <option value=3>Mercredi</option>
-                    <option value=4>Jeudi</option>
-                    <option value=5>Vendredi</option>
+                    <option value=1>{{ $t('Lundi') }}</option>
+                    <option value=2>{{ $t('Mardi') }}</option>
+                    <option value=3>{{ $t('Mercredi') }}</option>
+                    <option value=4>{{ $t('Jeudi') }}</option>
+                    <option value=5>{{ $t('Vendredi') }}</option>
                 </select>
             </div>
 
@@ -87,7 +87,7 @@ const page = usePage();
             <div class="mt-6">
                 <Button type="submit" class="mt-2 w-full" tabindex="5" :disabled="form.processing">
               <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
-              Envoyer
+              {{ $t('Envoyer') }}
             </Button>
             </div>
         </form>

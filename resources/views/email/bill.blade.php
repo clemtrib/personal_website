@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <title>Facture</title>
+    <title>{{ __('Facture') }}</title>
     <style>
         body { font-family: Arial, sans-serif; color: #333; line-height: 1.6; }
         .container { max-width: 600px; margin: 0 auto; padding: 20px; }
@@ -12,22 +12,22 @@
 </head>
 <body>
     <div class="container">
-        <p>Bonjour {{ $name }},</p>
-        <p>Veuillez trouver ci-joint votre facture <strong>#{{ $billId }}</strong> d'un montant de <strong>{{ $total }} $</strong>.</p>
+        <p>{{ __('Bonjour :name,', ['name' => $name]) }}</p>
+        <p>{!! __('Veuillez trouver ci-joint votre facture <strong>#:id</strong> d\'un montant de <strong>:total</strong>.', ['id' => e($billId), 'total' => e($total)]) !!}</p>
 
         @if($paymentLink)
-        <p>Vous pouvez régler cette facture directement en ligne en cliquant sur le bouton ci-dessous :</p>
+        <p>{{ __('Vous pouvez régler cette facture directement en ligne en cliquant sur le bouton ci-dessous :') }}</p>
         <p>
-            <a href="{{ $paymentLink }}" class="btn">Payer ma facture</a>
+            <a href="{{ $paymentLink }}" class="btn">{{ __('Payer ma facture') }}</a>
         </p>
-        <p style="font-size:0.9em;color:#666;">Ou copiez ce lien dans votre navigateur : <a href="{{ $paymentLink }}">{{ $paymentLink }}</a></p>
+        <p style="font-size:0.9em;color:#666;">{{ __('Ou copiez ce lien dans votre navigateur :') }} <a href="{{ $paymentLink }}">{{ $paymentLink }}</a></p>
         @endif
 
-        <p>Merci pour votre confiance.</p>
-        <p>Cordialement,<br />{{ $providerName }}</p>
+        <p>{{ __('Merci pour votre confiance.') }}</p>
+        <p>{{ __('Cordialement,') }}<br />{{ $providerName }}</p>
 
         <div class="footer">
-            Ce message est généré automatiquement, merci de ne pas y répondre directement.
+            {{ __('Ce message est généré automatiquement, merci de ne pas y répondre directement.') }}
         </div>
     </div>
 </body>

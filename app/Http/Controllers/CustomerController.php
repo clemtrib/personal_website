@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use Inertia\Inertia;
 use App\Models\Customer;
 use App\Models\CustomerRate;
+use App\Services\Locales;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class CustomerController extends Controller
 {
@@ -23,8 +25,15 @@ class CustomerController extends Controller
         'email'                  => 'nullable|string|max:255',
         'emails_cc'              => 'nullable|string|max:255',
         'auto_reminder'          => 'boolean',
-        'communication_language' => 'required|string|in:fr,en',
     ];
+
+    /** Règles complètes : la langue de communication doit faire partie du registre (Admin › Langues). */
+    private function rules(): array
+    {
+        return self::VALIDATION_RULES + [
+            'communication_language' => ['required', 'string', Rule::in(app(Locales::class)->communicationCodes())],
+        ];
+    }
 
     public function index(Request $request)
     {
@@ -44,7 +53,7 @@ class CustomerController extends Controller
 
     public function store(Request $request)
     {
-        $validatedData = $request->validate(self::VALIDATION_RULES);
+        $validatedData = $request->validate($this->rules());
 
         $customer = new Customer();
         $customer->user_id = auth()->id();
@@ -74,7 +83,7 @@ class CustomerController extends Controller
                 ]);
             }
 
-            return to_route('customers')->with('success', 'Client créé avec succès');
+            return to_route('customers')->with('success', __('Client créé avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -92,7 +101,7 @@ class CustomerController extends Controller
     public function update(Request $request, Customer $customer)
     {
         abort_if($customer->user_id !== auth()->id(), 403);
-        $validatedData = $request->validate(self::VALIDATION_RULES);
+        $validatedData = $request->validate($this->rules());
 
         $rateChanged = !empty($validatedData['tjm']) && (float) $validatedData['tjm'] !== (float) $customer->tjm;
 
@@ -108,7 +117,7 @@ class CustomerController extends Controller
                 ]);
             }
 
-            return to_route('customers')->with('success', 'Client modifié avec succès');
+            return to_route('customers')->with('success', __('Client modifié avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -119,7 +128,7 @@ class CustomerController extends Controller
         abort_if($customer->user_id !== auth()->id(), 403);
         try {
             $customer->delete();
-            return to_route('customers')->with('success', 'Client supprimé avec succès');
+            return to_route('customers')->with('success', __('Client supprimé avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }

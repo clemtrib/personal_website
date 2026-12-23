@@ -18,7 +18,7 @@ const appName = import.meta.env.VITE_APP_NAME || '';
 <template>
     <section v-if="readyToLoad && readyToLoad == true" id="hobbies" class="flex flex-col justify-between px-6 py-20 bg-[#112240] text-[#ccd6f6] flex flex-col md:flex-row items-center gap-10" data-aos="zoom-in-up">
         <div class="md:w-1/2  max-w-xl">
-            <h2 class="text-3xl font-bold mb-6 border-b-2 border-green-400 inline-block">Loisirs</h2>
+            <h2 class="text-3xl font-bold mb-6 border-b-2 border-green-400 inline-block">{{ $t('Loisirs') }}</h2>
             <ul class="space-y-4 text-[#8892b0]">
                 <li v-for="hobby in hobbies" :key="hobby.id"><strong>{{ hobby.title }}</strong> {{ hobby.description }}</li>
             </ul>

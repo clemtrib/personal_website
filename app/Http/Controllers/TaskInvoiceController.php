@@ -125,7 +125,7 @@ class TaskInvoiceController extends Controller
 
             Task::whereIn('id', $request->task_ids)->update(['invoice_generated' => true]);
 
-            return to_route('bills')->with('success', 'Facture créée avec succès');
+            return to_route('bills')->with('success', __('Facture créée avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }

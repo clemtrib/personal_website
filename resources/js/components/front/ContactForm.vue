@@ -9,6 +9,7 @@ import { ref, onMounted, nextTick, computed, watch } from 'vue';
 import gsap from 'gsap';
 import { useContactPrefill } from '@/composables/useContactPrefill';
 
+import { trans as t } from '@/composables/useTrans';
 // Props
 const props = defineProps<{ readyToLoad: boolean }>();
 
@@ -93,7 +94,7 @@ const resetFormFields = () => {
 // Envoi du formulaire avec reCAPTCHA
 const submit = async () => {
     if (!window.grecaptcha) {
-        alert('reCAPTCHA non chargé');
+        alert(t('reCAPTCHA non chargé'));
         return;
     }
 
@@ -117,7 +118,7 @@ const submit = async () => {
 <template>
     <section v-if="readyToLoad" id="contact" class="px-6 py-20 bg-[#112240] text-[#ccd6f6]" data-aos="fade-up">
         <h2 class="text-3xl font-bold mb-6 border-b-2 border-green-400 inline-block">
-            Contact
+            {{ $t('Contact') }}
         </h2>
 
         <div v-if="successMessage" ref="successMessage" class="text-center justify-center text-lg text-green-400 gap-4 mt-2">
@@ -142,7 +143,7 @@ const submit = async () => {
                     required
                     autocomplete="name"
                     v-model="form.fullname"
-                    placeholder="Nom"
+                    :placeholder="$t('Nom')"
                     class="gsap-hover p-2 rounded bg-[#0a192f] text-white border border-[#64ffda]"
                 />
                 <InputError :message="form.errors.fullname" />
@@ -166,7 +167,7 @@ const submit = async () => {
                     id="message"
                     required
                     v-model.trim="form.message"
-                    placeholder="Message"
+                    :placeholder="$t('Message')"
                     :rows="4"
                     class="gsap-hover rounded bg-[#0a192f] text-white border border-[#64ffda]"
                 />
@@ -179,7 +180,7 @@ const submit = async () => {
                 :disabled="form.processing"
             >
                 <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
-                <span v-else>Envoyer</span>
+                <span v-else>{{ $t('Envoyer') }}</span>
             </Button>
         </form>
     </section>

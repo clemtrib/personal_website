@@ -5,7 +5,8 @@ import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { Button } from '@/components/ui/button';
 import { type BreadcrumbItem } from '@/types';
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'Abonnement', href: '/settings/subscription' }];
+import { trans as t } from '@/composables/useTrans';
+const breadcrumbs: BreadcrumbItem[] = [{ title: t('Abonnement'), href: '/settings/subscription' }];
 
 const props = defineProps<{
     isSubscribed: boolean;
@@ -26,7 +27,7 @@ function openPortal() {
 }
 
 function cancelSubscription() {
-    if (!confirm('Êtes-vous sûr de vouloir annuler ? Vous conserverez l\'accès jusqu\'à la fin de la période payée.')) return;
+    if (!confirm(t('Êtes-vous sûr de vouloir annuler ? Vous conserverez l\'accès jusqu\'à la fin de la période payée.'))) return;
     router.post('/subscription/cancel');
 }
 </script>
@@ -34,21 +35,21 @@ function cancelSubscription() {
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
     <SettingsLayout>
-        <Head title="Abonnement" />
+        <Head :title="$t('Abonnement')" />
 
         <div class="space-y-6">
             <div>
-                <h3 class="text-lg font-medium">Abonnement</h3>
-                <p class="text-sm text-muted-foreground">Gérez votre plan et vos informations de paiement.</p>
+                <h3 class="text-lg font-medium">{{ $t('Abonnement') }}</h3>
+                <p class="text-sm text-muted-foreground">{{ $t('Gérez votre plan et vos informations de paiement.') }}</p>
             </div>
 
             <!-- Période d'essai -->
             <div v-if="onTrial && !isSubscribed" class="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-950">
                 <p class="text-sm font-medium text-blue-800 dark:text-blue-200">
-                    Période d'essai — {{ trialDaysLeft }} jour{{ trialDaysLeft !== 1 ? 's' : '' }} restant{{ trialDaysLeft !== 1 ? 's' : '' }}
+                    {{ $tc('Période d\'essai — :count jour restant|Période d\'essai — :count jours restants', trialDaysLeft) }}
                 </p>
                 <p class="mt-1 text-sm text-blue-700 dark:text-blue-300">
-                    Souscrivez avant la fin de votre essai pour continuer à utiliser l'application.
+                    {{ $t('Souscrivez avant la fin de votre essai pour continuer à utiliser l\'application.') }}
                 </p>
             </div>
 
@@ -57,24 +58,24 @@ function cancelSubscription() {
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="font-medium">
-                            {{ currentPlan === 'monthly' ? 'Starter mensuel — 9 $/mois' : 'Starter annuel — 90 $/an' }}
+                            {{ currentPlan === 'monthly' ? $t('Starter mensuel — 9 $/mois') : $t('Starter annuel — 90 $/an') }}
                         </p>
                         <p v-if="isCanceled" class="mt-1 text-sm text-destructive">
-                            Annulé — accès jusqu'au {{ endsAt }}
+                            {{ $t('Annulé — accès jusqu\'au :ends_at', { ends_at: endsAt }) }}
                         </p>
                         <p v-else class="mt-1 text-sm text-green-600 dark:text-green-400">
-                            Actif
+                            {{ $t('Actif') }}
                         </p>
                     </div>
                     <span class="rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-800 dark:bg-green-900 dark:text-green-200">
-                        Abonné
+                        {{ $t('Abonné') }}
                     </span>
                 </div>
             </div>
 
             <!-- Plans disponibles (si pas abonné) -->
             <div v-if="!isSubscribed" class="space-y-3">
-                <h4 class="text-sm font-medium">Choisissez un plan</h4>
+                <h4 class="text-sm font-medium">{{ $t('Choisissez un plan') }}</h4>
                 <div class="grid gap-3 sm:grid-cols-2">
                     <div
                         v-for="plan in plans"
@@ -84,7 +85,7 @@ function cancelSubscription() {
                         <p class="font-medium">{{ plan.label }}</p>
                         <p class="mt-1 text-2xl font-bold">{{ plan.price }}</p>
                         <Button class="mt-4 w-full" @click="subscribe(plan.price_id)">
-                            Souscrire
+                            {{ $t('Souscrire') }}
                         </Button>
                     </div>
                 </div>
@@ -92,23 +93,23 @@ function cancelSubscription() {
 
             <!-- Gestion via portail Stripe -->
             <div v-if="isSubscribed" class="space-y-3">
-                <h4 class="text-sm font-medium">Gestion</h4>
+                <h4 class="text-sm font-medium">{{ $t('Gestion') }}</h4>
                 <p class="text-sm text-muted-foreground">
-                    Changez de plan ou mettez à jour votre moyen de paiement via le portail Stripe.
+                    {{ $t('Changez de plan ou mettez à jour votre moyen de paiement via le portail Stripe.') }}
                 </p>
                 <Button variant="outline" @click="openPortal">
-                    Gérer mon abonnement →
+                    {{ $t('Gérer mon abonnement →') }}
                 </Button>
             </div>
 
             <!-- Annulation -->
             <div v-if="isSubscribed && !isCanceled" class="border-t pt-4 space-y-2">
-                <h4 class="text-sm font-medium text-destructive">Zone de danger</h4>
+                <h4 class="text-sm font-medium text-destructive">{{ $t('Zone de danger') }}</h4>
                 <p class="text-sm text-muted-foreground">
-                    L'annulation prend effet à la fin de la période payée. Vos données restent accessibles jusqu'à cette date.
+                    {{ $t('L\'annulation prend effet à la fin de la période payée. Vos données restent accessibles jusqu\'à cette date.') }}
                 </p>
                 <Button variant="destructive" size="sm" @click="cancelSubscription">
-                    Annuler mon abonnement
+                    {{ $t('Annuler mon abonnement') }}
                 </Button>
             </div>
         </div>

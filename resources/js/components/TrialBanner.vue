@@ -29,12 +29,12 @@ const isUrgent = computed(() => daysLeft.value !== null && daysLeft.value <= 3);
         <p class="flex items-center gap-2">
             <Zap class="h-4 w-4 shrink-0" />
             <span>
-                Période d'essai —
-                <strong>{{ daysLeft }} jour{{ daysLeft > 1 ? 's' : '' }} restant{{ daysLeft > 1 ? 's' : '' }}</strong>.
+                {{ $t('Période d\'essai —') }}
+                <strong>{{ $tc(':count jour restant|:count jours restants', daysLeft) }}</strong>.
             </span>
         </p>
         <Link :href="route('subscription.pricing')" class="shrink-0 underline hover:opacity-80">
-            Choisir un plan
+            {{ $t('Choisir un plan') }}
         </Link>
     </div>
 </template>

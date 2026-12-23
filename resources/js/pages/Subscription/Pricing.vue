@@ -7,6 +7,7 @@ import { Check, CreditCard, Zap } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import gsap from 'gsap';
 
+import { trans as t } from '@/composables/useTrans';
 const props = defineProps<{
     isSubscribed: boolean;
     trialDaysLeft: number | null;
@@ -25,8 +26,8 @@ const page = usePage<SharedData>();
 const isAuthenticated = computed(() => !!page.props.auth?.user);
 
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Abonnement', href: route('subscription.pricing') },
-    { title: 'Tarifs' },
+    { title: t('Abonnement'), href: route('subscription.pricing') },
+    { title: t('Tarifs') },
 ];
 
 const form = useForm({ price_id: '' });
@@ -60,29 +61,29 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <Head title="Tarifs" />
+    <Head :title="$t('Tarifs')" />
 
-    <component :is="isAuthenticated ? AppLayout : AuthLayout" :breadcrumbs="breadcrumbs" title="Tarifs" description="Choisissez le plan adapté à votre activité freelance.">
+    <component :is="isAuthenticated ? AppLayout : AuthLayout" :breadcrumbs="breadcrumbs" :title="$t('Tarifs')" :description="$t('Choisissez le plan adapté à votre activité freelance.')">
         <div class="flex flex-col gap-6 p-6">
 
             <div v-if="isSubscribed" class="rounded-xl border border-green-500/30 bg-green-500/10 p-4">
                 <p class="text-green-400 font-medium flex items-center gap-2">
                     <Check class="h-4 w-4" />
-                    Votre abonnement est actif.
-                    <a :href="route('subscription.portal')" class="underline hover:text-green-300">Gérer mon abonnement</a>
+                    {{ $t('Votre abonnement est actif.') }}
+                    <a :href="route('subscription.portal')" class="underline hover:text-green-300">{{ $t('Gérer mon abonnement') }}</a>
                 </p>
             </div>
 
             <div v-else-if="trialDaysLeft !== null" class="rounded-xl border border-yellow-500/30 bg-yellow-500/10 p-4">
                 <p class="text-yellow-400 font-medium flex items-center gap-2">
                     <Zap class="h-4 w-4" />
-                    Période d'essai : il vous reste <strong>{{ trialDaysLeft }} jour{{ trialDaysLeft > 1 ? 's' : '' }}</strong>. Souscrivez avant la fin pour garder l'accès.
+                    {{ $t('Période d\'essai : il vous reste') }} <strong>{{ $tc(':count jour|:count jours', trialDaysLeft) }}</strong>{{ $t('. Souscrivez avant la fin pour garder l\'accès.') }}
                 </p>
             </div>
 
             <div class="text-center">
-                <h1 class="text-3xl font-bold tracking-tight">Choisissez votre plan</h1>
-                <p class="mt-2 text-muted-foreground">Accédez à tous les outils dont vous avez besoin pour gérer votre activité freelance.</p>
+                <h1 class="text-3xl font-bold tracking-tight">{{ $t('Choisissez votre plan') }}</h1>
+                <p class="mt-2 text-muted-foreground">{{ $t('Accédez à tous les outils dont vous avez besoin pour gérer votre activité freelance.') }}</p>
             </div>
 
             <div ref="plansRef" class="grid gap-6 md:grid-cols-2 max-w-3xl mx-auto w-full">
@@ -95,13 +96,13 @@ onUnmounted(() => {
                 >
                     <div v-if="plan.interval === 'year'" class="absolute -top-3 left-1/2 -translate-x-1/2">
                         <span class="bg-primary text-primary-foreground text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1">
-                            <Zap class="h-3 w-3" /> Meilleure valeur
+                            <Zap class="h-3 w-3" /> {{ $t('Meilleure valeur') }}
                         </span>
                     </div>
 
                     <div>
                         <h2 class="text-xl font-semibold">{{ plan.name }}</h2>
-                        <p class="text-muted-foreground text-sm">{{ plan.interval === 'month' ? 'Facturation mensuelle' : 'Facturation annuelle' }}</p>
+                        <p class="text-muted-foreground text-sm">{{ plan.interval === 'month' ? $t('Facturation mensuelle') : $t('Facturation annuelle') }}</p>
                     </div>
 
                     <div class="flex items-baseline gap-1">
@@ -130,7 +131,7 @@ onUnmounted(() => {
                                 : 'border border-sidebar-border/70 hover:bg-accent disabled:opacity-50'"
                         >
                             <CreditCard class="h-4 w-4" />
-                            {{ isSubscribed ? 'Déjà abonné' : 'Commencer' }}
+                            {{ isSubscribed ? $t('Déjà abonné') : $t('Commencer') }}
                         </button>
                     </template>
                     <template v-else>
@@ -142,15 +143,15 @@ onUnmounted(() => {
                                 : 'border border-sidebar-border/70 hover:bg-accent'"
                         >
                             <CreditCard class="h-4 w-4" />
-                            Créer un compte — 14 jours gratuits
+                            {{ $t('Créer un compte — 14 jours gratuits') }}
                         </Link>
                     </template>
                 </div>
             </div>
 
             <p v-if="!isAuthenticated" class="text-center text-sm text-muted-foreground">
-                Déjà un compte ?
-                <Link href="/login" class="underline hover:text-foreground">Se connecter</Link>
+                {{ $t('Déjà un compte ?') }}
+                <Link href="/login" class="underline hover:text-foreground">{{ $t('Se connecter') }}</Link>
             </p>
 
         </div>

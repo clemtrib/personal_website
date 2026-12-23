@@ -17,20 +17,20 @@ const submit = () => {
 </script>
 
 <template>
-    <AuthLayout title="Verify email" description="Please verify your email address by clicking on the link we just emailed to you.">
-        <Head title="Email verification" />
+    <AuthLayout :title="$t('Vérifier l\'email')" :description="$t('Veuillez vérifier votre adresse email en cliquant sur le lien que nous venons de vous envoyer.')">
+        <Head :title="$t('Email verification')" />
 
         <div v-if="status === 'verification-link-sent'" class="mb-4 text-center text-sm font-medium text-green-600">
-            A new verification link has been sent to the email address you provided during registration.
+            {{ $t('Un nouveau lien de vérification a été envoyé à l\'adresse email indiquée lors de l\'inscription.') }}
         </div>
 
         <form @submit.prevent="submit" class="space-y-6 text-center">
             <Button :disabled="form.processing" variant="secondary">
                 <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
-                Resend verification email
+                {{ $t('Resend verification email') }}
             </Button>
 
-            <TextLink :href="route('logout')" method="post" as="button" class="mx-auto block text-sm"> Log out </TextLink>
+            <TextLink :href="route('logout')" method="post" as="button" class="mx-auto block text-sm"> {{ $t('Se déconnecter') }} </TextLink>
         </form>
     </AuthLayout>
 </template>

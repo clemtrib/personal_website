@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
     <meta charset="UTF-8">
@@ -164,7 +164,7 @@
 
         <!-- Formation -->
         <div class="schools">
-            <div class="section-title">Formation</div>
+            <div class="section-title">{{ __('Formation') }}</div>
             @foreach ($schools as $school)
             <div class="school-item">
                 <span class="school-title">{{ \Carbon\Carbon::parse($school['date'])->format('Y') }} - {{ $school['school'] }}</span>
@@ -176,7 +176,7 @@
 
         <!-- Compétences -->
         <div class="skills">
-            <div class="section-title">Compétences</div>
+            <div class="section-title">{{ __('Compétences') }}</div>
             <ul class="skills-list">
                 @foreach ($skills as $skill)
                 <li>{{ $skill['label'] }}</li>
@@ -186,14 +186,14 @@
 
         <!-- Expériences -->
         <div class="experiences">
-            <div class="section-title">Expériences</div>
+            <div class="section-title">{{ __('Expériences') }}</div>
             @foreach($experiences as $index => $experience)
             <div class="experience-item">
                 <div class="experience-header">
                     <span class="experience-dates">
-                        De {{ \Carbon\Carbon::parse($experience['begin_at'])->translatedFormat('F Y') }}
+                        {{ __('De :date', ['date' => \Carbon\Carbon::parse($experience['begin_at'])->translatedFormat('F Y')]) }}
                         @if($experience['end_at'])
-                        à {{ \Carbon\Carbon::parse($experience['end_at'])->translatedFormat('F Y') }}
+                        {{ __('à :date', ['date' => \Carbon\Carbon::parse($experience['end_at'])->translatedFormat('F Y')]) }}
                         @else
                         à aujourd'hui
                         @endif

@@ -2,7 +2,7 @@
 import { usePage } from '@inertiajs/vue3';
 import { type SharedData } from '@/types';
 import { Megaphone } from 'lucide-vue-next';
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 interface AlertItem {
     id: number;
@@ -18,16 +18,36 @@ const visibleAlerts = computed<AlertItem[]>(() => {
     return alerts.filter((alert) => alert.scope === 'all' || (alert.scope === 'crm' && isAuthenticated.value));
 });
 
-// Publie la hauteur réelle de la bannière en variable CSS globale, afin que les éléments
-// "fixed" (sidebar du CRM, nav publique) puissent se décaler sous l'alerte au lieu de la recouvrir.
+// Publie en variable CSS globale la hauteur de bannière encore visible à l'écran, afin que les éléments
+// "fixed" (sidebar du CRM, nav publique) se placent juste sous l'alerte sans la recouvrir.
+// La bannière défile avec la page : la hauteur visible diminue avec le scroll, jusqu'à 0
+// (sinon un espace vide resterait entre le menu et le haut de la fenêtre).
 const bannerRef = ref<HTMLElement | null>(null);
+let frame = 0;
 
 function updateBannerHeight() {
+    frame = 0;
     const height = visibleAlerts.value.length ? (bannerRef.value?.offsetHeight ?? 0) : 0;
-    document.documentElement.style.setProperty('--alert-banner-height', `${height}px`);
+    const visible = Math.max(0, height - window.scrollY);
+    document.documentElement.style.setProperty('--alert-banner-height', `${visible}px`);
+}
+
+function scheduleUpdate() {
+    if (!frame) frame = requestAnimationFrame(updateBannerHeight);
 }
 
 watch(visibleAlerts, () => nextTick(updateBannerHeight), { immediate: true });
+
+onMounted(() => {
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+});
+
+onBeforeUnmount(() => {
+    window.removeEventListener('scroll', scheduleUpdate);
+    window.removeEventListener('resize', scheduleUpdate);
+    if (frame) cancelAnimationFrame(frame);
+});
 </script>
 
 <template>

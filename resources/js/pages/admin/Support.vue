@@ -24,11 +24,11 @@ function markRead(id: number) {
 
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
-        <Head title="Messages support" />
+        <Head :title="$t('Messages support')" />
         <div class="p-6 space-y-4">
-            <h1 class="text-2xl font-bold">Messages de support</h1>
+            <h1 class="text-2xl font-bold">{{ $t('Messages de support') }}</h1>
 
-            <div v-if="messages.length === 0" class="text-muted-foreground text-sm">Aucun message pour l'instant.</div>
+            <div v-if="messages.length === 0" class="text-muted-foreground text-sm">{{ $t('Aucun message pour l\'instant.') }}</div>
 
             <div class="space-y-3">
                 <div
@@ -41,15 +41,15 @@ function markRead(id: number) {
                             <div class="flex items-center gap-2 flex-wrap">
                                 <span class="font-semibold">{{ msg.name }}</span>
                                 <a :href="`mailto:${msg.email}`" class="text-sm text-muted-foreground hover:underline">{{ msg.email }}</a>
-                                <span v-if="!msg.read_at" class="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">Nouveau</span>
+                                <span v-if="!msg.read_at" class="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">{{ $t('Nouveau') }}</span>
                             </div>
                             <p class="mt-1 font-medium text-sm">{{ msg.subject }}</p>
                             <p class="mt-2 text-sm text-muted-foreground whitespace-pre-wrap">{{ msg.message }}</p>
                         </div>
                         <div class="shrink-0 text-right space-y-2">
-                            <p class="text-xs text-muted-foreground">{{ new Date(msg.created_at).toLocaleDateString('fr-CA') }}</p>
+                            <p class="text-xs text-muted-foreground">{{ new Date(msg.created_at).toLocaleDateString($htmlLang()) }}</p>
                             <button v-if="!msg.read_at" @click="markRead(msg.id)" class="rounded-md border px-3 py-1 text-xs hover:bg-muted">
-                                Marquer lu
+                                {{ $t('Marquer lu') }}
                             </button>
                         </div>
                     </div>

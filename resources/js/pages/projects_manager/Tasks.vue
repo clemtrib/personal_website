@@ -6,13 +6,14 @@ import { CirclePlus } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 import TasksKanban from '../../components/TasksKanban.vue';
 
+import { trans as t } from '@/composables/useTrans';
 const breadcrumbs: BreadcrumbItem[] = [
     {
-        title: 'Projets',
+        title: t('Projets'),
         href: route('projects_manager.dashboard'),
     },
     {
-        title: 'Tâches à effectuer',
+        title: t('Tâches à effectuer'),
         href: route('task.list'),
     },
 ];
@@ -92,14 +93,14 @@ const handleStatusChange = async (taskId: number, newStatus: string) => {
         {{ $page.props.flash.success }}
     </div>
 
-    <Head title="Tasks" />
+    <Head :title="$t('Tasks')" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex h-auto min-h-[50px] flex-col gap-4 rounded-xl p-4">
             <div class="relative h-full overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
                 <a :href="route('task.create')" class="flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent">
                     <component :is="CirclePlus" />
-                    <span>Ajouter</span>
+                    <span>{{ $t('Ajouter') }}</span>
                 </a>
             </div>
         </div>

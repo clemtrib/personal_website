@@ -89,7 +89,7 @@ class GoogleMeetController extends Controller
                     }
                 }
             }
-            return to_route('meets')->with('success', "{$i} plages horaires créées  avec succès");
+            return to_route('meets')->with('success', trans_choice(':count plage horaire créée avec succès|:count plages horaires créées avec succès', $i));
         } catch (\Exception $e) {
             return to_route('meets')->with('error', $e->getMessage());
         }
@@ -104,14 +104,14 @@ class GoogleMeetController extends Controller
         if (!$this->verifyCaptcha($request)) {
             return back()->with([
                 'flash' =>
-                ['failure_meeting' => 'Échec de la vérification reCAPTCHA.']
+                ['failure_meeting' => __('Échec de la vérification reCAPTCHA.')]
             ]);
         }
 
         if ($timeslot->recipient_email !== null) {
             return back()->with([
                 'flash' =>
-                ['failure_meeting' => 'Cette plage horaire a déjà été réservé.']
+                ['failure_meeting' => __('Cette plage horaire a déjà été réservé.')]
             ]);
         }
 
@@ -131,7 +131,7 @@ class GoogleMeetController extends Controller
         if (!$guser) {
             return back()->with([
                 'flash' => [
-                    'failure_meeting' => 'Session expirée, veuillez vous reconnecter.',
+                    'failure_meeting' => __('Session expirée, veuillez vous reconnecter.'),
                     'failure_meeting_link' =>  $meet->getAuthUrl()
                 ]
             ]);
@@ -142,7 +142,7 @@ class GoogleMeetController extends Controller
         } catch (\Exception $e) {
             return back()->with([
                 'flash' => [
-                    'failure_meeting' => 'Session expirée, veuillez vous reconnecter.',
+                    'failure_meeting' => __('Session expirée, veuillez vous reconnecter.'),
                     'failure_meeting_link' =>  $meet->getAuthUrl()
                 ]
             ]);
@@ -193,7 +193,7 @@ class GoogleMeetController extends Controller
 
             return back()->with([
                 'flash' => [
-                    'success_meeting' => 'Votre rendez-vous est confirmé !<br />Une invitation Google Meet va vous être envoyée par email.',
+                    'success_meeting' => __('Votre rendez-vous est confirmé !<br />Une invitation Google Meet va vous être envoyée par email.'),
                     'confirmed_meeting' => [
                         'date' => $startDt->format('d/m/Y'),
                         'start' => $startDt->format('H:i'),
@@ -217,7 +217,7 @@ class GoogleMeetController extends Controller
     {
         try {
             $timeslot->delete();
-            return to_route('meets', ['json' => false])->with('success', 'Plage horaire supprimée  avec succès');
+            return to_route('meets', ['json' => false])->with('success', __('Plage horaire supprimée avec succès'));
         } catch (\Exception $e) {
             return back()->with('error',  $e->getMessage());
         }

@@ -7,6 +7,7 @@ import { LoaderCircle } from 'lucide-vue-next';
 import { computed } from 'vue';
 import Toast from '../components/Toast.vue';
 
+import { currentHtmlLang } from '@/composables/useTrans';
 interface Rate {
     rate: string;
     effective_date: string;
@@ -32,6 +33,12 @@ const props = defineProps<{
     rate_history?: Rate[];
 }>();
 
+// Langues de communication proposées : registre Admin › Langues
+const communicationLanguages = computed(
+    () => (usePage().props.communicationLanguages as Array<{ code: string; name: string; is_default: boolean }>) ?? [],
+);
+const defaultCommunicationLanguage = communicationLanguages.value.find((l) => l.is_default)?.code ?? communicationLanguages.value[0]?.code ?? 'fr_CA';
+
 const form = useForm({
     name: props.customer?.name || '',
     company: props.customer?.company || '',
@@ -45,7 +52,7 @@ const form = useForm({
     email: props.customer?.email || '',
     emails_cc: props.customer?.emails_cc || '',
     auto_reminder: props.customer?.auto_reminder ?? false,
-    communication_language: props.customer?.communication_language || 'fr',
+    communication_language: props.customer?.communication_language || defaultCommunicationLanguage,
 });
 
 const isEditMode = computed(() => !!props.customer?.id);
@@ -59,19 +66,19 @@ const onSubmit = () => {
 const page = usePage();
 
 function formatDate(d: string) {
-    return new Date(d).toLocaleDateString('fr-CA', { year: 'numeric', month: 'long', day: 'numeric' });
+    return new Date(d).toLocaleDateString(currentHtmlLang(), { year: 'numeric', month: 'long', day: 'numeric' });
 }
 </script>
 
 <template>
     <Toast :flash="page.props.flash" />
-    <Head :title="isEditMode ? 'Modifier un client' : 'Ajouter un client'" />
+    <Head :title="isEditMode ? $t('Modifier un client') : $t('Ajouter un client')" />
 
     <div class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
         <form @submit.prevent="onSubmit">
             <!-- Email -->
             <div class="mb-4">
-                <Label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Adresse courriel principale</Label>
+                <Label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Adresse courriel principale') }}</Label>
                 <Input id="email" type="email" required tabindex="1" v-model="form.email"
                     class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
                 <p v-if="form.errors.email" class="mt-1 text-sm text-red-600">{{ form.errors.email }}</p>
@@ -79,7 +86,7 @@ function formatDate(d: string) {
 
             <!-- Emails CC -->
             <div class="mb-4">
-                <Label for="emails_cc" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Adresses courriel secondaires <span class="text-xs text-gray-400">(séparées par ;)</span></Label>
+                <Label for="emails_cc" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Adresses courriel secondaires') }} <span class="text-xs text-gray-400">{{ $t('(séparées par ;)') }}</span></Label>
                 <Input id="emails_cc" type="text" tabindex="2" v-model="form.emails_cc"
                     class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
                 <p v-if="form.errors.emails_cc" class="mt-1 text-sm text-red-600">{{ form.errors.emails_cc }}</p>
@@ -87,7 +94,7 @@ function formatDate(d: string) {
 
             <!-- Nom -->
             <div class="mb-4">
-                <Label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Nom ou société</Label>
+                <Label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Nom ou société') }}</Label>
                 <Input id="name" type="text" required tabindex="3" v-model="form.name"
                     class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
                 <p v-if="form.errors.name" class="mt-1 text-sm text-red-600">{{ form.errors.name }}</p>
@@ -95,7 +102,7 @@ function formatDate(d: string) {
 
             <!-- Société -->
             <div class="mb-4">
-                <Label for="company" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Société</Label>
+                <Label for="company" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Société') }}</Label>
                 <Input id="company" type="text" tabindex="4" v-model="form.company"
                     class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
                 <p v-if="form.errors.company" class="mt-1 text-sm text-red-600">{{ form.errors.company }}</p>
@@ -103,13 +110,13 @@ function formatDate(d: string) {
 
             <!-- Adresse -->
             <div class="mb-4">
-                <Label for="address_line_1" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Adresse (ligne 1)</Label>
+                <Label for="address_line_1" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Adresse (ligne 1)') }}</Label>
                 <Input id="address_line_1" type="text" tabindex="5" v-model="form.address_line_1"
                     class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
             </div>
 
             <div class="mb-4">
-                <Label for="address_line_2" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Adresse (ligne 2)</Label>
+                <Label for="address_line_2" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Adresse (ligne 2)') }}</Label>
                 <Input id="address_line_2" type="text" tabindex="6" v-model="form.address_line_2"
                     class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
             </div>
@@ -117,19 +124,19 @@ function formatDate(d: string) {
             <!-- Ville / Province / Code postal -->
             <div class="mb-4 flex flex-col gap-4 md:flex-row">
                 <div class="w-full">
-                    <Label for="city" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Ville</Label>
+                    <Label for="city" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Ville') }}</Label>
                     <Input id="city" type="text" tabindex="7" v-model="form.city"
                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
                 </div>
                 <div class="w-full">
-                    <Label for="province" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Province</Label>
+                    <Label for="province" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Province') }}</Label>
                     <select id="province" v-model="form.province"
                         class="mt-1 block h-[42px] w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
-                        <option value="QC">Québec</option>
+                        <option value="QC">{{ $t('Québec') }}</option>
                     </select>
                 </div>
                 <div class="w-full">
-                    <Label for="zip_code" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Code postal</Label>
+                    <Label for="zip_code" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Code postal') }}</Label>
                     <Input id="zip_code" type="text" tabindex="8" v-model="form.zip_code"
                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
                 </div>
@@ -137,16 +144,16 @@ function formatDate(d: string) {
 
             <!-- Pays -->
             <div class="mb-4">
-                <Label for="country" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Pays</Label>
+                <Label for="country" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Pays') }}</Label>
                 <select id="country" v-model="form.country"
                     class="mt-1 block h-[42px] w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
-                    <option value="CA">Canada</option>
+                    <option value="CA">{{ $t('Canada') }}</option>
                 </select>
             </div>
 
             <!-- Relances -->
             <div class="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-600 dark:bg-gray-700">
-                <p class="mb-3 text-sm font-medium text-gray-700 dark:text-gray-200">Relances automatiques</p>
+                <p class="mb-3 text-sm font-medium text-gray-700 dark:text-gray-200">{{ $t('Relances automatiques') }}</p>
                 <div class="mb-3 flex items-center gap-3">
                     <button
                         type="button"
@@ -160,20 +167,19 @@ function formatDate(d: string) {
                         ></span>
                     </button>
                     <span class="text-sm text-gray-700 dark:text-gray-300">
-                        {{ form.auto_reminder ? 'Relance automatique activée' : 'Relance automatique désactivée' }}
+                        {{ form.auto_reminder ? $t('Relance automatique activée') : $t('Relance automatique désactivée') }}
                     </span>
                 </div>
                 <div class="grid gap-2">
                     <Label for="communication_language" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                        Langue des communications
+                        {{ $t('Langue des communications') }}
                     </Label>
                     <select
                         id="communication_language"
                         v-model="form.communication_language"
                         class="mt-1 block h-[42px] w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                     >
-                        <option value="fr">Français</option>
-                        <option value="en">English</option>
+                        <option v-for="language in communicationLanguages" :key="language.code" :value="language.code">{{ language.name }}</option>
                     </select>
                     <p v-if="form.errors.communication_language" class="mt-1 text-sm text-red-600">{{ form.errors.communication_language }}</p>
                 </div>
@@ -181,21 +187,21 @@ function formatDate(d: string) {
 
             <!-- Taux horaire -->
             <div class="mb-4">
-                <Label for="tjm" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Taux horaire actuel ($/h)</Label>
+                <Label for="tjm" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Taux horaire actuel ($/h)') }}</Label>
                 <Input id="tjm" type="number" min="0" step=".25" tabindex="9" v-model="form.tjm"
                     class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-                <p class="mt-1 text-xs text-gray-400">Toute modification crée une nouvelle entrée dans l'historique.</p>
+                <p class="mt-1 text-xs text-gray-400">{{ $t('Toute modification crée une nouvelle entrée dans l\'historique.') }}</p>
                 <p v-if="form.errors.tjm" class="mt-1 text-sm text-red-600">{{ form.errors.tjm }}</p>
             </div>
 
             <!-- Historique des taux -->
             <div v-if="rate_history && rate_history.length > 0" class="mb-6 rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-600 dark:bg-gray-700">
-                <p class="mb-2 text-sm font-medium text-gray-700 dark:text-gray-200">Historique des taux</p>
+                <p class="mb-2 text-sm font-medium text-gray-700 dark:text-gray-200">{{ $t('Historique des taux') }}</p>
                 <table class="w-full text-sm">
                     <thead>
                         <tr class="text-left text-xs text-gray-500 dark:text-gray-400">
-                            <th class="pb-1">Date d'entrée en vigueur</th>
-                            <th class="pb-1 text-right">Taux ($/h)</th>
+                            <th class="pb-1">{{ $t('Date d\'entrée en vigueur') }}</th>
+                            <th class="pb-1 text-right">{{ $t('Taux ($/h)') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -210,7 +216,7 @@ function formatDate(d: string) {
             <div class="mt-6">
                 <Button type="submit" class="mt-2 w-full" tabindex="10" :disabled="form.processing">
                     <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
-                    Enregistrer
+                    {{ $t('Enregistrer') }}
                 </Button>
             </div>
         </form>

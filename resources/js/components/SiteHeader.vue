@@ -20,23 +20,23 @@ const isAuthenticated = computed(() => !!page.props.auth?.user);
                 <span class="text-lg font-bold tracking-tight">{{ saasName }}</span>
             </Link>
             <div v-if="isAuthenticated" class="flex items-center gap-4">
-                <Link href="/dashboard" class="text-sm text-muted-foreground transition-colors hover:text-foreground">Mon tableau de bord</Link>
+                <Link href="/dashboard" class="text-sm text-muted-foreground transition-colors hover:text-foreground">{{ $t('Mon tableau de bord') }}</Link>
                 <Link
                     method="post"
                     :href="route('logout')"
                     as="button"
                     class="rounded-md bg-[#4ade80] px-4 py-2 text-sm font-semibold text-[#0a192f] transition-transform hover:-translate-y-0.5 hover:bg-[#22c55e]"
                 >
-                    Déconnexion
+                    {{ $t('Déconnexion') }}
                 </Link>
             </div>
             <div v-else class="flex items-center gap-4">
-                <Link href="/login" class="text-sm text-muted-foreground transition-colors hover:text-foreground">Connexion</Link>
+                <Link href="/login" class="text-sm text-muted-foreground transition-colors hover:text-foreground">{{ $t('Connexion') }}</Link>
                 <Link
                     href="/register"
                     class="rounded-md bg-[#4ade80] px-4 py-2 text-sm font-semibold text-[#0a192f] transition-transform hover:-translate-y-0.5 hover:bg-[#22c55e]"
                 >
-                    Essai gratuit
+                    {{ $t('Essai gratuit') }}
                 </Link>
             </div>
         </div>

@@ -45,21 +45,21 @@ const page = usePage();
 
 <template>
 <Toast :flash="page.props.flash" />
-<Head :title="isEditMode ? 'Modifier un loisirs' : 'Ajouter un loisirs'" />
+<Head :title="isEditMode ? $t('Modifier un loisirs') : $t('Ajouter un loisirs')" />
 
 <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
     <form @submit.prevent="onSubmit">
 
         <!-- Title -->
         <div class="mb-4">
-            <Label for="title" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Nom</Label>
+            <Label for="title" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Nom') }}</Label>
             <Input id="title" type="text" required tabindex="1" v-model="form.title" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
             <p v-if="form.errors.title" class="mt-1 text-sm text-red-600">{{ form.errors.title }}</p>
         </div>
 
         <!-- Description -->
         <div class="mb-4">
-            <Label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Description</Label>
+            <Label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Description') }}</Label>
             <Input id="description" type="text" tabindex="1" autocomplete="description" v-model="form.description" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
             <p v-if="form.errors.description" class="mt-1 text-sm text-red-600">{{ form.errors.description }}</p>
         </div>
@@ -68,7 +68,7 @@ const page = usePage();
         <div class="mt-6">
             <Button type="submit" class="mt-2 w-full" tabindex="5" :disabled="form.processing">
                 <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
-                Envoyer
+                {{ $t('Envoyer') }}
               </Button>
         </div>
     </form>

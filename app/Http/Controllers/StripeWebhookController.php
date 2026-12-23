@@ -82,7 +82,7 @@ class StripeWebhookController extends Controller
     {
         $owner = User::find($bill->user_id);
         if ($owner?->email) {
-            Mail::to($owner->email)->send(new BillPaidNotification($bill));
+            Mail::to($owner)->send(new BillPaidNotification($bill));
         }
     }
 }

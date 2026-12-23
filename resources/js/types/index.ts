@@ -25,6 +25,10 @@ export interface SharedData {
     quote: { message: string; author: string };
     auth: Auth;
     alerts?: Array<{ id: number; content: string; scope: 'all' | 'crm' }>;
+    locale: string;
+    htmlLang: string;
+    locales: Array<{ code: string; native_name: string; url_prefix: string; html_lang: string }>;
+    translations: Record<string, string>;
     ziggy: {
         location: string;
         url: string;

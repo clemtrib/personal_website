@@ -5,17 +5,18 @@ import { type BreadcrumbItem } from '@/types';
 import { Head, router, usePage } from '@inertiajs/vue3';
 import { reactive, ref, watch } from 'vue';
 
+import { trans as t } from '@/composables/useTrans';
 const breadcrumbs: BreadcrumbItem[] = [
     {
-        title: 'Projets',
+        title: t('Projets'),
         href: route('projects_manager.dashboard'),
     },
     {
-        title: 'Contacts',
+        title: t('Contacts'),
         href:  route('contact.list'),
     },
     {
-        title: 'Édition'
+        title: t('Édition')
     }
 ];
 
@@ -99,7 +100,7 @@ watch(
 // Submit handler
 const handleSubmit = () => {
     if (!formData.customer_id) {
-        alert('Veuillez sélectionner une entreprise');
+        alert(t('Veuillez sélectionner une entreprise'));
         return;
     }
 
@@ -124,19 +125,19 @@ const cancelEdit = () => {
 <template>
     <Toast :flash="page.props.flash" />
 
-    <Head title="Contact" />
+    <Head :title="$t('Contact')" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
             <div class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 dark:border-sidebar-border md:min-h-min">
                 <form @submit.prevent="handleSubmit" class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
                     <h2 class="mb-4 text-xl font-semibold">
-                        {{ formData.id ? 'Modifier un contact' : 'Nouveau contact' }}
+                        {{ formData.id ? $t('Modifier un contact') : $t('Nouveau contact') }}
                     </h2>
 
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                         <div>
-                            <label for="customer_id" class="mb-2 block text-sm text-gray-700 dark:text-gray-300">Entreprise</label>
+                            <label for="customer_id" class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{ $t('Entreprise') }}</label>
                             <select
                                 v-model="formData.customer_id"
                                 name="customer_id"
@@ -144,13 +145,13 @@ const cancelEdit = () => {
                                 id="customer_id"
                                 class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                             >
-                                <option value="">Sélectionner une entreprise</option>
+                                <option value="">{{ $t('Sélectionner une entreprise') }}</option>
                                 <option v-for="c in customers" :key="c.id" :value="c.id">{{ c.name }}</option>
                             </select>
                         </div>
 
                         <div>
-                            <label for="name" class="mb-2 block text-sm text-gray-700 dark:text-gray-300">Nom</label>
+                            <label for="name" class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{ $t('Nom') }}</label>
                             <input
                                 v-model="formData.name"
                                 type="text"
@@ -174,7 +175,7 @@ const cancelEdit = () => {
                         </div>
 
                         <div>
-                            <label for="phone" class="mb-2 block text-sm text-gray-700 dark:text-gray-300">Téléphone</label>
+                            <label for="phone" class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{ $t('Téléphone') }}</label>
                             <input
                                 v-model="formData.phone"
                                 type="tel"
@@ -185,7 +186,7 @@ const cancelEdit = () => {
                         </div>
 
                         <div>
-                            <label for="position" class="mb-2 block text-sm text-gray-700 dark:text-gray-300">Poste</label>
+                            <label for="position" class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{ $t('Poste') }}</label>
                             <input
                                 v-model="formData.position"
                                 type="text"
@@ -198,7 +199,7 @@ const cancelEdit = () => {
 
                     <div class="mt-4">
                         <button type="submit" class="w-full rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700">
-                            {{ formData.id ? 'Modifier' : 'Créer' }}
+                            {{ formData.id ? $t('Modifier') : $t('Créer') }}
                         </button>
                     </div>
                 </form>

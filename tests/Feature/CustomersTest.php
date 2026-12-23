@@ -39,6 +39,7 @@ class CustomersTest extends TestCase
                 'country'          => null,
                 'tjm'              => null,
                 'emails_cc'        => null,
+                'communication_language' => 'fr_CA',
             ])
             ->assertRedirect(route('customers'));
 
@@ -57,6 +58,7 @@ class CustomersTest extends TestCase
             ->put("/dashboard/customers/{$customer->id}", [
                 'name'  => 'Nouveau Nom',
                 'email' => $customer->email,
+                'communication_language' => 'fr_CA',
             ])
             ->assertRedirect(route('customers'));
 

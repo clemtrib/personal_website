@@ -124,7 +124,7 @@ class PageController extends Controller
             $this->forgetCache();
             return response()->json([
                 'success' => true,
-                'message' => 'Page créée avec succès'
+                'message' => __('Page créée avec succès')
             ]);
         } catch (\Exception $e) {
             return response()->json([
@@ -179,7 +179,7 @@ class PageController extends Controller
             $this->forgetCache();
             return response()->json([
                 'success' => true,
-                'message' => 'Page modifiée avec succès'
+                'message' => __('Page modifiée avec succès')
             ]);
         } catch (\Exception $e) {
             return response()->json([
@@ -197,7 +197,7 @@ class PageController extends Controller
         try {
             $page->delete();
             $this->forgetCache();
-            return to_route('pages', ['json' => false])->with('success', 'Page supprimée  avec succès');
+            return to_route('pages', ['json' => false])->with('success', __('Page supprimée avec succès'));
         } catch (\Exception $e) {
             return back()->with('error',  $e->getMessage());
         }

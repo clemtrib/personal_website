@@ -6,6 +6,8 @@ import Pager from '../components/Pager.vue';
 import RecordPaymentDialog from '../components/RecordPaymentDialog.vue';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
+import { trans as t } from '@/composables/useTrans';
+import { formatDate as formatLocalDate, formatMoney } from '@/composables/useFormat';
 const props = defineProps<{
     customers: Array<{
         id: number;
@@ -121,23 +123,25 @@ function isReminderPeriodReached(bill: (typeof props.bills.data)[0], reminderNum
     return availableDate !== null && new Date() >= availableDate;
 }
 
-function formatDate(iso: string): string {
-    return new Date(iso).toLocaleDateString('fr-CA', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const shortDate: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit', year: 'numeric' };
+
+function formatDate(iso: string | Date): string {
+    return formatLocalDate(iso, shortDate);
 }
 
 function reminderTooltip(bill: (typeof props.bills.data)[0], reminderNumber: 1 | 2): string {
     if (reminderNumber === 1 && bill.first_reminder_sent_at) {
-        return `Envoyée le ${formatDate(bill.first_reminder_sent_at)}`;
+        return t('Envoyée le :date', { date: formatDate(bill.first_reminder_sent_at) });
     }
     if (reminderNumber === 2 && bill.second_reminder_sent_at) {
-        return `Envoyée le ${formatDate(bill.second_reminder_sent_at)}`;
+        return t('Envoyée le :date', { date: formatDate(bill.second_reminder_sent_at) });
     }
     const availableDate = getReminderAvailableDate(bill, reminderNumber);
     if (availableDate) {
-        return `Disponible le ${availableDate.toLocaleDateString('fr-CA', { day: '2-digit', month: '2-digit', year: 'numeric' })}`;
+        return t('Disponible le :date', { date: formatDate(availableDate) });
     }
     if (!props.reminder_delay_1 || !props.reminder_delay_2) {
-        return 'Configurez les délais de relance dans les paramètres';
+        return t('Configurez les délais de relance dans les paramètres');
     }
     return '';
 }
@@ -175,15 +179,15 @@ const toggleHistory = (billId: number) => {
 };
 
 const deletePayment = (billId: number, paymentId: number) => {
-    if (!confirm('Supprimer ce paiement de l\'historique ?')) return;
+    if (!confirm(t('Supprimer ce paiement de l\'historique ?'))) return;
     router.delete(route('bills.payments.destroy', { bill: billId, payment: paymentId }), { preserveScroll: true });
 };
 
 const sendingBalance = ref<number | null>(null);
 const sendBalance = (bill: BillItem) => {
     const message = bill.balance_link_sent_at
-        ? `Le lien du solde a déjà été envoyé le ${formatDate(bill.balance_link_sent_at)}. Le renvoyer ?`
-        : `Envoyer au client le lien de paiement du solde (${Number(bill.stripe_balance_amount).toFixed(2)} $) ?`;
+        ? t('Le lien du solde a déjà été envoyé le :date. Le renvoyer ?', { date: formatDate(bill.balance_link_sent_at) })
+        : t('Envoyer au client le lien de paiement du solde (:amount) ?', { amount: formatMoney(bill.stripe_balance_amount) });
     if (!confirm(message)) return;
     sendingBalance.value = bill.id;
     router.post(route('bills.sendBalance', bill.id), {}, {
@@ -192,7 +196,7 @@ const sendBalance = (bill: BillItem) => {
     });
 };
 
-const statusLabels = { unpaid: 'Non payée', partial: 'Payée partiellement', paid: 'Payée' } as const;
+const statusLabels = { unpaid: t('Non payée'), partial: t('Payée partiellement'), paid: t('Payée') } as const;
 const statusClasses = {
     unpaid: 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200',
     partial: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200',
@@ -210,7 +214,7 @@ function formatPaymentDate(date: string): string {
 <template>
     <div class="relative h-full w-full">
         <div class="relative z-10 p-4">
-            <h2 class="mb-4 text-2xl font-bold">Facturation</h2>
+            <h2 class="mb-4 text-2xl font-bold">{{ $t('Facturation') }}</h2>
 
             <!-- Filtres -->
             <div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -219,7 +223,7 @@ function formatPaymentDate(date: string): string {
                     @change="applyFilters"
                     class="rounded-lg border border-gray-300 p-2 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                 >
-                    <option value="">Tous les clients</option>
+                    <option value="">{{ $t('Tous les clients') }}</option>
                     <option v-for="customer in props.customers" :value="customer.id" :key="customer.id">
                         {{ customer.name }}
                     </option>
@@ -229,7 +233,7 @@ function formatPaymentDate(date: string): string {
                     type="number"
                     v-model="idFilter"
                     @input="debouncedApply"
-                    placeholder="ID Facture"
+                    :placeholder="$t('ID Facture')"
                     class="rounded-lg border border-gray-300 p-2 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                 />
 
@@ -263,7 +267,7 @@ function formatPaymentDate(date: string): string {
                                 <!-- Flag de retard -->
                                 <div v-if="bill.is_overdue && !bill.is_paid" class="flex items-center gap-1 text-sm font-medium text-red-600">
                                     <AlertTriangle class="h-4 w-4" />
-                                    En retard
+                                    {{ $t('En retard') }}
                                 </div>
                                 <!-- Indicateur de relance -->
                                 <TooltipProvider v-if="bill.is_send && bill.payment_status === 'unpaid' && !bill.is_cancelled">
@@ -279,27 +283,27 @@ function formatPaymentDate(date: string): string {
                                                     }"
                                                 ></span>
                                                 <span class="text-muted-foreground">
-                                                    {{ bill.reminder_status === 'none' ? 'Aucune relance' : bill.reminder_status === 'first_sent' ? '1re relance envoyée' : '2e relance envoyée' }}
+                                                    {{ bill.reminder_status === 'none' ? $t('Aucune relance') : bill.reminder_status === 'first_sent' ? $t('1re relance envoyée') : $t('2e relance envoyée') }}
                                                 </span>
                                             </span>
                                         </TooltipTrigger>
                                         <TooltipContent>
-                                            <span v-if="bill.reminder_status === 'none'">Aucune relance envoyée</span>
+                                            <span v-if="bill.reminder_status === 'none'">{{ $t('Aucune relance envoyée') }}</span>
                                             <span v-else-if="bill.reminder_status === 'first_sent'">
-                                                1re relance envoyée le {{ bill.first_reminder_sent_at ? formatDate(bill.first_reminder_sent_at) : '' }}
+                                                {{ $t('1re relance envoyée le :date', { date: bill.first_reminder_sent_at ? formatDate(bill.first_reminder_sent_at) : '' }) }}
                                             </span>
                                             <span v-else>
-                                                2e relance envoyée le {{ bill.second_reminder_sent_at ? formatDate(bill.second_reminder_sent_at) : '' }}
+                                                {{ $t('2e relance envoyée le :date', { date: bill.second_reminder_sent_at ? formatDate(bill.second_reminder_sent_at) : '' }) }}
                                             </span>
                                         </TooltipContent>
                                     </Tooltip>
                                 </TooltipProvider>
                             </div>
-                            <h3 class="mb-2 text-2xl">Facture #{{ bill.id }} - {{ bill.customer_name }}</h3>
+                            <h3 class="mb-2 text-2xl">{{ $t('Facture #:id - :customer_name', { id: bill.id, customer_name: bill.customer_name }) }}</h3>
                             <p class="mb-3">
-                                Total : {{ bill.total }} $
+                                {{ $t('Total : :total $', { total: bill.total }) }}
                                 <span v-if="bill.payment_status === 'partial'" class="text-sm text-muted-foreground">
-                                    · Reçu : {{ bill.amount_paid.toFixed(2) }} $ · Reste dû : {{ bill.amount_due.toFixed(2) }} $
+                                    {{ $t('· Reçu : :amount_paid $ · Reste dû : :amount_due $', { amount_paid: bill.amount_paid.toFixed(2), amount_due: bill.amount_due.toFixed(2) }) }}
                                 </span>
                             </p>
                         </div>
@@ -314,7 +318,7 @@ function formatPaymentDate(date: string): string {
                                 @click="openPaymentDialog(bill)"
                                 class="flex items-center gap-2 rounded-lg bg-green-600 px-3 py-2 text-sm text-white transition hover:bg-green-700"
                             >
-                                <HandCoins class="h-4 w-4" /> Enregistrer un paiement
+                                <HandCoins class="h-4 w-4" /> {{ $t('Enregistrer un paiement') }}
                             </button>
                         </div>
                     </div>
@@ -325,14 +329,14 @@ function formatPaymentDate(date: string): string {
                             class="flex items-center gap-2 rounded-lg bg-blue-100 px-3 py-2 text-sm transition hover:bg-blue-200 dark:bg-blue-900/30 dark:hover:bg-blue-900/50"
                             target="_blank"
                         >
-                            <Download class="h-4 w-4" /> Télécharger
+                            <Download class="h-4 w-4" /> {{ $t('Télécharger') }}
                         </a>
                         <a
                             v-if="!bill.is_send"
                             :href="route('bills.sendByMail', bill.id)"
                             class="flex items-center gap-2 rounded-lg bg-blue-100 px-3 py-2 text-sm transition hover:bg-blue-200 dark:bg-blue-900/30 dark:hover:bg-blue-900/50"
                         >
-                            <Paperclip class="h-4 w-4" />Envoyer par email
+                            <Paperclip class="h-4 w-4" />{{ $t('Envoyer par email') }}
                         </a>
                         <button
                             v-if="bill.stripe_payment_link && bill.payment_status === 'unpaid'"
@@ -342,7 +346,7 @@ function formatPaymentDate(date: string): string {
                         >
                             <Check v-if="copiedId === bill.id" class="h-4 w-4 text-green-600" />
                             <Copy v-else class="h-4 w-4" />
-                            {{ copiedId === bill.id ? 'Copié !' : 'Lien de paiement' }}
+                            {{ copiedId === bill.id ? $t('Copié !') : $t('Lien de paiement') }}
                         </button>
                         <a
                             v-if="bill.stripe_payment_link && bill.payment_status === 'unpaid'"
@@ -350,7 +354,7 @@ function formatPaymentDate(date: string): string {
                             target="_blank"
                             class="flex items-center gap-2 rounded-lg bg-green-100 px-3 py-2 text-sm transition hover:bg-green-200 dark:bg-green-900/30 dark:hover:bg-green-900/50"
                         >
-                            <Link class="h-4 w-4" /> Payer
+                            <Link class="h-4 w-4" /> {{ $t('Payer') }}
                         </a>
                         <!-- Lien Stripe pour le solde restant (après un paiement partiel) -->
                         <template v-if="bill.payment_status === 'partial' && bill.stripe_balance_payment_link">
@@ -361,14 +365,14 @@ function formatPaymentDate(date: string): string {
                             >
                                 <Check v-if="copiedId === `balance-${bill.id}`" class="h-4 w-4 text-green-600" />
                                 <Copy v-else class="h-4 w-4" />
-                                {{ copiedId === `balance-${bill.id}` ? 'Copié !' : `Lien du solde (${Number(bill.stripe_balance_amount).toFixed(2)} $)` }}
+                                {{ copiedId === `balance-${bill.id}` ? $t('Copié !') : `Lien du solde (${Number(bill.stripe_balance_amount).toFixed(2)} $)` }}
                             </button>
                             <a
                                 :href="bill.stripe_balance_payment_link"
                                 target="_blank"
                                 class="flex items-center gap-2 rounded-lg bg-amber-100 px-3 py-2 text-sm transition hover:bg-amber-200 dark:bg-amber-900/30 dark:hover:bg-amber-900/50"
                             >
-                                <Link class="h-4 w-4" /> Payer le solde
+                                <Link class="h-4 w-4" /> {{ $t('Payer le solde') }}
                             </a>
                             <button
                                 @click="sendBalance(bill)"
@@ -376,7 +380,7 @@ function formatPaymentDate(date: string): string {
                                 class="flex items-center gap-2 rounded-lg bg-amber-100 px-3 py-2 text-sm transition hover:bg-amber-200 disabled:opacity-50 dark:bg-amber-900/30 dark:hover:bg-amber-900/50"
                             >
                                 <Mail class="h-4 w-4" />
-                                {{ bill.balance_link_sent_at ? `Solde envoyé le ${formatDate(bill.balance_link_sent_at)}` : 'Envoyer le solde par email' }}
+                                {{ bill.balance_link_sent_at ? $t('Solde envoyé le :date', { date: formatDate(bill.balance_link_sent_at) }) : $t('Envoyer le solde par email') }}
                             </button>
                         </template>
                         <!-- Boutons de relance manuelle (uniquement si auto_reminder désactivé) -->
@@ -394,7 +398,7 @@ function formatPaymentDate(date: string): string {
                                                 : 'cursor-not-allowed bg-gray-100 text-gray-400 dark:bg-gray-700 dark:text-gray-500'"
                                         >
                                             <Bell class="h-4 w-4" />
-                                            {{ bill.first_reminder_sent_at ? `Relance 1 : ${formatDate(bill.first_reminder_sent_at)}` : '1re relance' }}
+                                            {{ bill.first_reminder_sent_at ? `Relance 1 : ${formatDate(bill.first_reminder_sent_at)}` : $t('1re relance') }}
                                         </button>
                                     </TooltipTrigger>
                                     <TooltipContent v-if="reminderTooltip(bill, 1)">
@@ -416,7 +420,7 @@ function formatPaymentDate(date: string): string {
                                                 : 'cursor-not-allowed bg-gray-100 text-gray-400 dark:bg-gray-700 dark:text-gray-500'"
                                         >
                                             <BellOff class="h-4 w-4" />
-                                            {{ bill.second_reminder_sent_at ? `Relance 2 : ${formatDate(bill.second_reminder_sent_at)}` : '2e relance' }}
+                                            {{ bill.second_reminder_sent_at ? `Relance 2 : ${formatDate(bill.second_reminder_sent_at)}` : $t('2e relance') }}
                                         </button>
                                     </TooltipTrigger>
                                     <TooltipContent v-if="reminderTooltip(bill, 2)">
@@ -431,7 +435,7 @@ function formatPaymentDate(date: string): string {
                             class="flex items-center gap-2 rounded-lg bg-red-100 px-3 py-2 text-sm transition hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50"
                         >
                             <Eraser class="h-4 w-4" />
-                            Annuler
+                            {{ $t('Annuler') }}
                         </button>
                     </div>
 
@@ -440,16 +444,16 @@ function formatPaymentDate(date: string): string {
                         <button @click="toggleHistory(bill.id)" class="flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground">
                             <ChevronDown v-if="expandedHistory.has(bill.id)" class="h-4 w-4" />
                             <ChevronRight v-else class="h-4 w-4" />
-                            Historique des paiements ({{ bill.payments.length }})
+                            {{ $t('Historique des paiements (:count)', { count: bill.payments.length }) }}
                         </button>
                         <table v-if="expandedHistory.has(bill.id)" class="mt-2 w-full text-left text-sm">
                             <thead class="text-xs text-muted-foreground">
                                 <tr>
-                                    <th class="py-1 pr-3 font-medium">Date</th>
-                                    <th class="py-1 pr-3 font-medium">Somme</th>
-                                    <th class="py-1 pr-3 font-medium">Moyen</th>
-                                    <th class="py-1 pr-3 font-medium">Type</th>
-                                    <th class="py-1 pr-3 font-medium">Note</th>
+                                    <th class="py-1 pr-3 font-medium">{{ $t('Date') }}</th>
+                                    <th class="py-1 pr-3 font-medium">{{ $t('Somme') }}</th>
+                                    <th class="py-1 pr-3 font-medium">{{ $t('Moyen') }}</th>
+                                    <th class="py-1 pr-3 font-medium">{{ $t('Type') }}</th>
+                                    <th class="py-1 pr-3 font-medium">{{ $t('Note') }}</th>
                                     <th class="py-1"></th>
                                 </tr>
                             </thead>
@@ -458,14 +462,14 @@ function formatPaymentDate(date: string): string {
                                     <td class="py-1 pr-3">{{ formatPaymentDate(payment.paid_at) }}</td>
                                     <td class="py-1 pr-3">{{ Number(payment.amount).toFixed(2) }} $</td>
                                     <td class="py-1 pr-3">{{ methodLabels[payment.method] ?? payment.method }}</td>
-                                    <td class="py-1 pr-3">{{ payment.type === 'full' ? 'Complet' : 'Partiel' }}</td>
+                                    <td class="py-1 pr-3">{{ payment.type === 'full' ? $t('Complet') : $t('Partiel') }}</td>
                                     <td class="py-1 pr-3 text-muted-foreground">{{ payment.note }}</td>
                                     <td class="py-1 text-right">
                                         <button
                                             v-if="!payment.stripe_session_id"
                                             @click="deletePayment(bill.id, payment.id)"
                                             class="text-red-500 hover:text-red-700"
-                                            title="Supprimer ce paiement"
+                                            :title="$t('Supprimer ce paiement')"
                                         >
                                             <Trash2 class="h-4 w-4" />
                                         </button>

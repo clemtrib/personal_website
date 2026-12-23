@@ -11,12 +11,13 @@ import '@vueup/vue-quill/dist/vue-quill.snow.css';
 import { type BreadcrumbItem } from '@/types';
 import { TransitionRoot } from '@headlessui/vue';
 
+import { trans as t } from '@/composables/useTrans';
 const props = defineProps<{
     page: { id: number; slug: string; title: string; content: string };
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Pages légales', href: '/admin/legal' },
+    { title: t('Pages légales'), href: '/admin/legal' },
     { title: props.page.title, href: '#' },
 ];
 
@@ -34,17 +35,17 @@ function submit() {
     <AppLayout :breadcrumbs="breadcrumbs">
         <Head :title="`Modifier — ${page.title}`" />
         <div class="p-6 max-w-3xl space-y-6">
-            <h1 class="text-2xl font-bold">Modifier : {{ page.title }}</h1>
+            <h1 class="text-2xl font-bold">{{ $t('Modifier : :title', { title: page.title }) }}</h1>
 
             <form @submit.prevent="submit" class="space-y-6">
                 <div class="grid gap-2">
-                    <Label for="title">Titre</Label>
+                    <Label for="title">{{ $t('Titre') }}</Label>
                     <Input id="title" v-model="form.title" />
                     <InputError :message="form.errors.title" />
                 </div>
 
                 <div class="grid gap-2">
-                    <Label>Contenu</Label>
+                    <Label>{{ $t('Contenu') }}</Label>
                     <QuillEditor
                         v-model:content="form.content"
                         content-type="html"
@@ -56,9 +57,9 @@ function submit() {
                 </div>
 
                 <div class="flex items-center gap-4">
-                    <Button :disabled="form.processing">Enregistrer</Button>
+                    <Button :disabled="form.processing">{{ $t('Enregistrer') }}</Button>
                     <TransitionRoot :show="form.recentlySuccessful" enter="transition ease-in-out" enter-from="opacity-0" leave="transition ease-in-out" leave-to="opacity-0">
-                        <p class="text-sm text-neutral-600">Enregistré.</p>
+                        <p class="text-sm text-neutral-600">{{ $t('Enregistré.') }}</p>
                     </TransitionRoot>
                 </div>
             </form>

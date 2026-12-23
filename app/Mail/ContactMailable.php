@@ -26,7 +26,8 @@ class ContactMailable extends Mailable
      */
     public function build()
     {
-        return $this->subject('[Formulaire de contact] Vous avez un nouveau message')
+        return $this->locale(app(\App\Services\Locales::class)->defaultCode())
+            ->subject(__('[Formulaire de contact] Vous avez un nouveau message'))
             ->view('email.contact')->with([
                 'fullname' => $this->message->fullname,
                 'email' => $this->message->email,

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <title>Remaining balance</title>
+    <title>{{ __('Solde restant') }}</title>
     <style>
         body { font-family: Arial, sans-serif; color: #333; line-height: 1.6; }
         .container { max-width: 600px; margin: 0 auto; padding: 20px; }
@@ -13,32 +13,31 @@
 </head>
 <body>
     <div class="container">
-        <p>Hello {{ $name }},</p>
+        <p>{{ __('Bonjour :name,', ['name' => $name]) }}</p>
 
         <p>
-            Thank you for your payment of <strong>${{ $paidAmount }}</strong>
-            towards invoice <strong>#{{ $billId }}</strong> (total: ${{ $total }}).
+            {!! __('Merci pour votre paiement de <strong>:paid</strong> sur la facture <strong>#:id</strong> (total : :total).', ['paid' => e($paidAmount), 'id' => e($billId), 'total' => e($total)]) !!}
         </p>
         <div class="message-block">
-            Remaining balance: <strong>${{ $balance }}</strong>
+            {!! __('Solde restant à régler : <strong>:balance</strong>', ['balance' => e($balance)]) !!}
         </div>
 
-        <p>You can pay the remaining balance online:</p>
+        <p>{{ __('Vous pouvez régler ce solde directement en ligne :') }}</p>
         <p>
-            <a href="{{ $paymentLink }}" class="btn">Pay the balance</a>
+            <a href="{{ $paymentLink }}" class="btn">{{ __('Payer le solde') }}</a>
         </p>
         <p style="font-size:0.9em;color:#666;">
-            Or copy this link into your browser:
+            {{ __('Ou copiez ce lien dans votre navigateur :') }}
             <a href="{{ $paymentLink }}">{{ $paymentLink }}</a>
         </p>
         <p style="font-size:0.9em;color:#666;">
-            The payment link on the original invoice is no longer valid; please use this one instead.
+            {{ __('Le lien de paiement figurant sur la facture d\'origine n\'est plus valide ; merci d\'utiliser celui-ci.') }}
         </p>
 
-        <p>Best regards,<br />{{ $providerName }}</p>
+        <p>{{ __('Cordialement,') }}<br />{{ $providerName }}</p>
 
         <div class="footer">
-            This message was generated automatically, please do not reply directly.
+            {{ __('Ce message est généré automatiquement, merci de ne pas y répondre directement.') }}
         </div>
     </div>
 </body>

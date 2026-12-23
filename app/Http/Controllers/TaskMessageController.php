@@ -55,7 +55,7 @@ class TaskMessageController extends Controller
             // Charger les relations pour la réponse
             $message->load('user:id,name,email');
 
-            return back()->with('success', 'Message ajouté avec succès!');
+            return back()->with('success', __('Message ajouté avec succès!'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -71,7 +71,7 @@ class TaskMessageController extends Controller
     {
         // Vérifier que le message appartient bien à cette tâche
         if ($message->task_id !== $task->id) {
-            return back()->with('error', 'Message non trouvé pour cette tâche');
+            return back()->with('error', __('Message non trouvé pour cette tâche'));
         }
         try {
             $message->load('user:id,name,email');
@@ -92,12 +92,12 @@ class TaskMessageController extends Controller
     {
         // Vérifier que le message appartient bien à cette tâche
         if ($message->task_id !== $task->id) {
-            return back()->with('error', 'Message non trouvé pour cette tâche');
+            return back()->with('error', __('Message non trouvé pour cette tâche'));
         }
 
         // Vérifier que l'utilisateur est le propriétaire du message
         if ($message->user_id !== Auth::id()) {
-            return back()->with('error', 'Vous ne pouvez modifier que vos propres messages');
+            return back()->with('error', __('Vous ne pouvez modifier que vos propres messages'));
         }
 
         $validator = Validator::make($request->all(), [
@@ -112,7 +112,7 @@ class TaskMessageController extends Controller
                 'message' => $request->message,
             ]);
             $message->load('user:id,name,email');
-            return back()->with('success', 'Message modifié avec succès');
+            return back()->with('success', __('Message modifié avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -128,17 +128,17 @@ class TaskMessageController extends Controller
     {
         // Vérifier que le message appartient bien à cette tâche
         if ($message->task_id !== $task->id) {
-            return back()->with('error', 'Message non trouvé pour cette tâche');
+            return back()->with('error', __('Message non trouvé pour cette tâche'));
         }
 
         // Vérifier que l'utilisateur est le propriétaire du message
         if ($message->user_id !== Auth::id()) {
-            return back()->with('error', 'Vous ne pouvez modifier que vos propres messages');
+            return back()->with('error', __('Vous ne pouvez modifier que vos propres messages'));
         }
 
         try {
             $message->delete();
-            return back()->with('success', 'Message supprimé avec succès !');
+            return back()->with('success', __('Message supprimé avec succès !'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }

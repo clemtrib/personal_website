@@ -14,7 +14,7 @@ class WelcomeMailable extends Mailable
 
     public function build()
     {
-        return $this->subject('Bienvenue sur ' . config('app.name') . ' 🎉')
+        return $this->subject(__('Bienvenue sur :app 🎉', ['app' => config('app.name')]))
             ->view('email.welcome')
             ->with([
                 'name'        => $this->user->name,

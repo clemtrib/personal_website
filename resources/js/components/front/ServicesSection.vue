@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import { useContactPrefill } from '@/composables/useContactPrefill';
 import { serviceOfferIcon, type ServiceOffer } from '@/lib/serviceOffers';
 
+import { trans as t } from '@/composables/useTrans';
 const props = defineProps<{
     readyToLoad: boolean;
     services: ServiceOffer[];
@@ -21,7 +22,7 @@ const gridClass = computed(() => {
 });
 
 const contactAbout = (offer: ServiceOffer) => {
-    requestContact(`Bonjour, je suis intéressé(e) par votre offre « ${offer.title} ».\n\nMon besoin : `);
+    requestContact(t('Bonjour, je suis intéressé(e) par votre offre « :title ».', { title: offer.title }) + '\n\n' + t('Mon besoin :') + ' ');
 };
 </script>
 
@@ -43,12 +44,12 @@ const contactAbout = (offer: ServiceOffer) => {
                         v-if="offer.is_featured"
                         class="absolute -top-3 left-6 flex items-center gap-1 rounded-full bg-green-400 px-3 py-0.5 text-xs font-semibold text-[#0a192f]"
                     >
-                        <Star class="h-3 w-3" /> Le plus demandé
+                        <Star class="h-3 w-3" /> {{ $t('Le plus demandé') }}
                     </span>
 
                     <component :is="serviceOfferIcon(offer.icon)" class="mb-4 h-8 w-8 text-green-400" />
                     <h3 class="mb-1 text-xl font-semibold text-white">{{ offer.title }}</h3>
-                    <p v-if="offer.audience" class="mb-3 text-sm text-green-400/80">Pour : {{ offer.audience }}</p>
+                    <p v-if="offer.audience" class="mb-3 text-sm text-green-400/80">{{ $t('Pour : :audience', { audience: offer.audience }) }}</p>
                     <p class="mb-4 text-[#8892b0]">{{ offer.summary }}</p>
 
                     <ul v-if="offer.deliverables?.length" class="mb-4 space-y-2 text-sm">
@@ -66,22 +67,22 @@ const contactAbout = (offer: ServiceOffer) => {
                             class="flex items-center gap-2 rounded border border-green-400 px-4 py-2 text-sm text-green-400 transition hover:bg-green-400/10"
                             @click="contactAbout(offer)"
                         >
-                            <Mail class="h-4 w-4" /> En discuter
+                            <Mail class="h-4 w-4" /> {{ $t('En discuter') }}
                         </button>
                         <a
                             v-if="hasMeetings"
                             href="#meets"
                             class="flex items-center gap-2 rounded px-4 py-2 text-sm text-[#ccd6f6] transition hover:text-green-400"
                         >
-                            <CalendarPlus class="h-4 w-4" /> Réserver un appel
+                            <CalendarPlus class="h-4 w-4" /> {{ $t('Réserver un appel') }}
                         </a>
                     </div>
                 </article>
             </div>
 
             <p v-if="tjm" class="mt-10 text-center text-[#8892b0]">
-                Prestations facturées au temps passé, sur la base d'un TJM de
-                <a href="#tjm" class="font-semibold text-green-400 hover:underline">{{ tjm }} CAD / jour</a>.
+                {{ $t('Prestations facturées au temps passé, sur la base d\'un TJM de') }}
+                <a href="#tjm" class="font-semibold text-green-400 hover:underline">{{ $t(':tjm CAD / jour', { tjm: tjm }) }}</a>.
             </p>
         </div>
     </section>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { Chart, registerables } from 'chart.js';
+import { trans as t } from '@/composables/useTrans';
 Chart.register(...registerables);
 
 const props = defineProps<{
@@ -16,7 +17,7 @@ onMounted(() => {
       data: {
         labels: props.data.map(item => item.month),
         datasets: [{
-          label: 'Ventes hors taxes',
+          label: t('Ventes hors taxes'),
           data: props.data.map(item => item.total_subtotal_month),
           backgroundColor: 'rgba(75, 192, 192, 0.2)',
           borderColor: 'rgba(75, 192, 192, 1)',

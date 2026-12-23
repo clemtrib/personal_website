@@ -129,7 +129,7 @@ class DashboardController extends Controller
         Artisan::call('config:clear');
         Artisan::call('route:clear');
         Artisan::call('view:clear');
-        return to_route('dashboard')->with('success', 'Cache effacé avec succès');
+        return to_route('dashboard')->with('success', __('Cache effacé avec succès'));
     }
 
     /**
@@ -138,6 +138,6 @@ class DashboardController extends Controller
     public function clearTimeslotsTable()
     {
         Artisan::call('app:timeslots-command');
-        return to_route('dashboard')->with('success', 'Table Timeslots nettoyée avec succès');
+        return to_route('dashboard')->with('success', __('Table Timeslots nettoyée avec succès'));
     }
 }

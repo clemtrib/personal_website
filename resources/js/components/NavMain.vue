@@ -42,7 +42,7 @@ const isAdmin = computed(() => page.props.auth?.is_admin ?? false);
 
 <template>
     <SidebarGroup v-if="isAdmin" class="px-2 py-0">
-        <SidebarGroupLabel>Admin</SidebarGroupLabel>
+        <SidebarGroupLabel>{{ $t('Admin') }}</SidebarGroupLabel>
         <SidebarMenu>
             <SidebarMenuItem v-for="item in itemsAdmin" :key="item.title">
                 <SidebarMenuButton as-child :is-active="page.url.startsWith(item.url)">
@@ -55,7 +55,7 @@ const isAdmin = computed(() => page.props.auth?.is_admin ?? false);
         </SidebarMenu>
     </SidebarGroup>
     <SidebarGroup class="px-2 py-0">
-        <SidebarGroupLabel>Page personnelle</SidebarGroupLabel>
+        <SidebarGroupLabel>{{ $t('Page personnelle') }}</SidebarGroupLabel>
         <SidebarMenu>
             <SidebarMenuItem v-for="item in itemsCms" :key="item.title">
                 <SidebarMenuButton as-child :is-active="item.url === page.url">
@@ -81,7 +81,7 @@ const isAdmin = computed(() => page.props.auth?.is_admin ?? false);
         </SidebarMenu>
     </SidebarGroup>
     <SidebarGroup>
-        <SidebarGroupLabel>Projets</SidebarGroupLabel>
+        <SidebarGroupLabel>{{ $t('Projets') }}</SidebarGroupLabel>
         <SidebarMenu>
             <SidebarMenuItem v-for="item in itemsBM" :key="item.title">
                 <SidebarMenuButton as-child :is-active="item.url === page.url">

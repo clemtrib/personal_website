@@ -9,16 +9,17 @@ import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { type SharedData } from '@/types';
 
+import { trans as t } from '@/composables/useTrans';
 const page = usePage<SharedData>();
 const isAdmin = computed(() => page.props.auth?.is_admin ?? false);
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
-        title: 'CMS',
+        title: t('CMS'),
         href: route('dashboard'),
     },
     {
-        title: 'Dashboard',
+        title: t('Dashboard'),
     },
 ];
 
@@ -59,7 +60,7 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Dashboard" />
+    <Head :title="$t('Dashboard')" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <!-- Boutons admin uniquement -->
@@ -67,11 +68,11 @@ defineProps<{
             <div class="relative flex h-full flex-row overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
                 <a :href="route('dashboard.cache')" class="flex w-1/2 items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent">
                     <Recycle class="h-4 w-4" />
-                    <span>Nettoyer le cache</span>
+                    <span>{{ $t('Nettoyer le cache') }}</span>
                 </a>
                 <a :href="route('dashboard.clearTimeslotsTable')" class="flex w-1/2 items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent">
                     <Database class="h-4 w-4" />
-                    <span>Nettoyer la table Timeslots</span>
+                    <span>{{ $t('Nettoyer la table Timeslots') }}</span>
                 </a>
             </div>
         </div>
@@ -83,14 +84,14 @@ defineProps<{
                         <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#4ade80]/15">
                             <Receipt class="h-4 w-4 text-[#4ade80]" />
                         </span>
-                        Facturation
+                        {{ $t('Facturation') }}
                     </h3>
                     <div class="overflow-auto rounded-lg border border-sidebar-border/70 dark:border-sidebar-border">
                         <table class="w-full">
                             <thead class="bg-muted/50">
                                 <tr>
-                                    <th class="px-4 py-2 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">Année</th>
-                                    <th class="px-4 py-2 text-right text-xs font-medium uppercase tracking-wide text-muted-foreground">Sous-total</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">{{ $t('Année') }}</th>
+                                    <th class="px-4 py-2 text-right text-xs font-medium uppercase tracking-wide text-muted-foreground">{{ $t('Sous-total') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -112,7 +113,7 @@ defineProps<{
                         </table>
                     </div>
 
-                    <h4 class="mb-2 mt-4 text-sm font-semibold text-muted-foreground">Dernières factures</h4>
+                    <h4 class="mb-2 mt-4 text-sm font-semibold text-muted-foreground">{{ $t('Dernières factures') }}</h4>
                     <div
                         v-for="bill in recentBills"
                         :key="bill.id"
@@ -135,7 +136,7 @@ defineProps<{
                         <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/15">
                             <Calendar class="h-4 w-4 text-blue-500" />
                         </span>
-                        Rencontres à venir
+                        {{ $t('Rencontres à venir') }}
                     </h3>
                     <div
                         v-for="meet in meets"
@@ -147,12 +148,7 @@ defineProps<{
                         </p>
                         <p class="mt-1 text-xs text-muted-foreground">
                             <a :href="meet.link" class="hover:text-foreground hover:underline">
-                                le
-                                {{ new Date(meet.start_datetime).toLocaleDateString() }}
-                                de
-                                {{ new Date(meet.start_datetime).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) }}
-                                à
-                                {{ new Date(meet.end_datetime).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) }}
+                                {{ $t('le :date de :start à :end', { date: new Date(meet.start_datetime).toLocaleDateString(), start: new Date(meet.start_datetime).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), end: new Date(meet.end_datetime).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) }) }}
                             </a>
                         </p>
                     </div>
@@ -163,7 +159,7 @@ defineProps<{
                         <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15">
                             <Mail class="h-4 w-4 text-amber-500" />
                         </span>
-                        Derniers messages
+                        {{ $t('Derniers messages') }}
                     </h3>
                     <div
                         v-for="message in messages"

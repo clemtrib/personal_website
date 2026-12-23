@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AlertController;
 use App\Http\Controllers\Admin\LandingContentController;
+use App\Http\Controllers\Admin\LanguageController;
 use App\Http\Controllers\Admin\LegalPageController;
 use App\Http\Controllers\Admin\SupportController as AdminSupportController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
@@ -62,6 +63,14 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
 
     Route::get('/landing', [LandingContentController::class, 'edit'])->name('admin.landing');
     Route::patch('/landing', [LandingContentController::class, 'update'])->name('admin.landing.update');
+
+    Route::get('/languages', [LanguageController::class, 'index'])->name('admin.languages');
+    Route::get('/languages/create', [LanguageController::class, 'create'])->name('admin.languages.create');
+    Route::post('/languages', [LanguageController::class, 'store'])->name('admin.languages.store');
+    Route::post('/languages/reorder', [LanguageController::class, 'reorder'])->name('admin.languages.reorder');
+    Route::get('/languages/{language}/edit', [LanguageController::class, 'edit'])->name('admin.languages.edit');
+    Route::patch('/languages/{language}', [LanguageController::class, 'update'])->name('admin.languages.update');
+    Route::delete('/languages/{language}', [LanguageController::class, 'destroy'])->name('admin.languages.destroy');
 
     Route::get('/alerts', [AlertController::class, 'index'])->name('admin.alerts');
     Route::get('/alerts/create', [AlertController::class, 'create'])->name('admin.alerts.create');

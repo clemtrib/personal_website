@@ -18,7 +18,7 @@ class BillPaidNotification extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: sprintf('✅ Facture #%d payée — %s', $this->bill->id, $this->bill->customer_name),
+            subject: __('✅ Facture #:id payée — :customer', ['id' => $this->bill->id, 'customer' => $this->bill->customer_name]),
         );
     }
 

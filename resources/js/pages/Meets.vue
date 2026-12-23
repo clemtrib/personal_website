@@ -9,13 +9,14 @@ import Toast from '../components/Toast.vue';
 import { onMounted, ref, computed } from 'vue';
 import { CirclePlus } from 'lucide-vue-next';
 
+import { trans as t } from '@/composables/useTrans';
 const breadcrumbs: BreadcrumbItem[] = [
     {
-        title: 'CMS',
+        title: t('CMS'),
         href: route('dashboard'),
     },
     {
-        title: 'Rencontres',
+        title: t('Rencontres'),
         href: '/dashboard/meets/list',
     },
 ];
@@ -42,7 +43,7 @@ const timeslots = computed(() => page.props.timeslots);
 
 <template>
   <Toast :flash="page.props.flash" />
-  <Head title="Rencontres" />
+  <Head :title="$t('Rencontres')" />
 
   <AppLayout :breadcrumbs="breadcrumbs">
     <!-- Contenu principal -->
@@ -50,7 +51,7 @@ const timeslots = computed(() => page.props.timeslots);
       <div class="relative h-full rounded-xl border border-sidebar-border/70 dark:border-sidebar-border overflow-hidden">
         <a :href="route('meets.create')" class="flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent">
           <component :is="CirclePlus" />
-          <span>Ajouter</span>
+          <span>{{ $t('Ajouter') }}</span>
         </a>
       </div>
     </div>

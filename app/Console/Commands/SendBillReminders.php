@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\Locales;
 use App\Mail\BillReminderMailable;
 use App\Models\Bill;
 use App\Models\User;
@@ -32,10 +33,8 @@ class SendBillReminders extends Command
 
             foreach ($bills as $bill) {
                 $customer = $bill->customer;
-                $language = $customer->communication_language ?? 'fr';
-                $message = $language === 'en'
-                    ? ($user->reminder_message_en ?? '')
-                    : ($user->reminder_message_fr ?? '');
+                $language = app(Locales::class)->communicationCode($customer->communication_language);
+                $message = $user->reminderMessageFor($language);
 
                 // 1re relance
                 if (

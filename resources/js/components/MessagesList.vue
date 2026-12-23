@@ -54,23 +54,23 @@ defineExpose({
 <template>
     <div v-if="showDeleteModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50" @click.self="closeDeleteModal">
         <div class="mx-4 w-full max-w-md rounded-lg bg-white p-6 dark:bg-gray-800">
-            <h3 class="mb-4 text-lg font-semibold">Confirmer la suppression</h3>
-            <p class="mb-6">Êtes-vous sûr de vouloir supprimer ce message ?</p>
+            <h3 class="mb-4 text-lg font-semibold">{{ $t('Confirmer la suppression') }}</h3>
+            <p class="mb-6">{{ $t('Êtes-vous sûr de vouloir supprimer ce message ?') }}</p>
 
             <div class="flex justify-end gap-3">
                 <button
                     @click="closeDeleteModal"
                     class="rounded px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
                 >
-                    Annuler
+                    {{ $t('Annuler') }}
                 </button>
                 <button
                     @click="deleteMessage"
                     class="rounded bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
                     :disabled="form.processing"
                 >
-                    <span v-if="form.processing">Suppression...</span>
-                    <span v-else>Confirmer</span>
+                    <span v-if="form.processing">{{ $t('Suppression...') }}</span>
+                    <span v-else>{{ $t('Confirmer') }}</span>
                 </button>
             </div>
         </div>
@@ -87,12 +87,12 @@ defineExpose({
         </svg>
 
         <div class="relative z-10 p-4">
-            <h2 class="mb-4 text-2xl font-bold">Messages</h2>
+            <h2 class="mb-4 text-2xl font-bold">{{ $t('Messages') }}</h2>
             <ul class="space-y-4">
                 <li v-for="message in messages.data" :key="message.id" class="rounded-lg bg-white p-4 shadow dark:bg-gray-800">
-                    <p class="mt-2 text-xs text-gray-500 dark:text-green-400">Le {{ new Date(message.created_at).toLocaleString() }}</p>
+                    <p class="mt-2 text-xs text-gray-500 dark:text-green-400">{{ $t('Le :created_at', { created_at: new Date(message.created_at).toLocaleString() }) }}</p>
 
-                    <p class="text-sm text-gray-600 dark:text-gray-400">De {{ message.fullname }} &lt;{{ message.email }}&gt;</p>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">{{ $t('De :fullname <:email>', { fullname: message.fullname, email: message.email }) }}</p>
                     <p class="mt-2">{{ message.message }}</p>
 
                     <button
@@ -100,7 +100,7 @@ defineExpose({
                         class="mt-4 flex items-center gap-2 rounded-lg bg-red-100 px-3 py-2 text-sm transition hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50"
                     >
                         <Eraser class="h-4 w-4" />
-                        Supprimer
+                        {{ $t('Supprimer') }}
                     </button>
                 </li>
             </ul>

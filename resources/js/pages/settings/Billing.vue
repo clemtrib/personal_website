@@ -14,6 +14,7 @@ import { type BreadcrumbItem } from '@/types';
 import { QuillEditor } from '@vueup/vue-quill';
 import '@vueup/vue-quill/dist/vue-quill.snow.css';
 
+import { trans as t } from '@/composables/useTrans';
 interface Props {
     status?: string;
     no_tps?: string | null;
@@ -40,7 +41,7 @@ interface Props {
 const props = defineProps<Props>();
 
 const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Facturation', href: '/settings/billing' },
+    { title: t('Facturation'), href: '/settings/billing' },
 ];
 
 const form = useForm({
@@ -74,10 +75,10 @@ function submitBilling() {
     form.clearErrors('no_tps', 'no_tvq');
 
     if (form.no_tps && !TPS_REGEX.test(form.no_tps)) {
-        form.setError('no_tps', 'Le numéro de TPS doit être au format 123456789RT0001.');
+        form.setError('no_tps', t('Le numéro de TPS doit être au format 123456789RT0001.'));
     }
     if (form.no_tvq && !TVQ_REGEX.test(form.no_tvq)) {
-        form.setError('no_tvq', 'Le numéro de TVQ doit être au format 1234567890TQ0001.');
+        form.setError('no_tvq', t('Le numéro de TVQ doit être au format 1234567890TQ0001.'));
     }
     if (form.errors.no_tps || form.errors.no_tvq) {
         return;
@@ -106,42 +107,42 @@ function deleteLogo() {
 
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
-        <Head title="Facturation" />
+        <Head :title="$t('Facturation')" />
 
         <SettingsLayout>
-            <HeadingSmall title="Facturation" description="Ces informations apparaissent dans la section « DE » de vos factures." />
+            <HeadingSmall :title="$t('Facturation')" :description="$t('Ces informations apparaissent dans la section « DE » de vos factures.')" />
 
             <form @submit.prevent="submitBilling" class="mt-6 space-y-6">
 
                 <!-- Taxes -->
                 <div>
-                    <p class="mb-1 text-sm font-medium">Numéros de taxes</p>
+                    <p class="mb-1 text-sm font-medium">{{ $t('Numéros de taxes') }}</p>
                     <p class="mb-4 text-xs text-muted-foreground">
-                        Si renseignés, la TPS (5&nbsp;%) et la TVQ (9,975&nbsp;%) seront calculées sur vos factures. Laissez vide pour « Non applicable ».
+                        {{ $t('Si renseignés, la TPS (5 %) et la TVQ (9,975 %) seront calculées sur vos factures. Laissez vide pour « Non applicable ».') }}
                     </p>
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div class="grid gap-2">
-                            <Label for="no_tps">Numéro TPS</Label>
+                            <Label for="no_tps">{{ $t('Numéro TPS') }}</Label>
                             <Input
                                 id="no_tps"
                                 class="mt-1 block w-full"
                                 v-model="form.no_tps"
-                                placeholder="ex. 123456789RT0001"
+                                :placeholder="$t('ex. 123456789RT0001')"
                                 pattern="\d{9}\s?RT\d{4}"
-                                title="Format attendu : 123456789RT0001"
+                                :title="$t('Format attendu : 123456789RT0001')"
                                 autocomplete="off"
                             />
                             <InputError class="mt-1" :message="form.errors.no_tps" />
                         </div>
                         <div class="grid gap-2">
-                            <Label for="no_tvq">Numéro TVQ</Label>
+                            <Label for="no_tvq">{{ $t('Numéro TVQ') }}</Label>
                             <Input
                                 id="no_tvq"
                                 class="mt-1 block w-full"
                                 v-model="form.no_tvq"
-                                placeholder="ex. 1234567890TQ0001"
+                                :placeholder="$t('ex. 1234567890TQ0001')"
                                 pattern="\d{10}\s?TQ\d{4}"
-                                title="Format attendu : 1234567890TQ0001"
+                                :title="$t('Format attendu : 1234567890TQ0001')"
                                 autocomplete="off"
                             />
                             <InputError class="mt-1" :message="form.errors.no_tvq" />
@@ -151,74 +152,74 @@ function deleteLogo() {
 
                 <!-- Coordonnées -->
                 <div class="border-t pt-4">
-                    <p class="mb-4 text-sm font-medium">Coordonnées du prestataire</p>
+                    <p class="mb-4 text-sm font-medium">{{ $t('Coordonnées du prestataire') }}</p>
                     <div class="grid gap-4">
                         <div class="grid gap-2">
-                            <Label for="billing_person_name">Nom du contact</Label>
-                            <Input id="billing_person_name" class="mt-1 block w-full" v-model="form.billing_person_name" placeholder="Jean Dupont" autocomplete="off" />
-                            <p class="text-xs text-muted-foreground">Apparaîtra avant la raison sociale sur la facture.</p>
+                            <Label for="billing_person_name">{{ $t('Nom du contact') }}</Label>
+                            <Input id="billing_person_name" class="mt-1 block w-full" v-model="form.billing_person_name" :placeholder="$t('Jean Dupont')" autocomplete="off" />
+                            <p class="text-xs text-muted-foreground">{{ $t('Apparaîtra avant la raison sociale sur la facture.') }}</p>
                             <InputError class="mt-1" :message="form.errors.billing_person_name" />
                         </div>
                         <div class="grid gap-2">
-                            <Label for="billing_name">Raison sociale</Label>
-                            <Input id="billing_name" class="mt-1 block w-full" v-model="form.billing_name" placeholder="Acme Inc." autocomplete="off" />
+                            <Label for="billing_name">{{ $t('Raison sociale') }}</Label>
+                            <Input id="billing_name" class="mt-1 block w-full" v-model="form.billing_name" :placeholder="$t('Acme Inc.')" autocomplete="off" />
                             <InputError class="mt-1" :message="form.errors.billing_name" />
                         </div>
                         <div class="grid gap-2">
-                            <Label for="billing_address_line_1">Adresse (ligne 1)</Label>
+                            <Label for="billing_address_line_1">{{ $t('Adresse (ligne 1)') }}</Label>
                             <Input id="billing_address_line_1" class="mt-1 block w-full" v-model="form.billing_address_line_1" autocomplete="off" />
                         </div>
                         <div class="grid gap-2">
-                            <Label for="billing_address_line_2">Adresse (ligne 2)</Label>
+                            <Label for="billing_address_line_2">{{ $t('Adresse (ligne 2)') }}</Label>
                             <Input id="billing_address_line_2" class="mt-1 block w-full" v-model="form.billing_address_line_2" autocomplete="off" />
                         </div>
                         <div class="grid gap-4 sm:grid-cols-3">
                             <div class="grid gap-2">
-                                <Label for="billing_city">Ville</Label>
+                                <Label for="billing_city">{{ $t('Ville') }}</Label>
                                 <Input id="billing_city" class="mt-1 block w-full" v-model="form.billing_city" autocomplete="off" />
                             </div>
                             <div class="grid gap-2">
-                                <Label for="billing_province">Province</Label>
+                                <Label for="billing_province">{{ $t('Province') }}</Label>
                                 <select id="billing_province" v-model="form.billing_province" class="mt-1 block h-10 w-full rounded-md border border-input bg-background px-3 text-sm shadow-sm">
-                                    <option value="QC">Québec</option>
-                                    <option value="ON">Ontario</option>
-                                    <option value="BC">Colombie-Britannique</option>
-                                    <option value="AB">Alberta</option>
-                                    <option value="MB">Manitoba</option>
-                                    <option value="SK">Saskatchewan</option>
-                                    <option value="NS">Nouvelle-Écosse</option>
-                                    <option value="NB">Nouveau-Brunswick</option>
+                                    <option value="QC">{{ $t('Québec') }}</option>
+                                    <option value="ON">{{ $t('Ontario') }}</option>
+                                    <option value="BC">{{ $t('Colombie-Britannique') }}</option>
+                                    <option value="AB">{{ $t('Alberta') }}</option>
+                                    <option value="MB">{{ $t('Manitoba') }}</option>
+                                    <option value="SK">{{ $t('Saskatchewan') }}</option>
+                                    <option value="NS">{{ $t('Nouvelle-Écosse') }}</option>
+                                    <option value="NB">{{ $t('Nouveau-Brunswick') }}</option>
                                     <option value="PE">Î.-P.-É.</option>
                                     <option value="NL">T.-N.-L.</option>
                                 </select>
                             </div>
                             <div class="grid gap-2">
-                                <Label for="billing_zip_code">Code postal</Label>
+                                <Label for="billing_zip_code">{{ $t('Code postal') }}</Label>
                                 <Input id="billing_zip_code" class="mt-1 block w-full" v-model="form.billing_zip_code" autocomplete="off" />
                             </div>
                         </div>
                         <div class="grid gap-4 sm:grid-cols-2">
                             <div class="grid gap-2">
-                                <Label for="billing_phone">Téléphone</Label>
+                                <Label for="billing_phone">{{ $t('Téléphone') }}</Label>
                                 <Input id="billing_phone" class="mt-1 block w-full" v-model="form.billing_phone" placeholder="514-555-0000" autocomplete="off" />
                             </div>
                             <div class="grid gap-2">
-                                <Label for="billing_website">Site web</Label>
+                                <Label for="billing_website">{{ $t('Site web') }}</Label>
                                 <Input id="billing_website" class="mt-1 block w-full" v-model="form.billing_website" placeholder="https://monsite.com" autocomplete="off" />
                             </div>
                         </div>
                         <div class="grid gap-2">
-                            <Label for="billing_product_name">Libellé produit par défaut</Label>
-                            <Input id="billing_product_name" class="mt-1 block w-full" v-model="form.billing_product_name" placeholder="ex. Services de développement web" autocomplete="off" />
-                            <p class="text-xs text-muted-foreground">Pré-rempli automatiquement lors de la création d'une facture.</p>
+                            <Label for="billing_product_name">{{ $t('Libellé produit par défaut') }}</Label>
+                            <Input id="billing_product_name" class="mt-1 block w-full" v-model="form.billing_product_name" :placeholder="$t('ex. Services de développement web')" autocomplete="off" />
+                            <p class="text-xs text-muted-foreground">{{ $t('Pré-rempli automatiquement lors de la création d\'une facture.') }}</p>
                         </div>
                     </div>
                 </div>
 
                 <!-- Instructions de paiement -->
                 <div class="border-t pt-4">
-                    <p class="mb-1 text-sm font-medium">Instructions de paiement</p>
-                    <p class="mb-4 text-xs text-muted-foreground">Si renseigné, ce texte apparaîtra en bas de vos factures (ex. coordonnées bancaires, virement).</p>
+                    <p class="mb-1 text-sm font-medium">{{ $t('Instructions de paiement') }}</p>
+                    <p class="mb-4 text-xs text-muted-foreground">{{ $t('Si renseigné, ce texte apparaîtra en bas de vos factures (ex. coordonnées bancaires, virement).') }}</p>
                     <QuillEditor
                         v-model:content="form.billing_payment_instructions"
                         content-type="html"
@@ -231,33 +232,33 @@ function deleteLogo() {
 
                 <!-- Relances automatiques -->
                 <div class="border-t pt-4">
-                    <p class="mb-1 text-sm font-medium">Relances automatiques</p>
+                    <p class="mb-1 text-sm font-medium">{{ $t('Relances automatiques') }}</p>
                     <p class="mb-4 text-xs text-muted-foreground">
-                        Configurez les délais et messages envoyés automatiquement aux clients dont la relance est activée.
+                        {{ $t('Configurez les délais et messages envoyés automatiquement aux clients dont la relance est activée.') }}
                     </p>
                     <div class="grid gap-4 sm:grid-cols-2">
                         <div class="grid gap-2">
-                            <Label for="reminder_delay_1">1re relance (jours après l'envoi)</Label>
+                            <Label for="reminder_delay_1">{{ $t('1re relance (jours après l\'envoi)') }}</Label>
                             <Input
                                 id="reminder_delay_1"
                                 type="number"
                                 min="1"
                                 class="mt-1 block w-full"
                                 v-model="form.reminder_delay_1"
-                                placeholder="ex. 14"
+                                :placeholder="$t('ex. 14')"
                                 autocomplete="off"
                             />
                             <InputError class="mt-1" :message="form.errors.reminder_delay_1" />
                         </div>
                         <div class="grid gap-2">
-                            <Label for="reminder_delay_2">2e relance (jours après la 1re relance)</Label>
+                            <Label for="reminder_delay_2">{{ $t('2e relance (jours après la 1re relance)') }}</Label>
                             <Input
                                 id="reminder_delay_2"
                                 type="number"
                                 min="1"
                                 class="mt-1 block w-full"
                                 v-model="form.reminder_delay_2"
-                                placeholder="ex. 7"
+                                :placeholder="$t('ex. 7')"
                                 autocomplete="off"
                             />
                             <InputError class="mt-1" :message="form.errors.reminder_delay_2" />
@@ -266,58 +267,58 @@ function deleteLogo() {
 
                     <!-- Message FR -->
                     <div class="mt-4 grid gap-2">
-                        <Label for="reminder_message_fr">Message de relance (Français)</Label>
+                        <Label for="reminder_message_fr">{{ $t('Message de relance (Français)') }}</Label>
                         <textarea
                             id="reminder_message_fr"
                             v-model="form.reminder_message_fr"
                             rows="4"
                             class="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
-                            placeholder="Bonjour, nous vous rappelons que votre facture est toujours en attente de paiement..."
+                            :placeholder="$t('Bonjour, nous vous rappelons que votre facture est toujours en attente de paiement...')"
                         ></textarea>
                         <InputError class="mt-1" :message="form.errors.reminder_message_fr" />
                     </div>
 
                     <!-- Message EN -->
                     <div class="mt-4 grid gap-2">
-                        <Label for="reminder_message_en">Message de relance (English)</Label>
+                        <Label for="reminder_message_en">{{ $t('Message de relance (English)') }}</Label>
                         <textarea
                             id="reminder_message_en"
                             v-model="form.reminder_message_en"
                             rows="4"
                             class="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
-                            placeholder="Hello, this is a reminder that your invoice is still awaiting payment..."
+                            :placeholder="$t('Hello, this is a reminder that your invoice is still awaiting payment...')"
                         ></textarea>
                         <InputError class="mt-1" :message="form.errors.reminder_message_en" />
                     </div>
                 </div>
 
                 <div class="flex items-center gap-4">
-                    <Button :disabled="form.processing">Enregistrer</Button>
+                    <Button :disabled="form.processing">{{ $t('Enregistrer') }}</Button>
                     <TransitionRoot :show="form.recentlySuccessful" enter="transition ease-in-out" enter-from="opacity-0" leave="transition ease-in-out" leave-to="opacity-0">
-                        <p class="text-sm text-neutral-600">Enregistré.</p>
+                        <p class="text-sm text-neutral-600">{{ $t('Enregistré.') }}</p>
                     </TransitionRoot>
                 </div>
             </form>
 
             <!-- Logo — formulaire multipart séparé -->
             <div class="border-t pt-6">
-                <p class="mb-1 text-sm font-medium">Logo de facturation</p>
-                <p class="mb-4 text-xs text-muted-foreground">Apparaîtra en haut à droite de vos factures. Formats acceptés&nbsp;: JPG, PNG, WebP, SVG. Max&nbsp;2&nbsp;Mo.</p>
+                <p class="mb-1 text-sm font-medium">{{ $t('Logo de facturation') }}</p>
+                <p class="mb-4 text-xs text-muted-foreground">{{ $t('Apparaîtra en haut à droite de vos factures. Formats acceptés : JPG, PNG, WebP, SVG. Max 2 Mo.') }}</p>
                 <div class="flex items-start gap-4">
                     <div v-if="logoPreview" class="flex-shrink-0">
                         <img :src="logoPreview" alt="Logo" class="h-20 w-auto rounded border object-contain" />
                     </div>
                     <div v-else class="flex h-20 w-32 flex-shrink-0 items-center justify-center rounded border border-dashed text-xs text-muted-foreground">
-                        Aucun logo
+                        {{ $t('Aucun logo') }}
                     </div>
                     <div class="flex flex-col gap-2">
                         <input type="file" accept="image/*" class="text-sm" @change="onLogoChange" />
                         <div class="flex gap-2">
                             <Button type="button" size="sm" :disabled="!logoForm.logo || logoForm.processing" @click="submitLogo">
-                                Enregistrer le logo
+                                {{ $t('Enregistrer le logo') }}
                             </Button>
                             <Button v-if="logoPreview" type="button" size="sm" variant="outline" :disabled="logoForm.processing" @click="deleteLogo">
-                                Supprimer
+                                {{ $t('Supprimer') }}
                             </Button>
                         </div>
                         <p v-if="logoForm.errors.logo" class="text-xs text-red-600">{{ logoForm.errors.logo }}</p>

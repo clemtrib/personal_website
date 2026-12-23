@@ -22,6 +22,11 @@ const props = defineProps < {
         services_title?: string,
     };
     hasServices?: boolean,
+    // Sections affichées : une section vide n'apparaît ni sur la page ni dans le menu
+    hasSchools?: boolean,
+    hasSkills?: boolean,
+    hasExperiences?: boolean,
+    hasHobbies?: boolean,
 } > ();
 
 const isOpen = ref(false);
@@ -33,15 +38,15 @@ const toggleMenu = () => {
 <template>
     <nav v-if="props.readyToLoad" class="fixed top-[var(--alert-banner-height,0px)] left-0 w-full box-border bg-[#0a192f] text-[#ccd6f6] shadow z-50 overflow-x-hidden">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
-            <a href="/" class="text-sm font-bold text-green-400">{{ props.home.hero_title }}</a>
+            <a href="/" class="text-sm font-bold text-green-400">{{ props.home?.hero_title }}</a>
 
             <!-- Menu desktop -->
             <ul class="hidden sm:flex gap-6 text-xs uppercase tracking-wider">
-                <li v-if="props.hasServices"><a href="#services" class="hover:text-green-400">{{ props.config?.services_title || 'Services' }}</a></li>
-                <li><a href="#schools" class="hover:text-green-400">Formation</a></li>
-                <li><a href="#skills" class="hover:text-green-400">Compétences</a></li>
-                <li><a href="#experiences" class="hover:text-green-400">Expériences</a></li>
-                <li><a href="#hobbies" class="hover:text-green-400">Loisirs</a></li>
+                <li v-if="props.hasServices"><a href="#services" class="hover:text-green-400">{{ props.config?.services_title || $t('Services') }}</a></li>
+                <li v-if="props.hasSchools"><a href="#schools" class="hover:text-green-400">{{ $t('Formation') }}</a></li>
+                <li v-if="props.hasSkills"><a href="#skills" class="hover:text-green-400">{{ $t('Compétences') }}</a></li>
+                <li v-if="props.hasExperiences"><a href="#experiences" class="hover:text-green-400">{{ $t('Expériences') }}</a></li>
+                <li v-if="props.hasHobbies"><a href="#hobbies" class="hover:text-green-400">{{ $t('Loisirs') }}</a></li>
                 <li v-if="props.config?.tjm"><a href="#tjm" class="hover:text-green-400">TJM</a></li>
                 <li><a href="#contact" class="hover:text-green-400"><Mail :size="16" /></a></li>
                 <li v-if="props.meetings?.length"><a href="#meets" class="hover:text-green-400"><CalendarPlus :size="16" /></a></li>
@@ -59,14 +64,14 @@ const toggleMenu = () => {
         <!-- Menu mobile -->
         <transition name="fade">
             <ul v-show="isOpen" class="sm:hidden bg-[#0a192f] px-6 pb-4 space-y-3 text-sm uppercase tracking-wider">
-                <li v-if="props.hasServices"><a href="#services" class="block py-1 hover:text-green-400" @click="toggleMenu">{{ props.config?.services_title || 'Services' }}</a></li>
-                <li><a href="#schools" class="block py-1 hover:text-green-400" @click="toggleMenu">Formation</a></li>
-                <li><a href="#skills" class="block py-1 hover:text-green-400" @click="toggleMenu">Compétences</a></li>
-                <li><a href="#experiences" class="block py-1 hover:text-green-400" @click="toggleMenu">Expériences</a></li>
-                <li><a href="#hobbies" class="block py-1 hover:text-green-400" @click="toggleMenu">Loisirs</a></li>
+                <li v-if="props.hasServices"><a href="#services" class="block py-1 hover:text-green-400" @click="toggleMenu">{{ props.config?.services_title || $t('Services') }}</a></li>
+                <li v-if="props.hasSchools"><a href="#schools" class="block py-1 hover:text-green-400" @click="toggleMenu">{{ $t('Formation') }}</a></li>
+                <li v-if="props.hasSkills"><a href="#skills" class="block py-1 hover:text-green-400" @click="toggleMenu">{{ $t('Compétences') }}</a></li>
+                <li v-if="props.hasExperiences"><a href="#experiences" class="block py-1 hover:text-green-400" @click="toggleMenu">{{ $t('Expériences') }}</a></li>
+                <li v-if="props.hasHobbies"><a href="#hobbies" class="block py-1 hover:text-green-400" @click="toggleMenu">{{ $t('Loisirs') }}</a></li>
                 <li v-if="props.config?.tjm"><a href="#tjm" class="block py-1 hover:text-green-400" @click="toggleMenu">TJM</a></li>
-                <li><a href="#contact" class="block py-1 hover:text-green-400" @click="toggleMenu">Contact</a></li>
-                <li v-if="props.meetings?.length"><a href="#meets" class="block py-1 hover:text-green-400" @click="toggleMenu">Prendre rendez-vous</a></li>
+                <li><a href="#contact" class="block py-1 hover:text-green-400" @click="toggleMenu">{{ $t('Contact') }}</a></li>
+                <li v-if="props.meetings?.length"><a href="#meets" class="block py-1 hover:text-green-400" @click="toggleMenu">{{ $t('Prendre rendez-vous') }}</a></li>
             </ul>
         </transition>
     </nav>

@@ -6,9 +6,12 @@ use App\Models\Bill;
 use Illuminate\Support\Facades\Storage;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Str;
+use Illuminate\Support\Traits\Localizable;
 
 class BillPdfService
 {
+    use Localizable;
+
     public function invalidate(Bill $bill): void
     {
         $filename = sprintf('factures/facture_%s_%s.pdf', $bill->id, $bill->hash);
@@ -37,11 +40,12 @@ class BillPdfService
             'logoExists' => $logoExists,
         ];
 
-        // Générer le PDF depuis une vue Blade (ex: resources/views/pdf/bill.blade.php)
-        $pdf = Pdf::loadView('pdf.bill', $data);
+        // Rendu dans la langue figée de la facture (bills.locale) : une facture émise ne change jamais
+        $locale = $bill->locale ?: app(Locales::class)->defaultCode();
+        $output = $this->withLocale($locale, fn () => Pdf::loadView('pdf.bill', $data)->output());
 
         // Sauvegarder le PDF dans le dossier storage/app/factures
-        Storage::disk('local')->put($filename, $pdf->output());
+        Storage::disk('local')->put($filename, $output);
 
         return Storage::disk('local')->path($filename);
     }

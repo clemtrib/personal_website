@@ -10,6 +10,7 @@ import { LoaderCircle } from 'lucide-vue-next';
 import { computed } from 'vue';
 import Toast from '../components/Toast.vue';
 
+import { trans as t } from '@/composables/useTrans';
 const props = defineProps({
     education: {
         type: Object,
@@ -30,7 +31,7 @@ const isEditMode = computed(() => !!props.education?.id);
 
 const onSubmit = () => {
     if (form.graduation.trim() === '<p></p>' || form.graduation.trim() === '<p><br></p>') {
-        form.setError('graduation', 'Le champ Diplôme est obligatoire');
+        form.setError('graduation', t('Le champ Diplôme est obligatoire'));
         return;
     }
 
@@ -48,13 +49,13 @@ const page = usePage();
 
 <template>
     <Toast :flash="page.props.flash" />
-    <Head :title="isEditMode ? 'Modifier un diplôme' : 'Ajouter un diplôme'" />
+    <Head :title="isEditMode ? $t('Modifier un diplôme') : $t('Ajouter un diplôme')" />
 
     <div class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
         <form @submit.prevent="onSubmit">
             <!-- Fin -->
             <div class="mb-4">
-                <Label for="date" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Date</Label>
+                <Label for="date" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Date') }}</Label>
                 <DateInput
                     id="date"
                     type="text"
@@ -67,7 +68,7 @@ const page = usePage();
 
             <!-- Entreprise -->
             <div class="mb-4">
-                <Label for="school" class="block text-sm font-medium text-gray-700 dark:text-gray-300">École</Label>
+                <Label for="school" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('École') }}</Label>
                 <Input
                     id="school"
                     type="text"
@@ -90,7 +91,7 @@ const page = usePage();
 
             <!-- Missions -->
             <div class="mb-4">
-                <Label for="graduation" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Diplôme</Label>
+                <Label for="graduation" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Diplôme') }}</Label>
                 <QuillEditor
                     theme="snow"
                     id="graduation"
@@ -108,7 +109,7 @@ const page = usePage();
             <div class="mt-6">
                 <Button type="submit" class="mt-2 w-full" tabindex="5" :disabled="form.processing">
                     <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
-                    Envoyer
+                    {{ $t('Envoyer') }}
                 </Button>
             </div>
         </form>

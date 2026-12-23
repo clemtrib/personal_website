@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Mail\VerifyEmailMailable;
+use App\Services\Locales;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -11,7 +13,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Laravel\Cashier\Billable;
 
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements MustVerifyEmail, HasLocalePreference
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, Billable;
@@ -65,6 +67,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'reminder_delay_2',
         'reminder_message_fr',
         'reminder_message_en',
+        'locale',
     ];
 
     /**
@@ -108,12 +111,31 @@ class User extends Authenticatable implements MustVerifyEmail
             ['id' => $this->getKey(), 'hash' => sha1($this->getEmailForVerification())]
         );
 
-        Mail::to($this->email)->send(new VerifyEmailMailable($url));
+        Mail::to($this)->send(new VerifyEmailMailable($url));
     }
 
     public function serviceOffers()
     {
         return $this->hasMany(ServiceOffer::class)->orderBy('order')->orderBy('id');
+    }
+
+    /**
+     * Langue des emails envoyés à l'utilisateur (Mail::to($user)) : users.locale si active, sinon langue par défaut.
+     */
+    public function preferredLocale(): string
+    {
+        $locales = app(Locales::class);
+
+        return $locales->isSupported($this->locale) ? $this->locale : $locales->defaultCode();
+    }
+
+    /**
+     * Message de relance personnalisé pour une langue de communication.
+     * Deux textes sont saisis (français, anglais) : toute langue anglaise utilise le texte anglais.
+     */
+    public function reminderMessageFor(?string $locale): string
+    {
+        return (str_starts_with((string) $locale, 'en') ? $this->reminder_message_en : $this->reminder_message_fr) ?? '';
     }
 
     /**

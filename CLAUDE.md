@@ -56,6 +56,14 @@ Protégé par le middleware `EnsureSubscribed` — redirige vers la page de tari
 
 Toutes les données métier (clients, factures, projets) sont scopées par `user_id`. Chaque utilisateur ne voit et ne peut modifier que ses propres données. Les contrôleurs utilisent `abort_if($model->user_id !== auth()->id(), 403)` pour les mutations.
 
+## Langues (multilingue)
+
+- Registre des langues : table `languages`, géré dans **Admin › Langues** (active, par défaut, langue de communication client). Seule `fr_CA` est active ; `en_CA` sert uniquement de langue de communication (emails et factures clients).
+- Service `App\Services\Locales`, middleware `SetLocale` ; langue de l'utilisateur dans `users.locale`, langue d'une facture figée dans `bills.locale`.
+- **Les clés de traduction sont les textes français** (langue source `fr_CA`) : `__('Texte')` côté PHP/Blade, `$t('Texte')` / `t('Texte')` côté Vue (`resources/js/composables/useTrans.ts`). Formats de date et de montant : `resources/js/composables/useFormat.ts`.
+- Après tout ajout de texte : `php artisan lang:check --sync` (régénère `lang/fr_CA.json`). Traductions dans `lang/{code}.json` ; une clé absente retombe sur le français.
+- Plan et phases restantes : `plans/multilingue.md`.
+
 ## Contenu éditable
 
 Les sections suivantes sont gérées dynamiquement et modifiables via le backoffice : **Hero, Services, Formation, Compétences, Expériences, Loisirs, TJM**.

@@ -10,11 +10,15 @@ class ProfileReportMailable extends Mailable
 {
     use SerializesModels;
 
-    public function __construct(public ProfileReport $report) {}
+    public function __construct(public ProfileReport $report)
+    {
+        // Notification à l'admin : langue par défaut de la plateforme
+        $this->locale(app(\App\Services\Locales::class)->defaultCode());
+    }
 
     public function build()
     {
-        return $this->subject('[Signalement] Profil ' . $this->report->freelancer->name)
+        return $this->subject(__('[Signalement] Profil :name', ['name' => $this->report->freelancer->name]))
             ->view('email.profile_report')
             ->with([
                 'freelancerName'  => $this->report->freelancer->name,

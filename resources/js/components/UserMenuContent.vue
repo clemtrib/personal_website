@@ -29,26 +29,26 @@ const trialEndsAt = page.props.auth.trial_ends_at as string | null;
         <DropdownMenuItem :as-child="true">
             <Link class="block w-full" :href="route('profile.edit')" as="button">
                 <Settings class="mr-2 h-4 w-4" />
-                Settings
+                {{ $t('Paramètres') }}
             </Link>
         </DropdownMenuItem>
         <template v-if="!isAdmin">
             <DropdownMenuItem v-if="subscribed" :as-child="true">
                 <a class="block w-full" :href="route('subscription.portal')">
                     <CreditCard class="mr-2 h-4 w-4" />
-                    Mon abonnement
+                    {{ $t('Mon abonnement') }}
                 </a>
             </DropdownMenuItem>
             <DropdownMenuItem v-else-if="onTrial" :as-child="true">
                 <a class="block w-full" :href="route('subscription.pricing')">
                     <CreditCard class="mr-2 h-4 w-4 text-yellow-500" />
-                    <span>Essai — fin le {{ trialEndsAt }}</span>
+                    <span>{{ $t('Essai — fin le :trial_ends_at', { trial_ends_at: trialEndsAt }) }}</span>
                 </a>
             </DropdownMenuItem>
             <DropdownMenuItem v-else :as-child="true">
                 <a class="block w-full" :href="route('subscription.pricing')">
                     <CreditCard class="mr-2 h-4 w-4 text-red-500" />
-                    <span class="text-red-500">Souscrire</span>
+                    <span class="text-red-500">{{ $t('Souscrire') }}</span>
                 </a>
             </DropdownMenuItem>
         </template>
@@ -57,7 +57,7 @@ const trialEndsAt = page.props.auth.trial_ends_at as string | null;
     <DropdownMenuItem :as-child="true">
         <Link class="block w-full" method="post" :href="route('logout')" as="button">
             <LogOut class="mr-2 h-4 w-4" />
-            Log out
+            {{ $t('Se déconnecter') }}
         </Link>
     </DropdownMenuItem>
 </template>

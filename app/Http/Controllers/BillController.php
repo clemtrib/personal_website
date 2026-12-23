@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Locales;
 use Inertia\Inertia;
 use App\Mail\BillBalanceMailable;
 use App\Mail\BillMailable;
@@ -159,7 +160,7 @@ class BillController extends Controller
                 ]);
             }
 
-            return to_route('bills')->with('success', 'Facture créée avec succès');
+            return to_route('bills')->with('success', __('Facture créée avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -208,7 +209,7 @@ class BillController extends Controller
             if ($r) {
                 $bill->save();
             }
-            return to_route('bills')->with('success', 'Email envoyé');
+            return to_route('bills')->with('success', __('Email envoyé'));
         } catch (\Exception $e) {
             return back()->with('error',  $e->getMessage());
         }
@@ -227,10 +228,8 @@ class BillController extends Controller
 
         $user = User::find($bill->user_id);
         $customer = $bill->customer;
-        $language = $customer->communication_language ?? 'fr';
-        $message = $language === 'en'
-            ? ($user->reminder_message_en ?? '')
-            : ($user->reminder_message_fr ?? '');
+        $language = app(Locales::class)->communicationCode($customer->communication_language);
+        $message = $user->reminderMessageFor($language);
 
         try {
             $pdfPath = $pdfService->generate($bill);
@@ -250,7 +249,7 @@ class BillController extends Controller
             }
             $bill->save();
 
-            return to_route('bills')->with('success', "Relance #{$reminderNumber} envoyée");
+            return to_route('bills')->with('success', __('Relance #:number envoyée', ['number' => $reminderNumber]));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -264,10 +263,10 @@ class BillController extends Controller
         abort_if($bill->user_id !== auth()->id(), 403);
 
         if ($bill->is_cancelled) {
-            return back()->with('error', 'Impossible d\'enregistrer un paiement sur une facture annulée');
+            return back()->with('error', __('Impossible d\'enregistrer un paiement sur une facture annulée'));
         }
         if ($bill->payment_status === Bill::STATUS_PAID) {
-            return back()->with('error', 'Cette facture est déjà entièrement payée');
+            return back()->with('error', __('Cette facture est déjà entièrement payée'));
         }
 
         $validated = $request->validate([
@@ -283,8 +282,8 @@ class BillController extends Controller
             $linkService->syncPaymentLinks($bill);
 
             return back()->with('success', $validated['type'] === BillPayment::TYPE_FULL
-                ? 'Paiement enregistré : facture payée'
-                : 'Paiement partiel enregistré');
+                ? __('Paiement enregistré : facture payée')
+                : __('Paiement partiel enregistré'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -301,9 +300,9 @@ class BillController extends Controller
 
         $customer = $bill->customer;
         if (!$customer?->email) {
-            return back()->with('error', 'Le client n\'a pas d\'adresse email');
+            return back()->with('error', __('Le client n\'a pas d\'adresse email'));
         }
-        $language = $customer->communication_language === 'en' ? 'en' : 'fr';
+        $language = app(Locales::class)->communicationCode($customer->communication_language);
 
         try {
             $pdfPath = $pdfService->generate($bill);
@@ -319,7 +318,7 @@ class BillController extends Controller
             $bill->balance_link_sent_at = now();
             $bill->save();
 
-            return back()->with('success', 'Lien du solde envoyé au client');
+            return back()->with('success', __('Lien du solde envoyé au client'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -341,7 +340,7 @@ class BillController extends Controller
             });
             $linkService->syncPaymentLinks($bill);
 
-            return back()->with('success', 'Paiement supprimé');
+            return back()->with('success', __('Paiement supprimé'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -357,7 +356,7 @@ class BillController extends Controller
         try {
             $bill->save();
             $linkService->syncPaymentLinks($bill); // désactive les liens Stripe de la facture annulée
-            return to_route('bills')->with('success', 'Facture annulée avec succès');
+            return to_route('bills')->with('success', __('Facture annulée avec succès'));
         } catch (\Exception $e) {
             return back()->with('error',  $e->getMessage());
         }
@@ -397,8 +396,8 @@ class BillController extends Controller
                     $bill->tvq,
                     $bill->total,
                     match ($bill->payment_status) {
-                        Bill::STATUS_PAID    => 'Payée',
-                        Bill::STATUS_PARTIAL => 'Payée partiellement',
+                        Bill::STATUS_PAID    => __('Payée'),
+                        Bill::STATUS_PARTIAL => __('Payée partiellement'),
                         default              => 'En attente',
                     },
                     number_format((float) ($bill->payments_sum_amount ?? 0), 2, '.', ''),

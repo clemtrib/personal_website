@@ -5,33 +5,34 @@ import { Separator } from '@/components/ui/separator';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/vue3';
 
+import { trans as t } from '@/composables/useTrans';
 const sidebarNavItems: NavItem[] = [
     {
-        title: 'Profil',
+        title: t('Profil'),
         href: '/settings/profile',
     },
     {
-        title: 'Mot de passe',
+        title: t('Mot de passe'),
         href: '/settings/password',
     },
     {
-        title: 'Apparence',
+        title: t('Apparence'),
         href: '/settings/appearance',
     },
     {
-        title: 'Facturation',
+        title: t('Facturation'),
         href: '/settings/billing',
     },
     {
-        title: 'Répertoire freelance',
+        title: t('Répertoire freelance'),
         href: '/settings/freelancer',
     },
     {
-        title: 'Abonnement',
+        title: t('Abonnement'),
         href: '/settings/subscription',
     },
     {
-        title: 'Paiement Stripe',
+        title: t('Paiement Stripe'),
         href: '/settings/payment',
     },
 ];
@@ -41,7 +42,7 @@ const currentPath = window.location.pathname;
 
 <template>
     <div class="px-4 py-6">
-        <Heading title="Settings" description="Manage your profile and account settings" />
+        <Heading :title="$t('Paramètres')" :description="$t('Gérez votre profil et les paramètres de votre compte')" />
 
         <div class="flex flex-col space-y-8 md:space-y-0 lg:flex-row lg:space-x-12 lg:space-y-0">
             <aside class="w-full max-w-xl lg:w-48">

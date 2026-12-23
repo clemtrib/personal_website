@@ -68,18 +68,23 @@ onMounted(async () => {
 </script>
 
 <template>
-    <Head v-if="readyToLoad" title="Portfolio">
+    <Head v-if="readyToLoad" :title="$t('Portfolio')">
         <link rel="preconnect" href="https://rsms.me/" />
         <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
     </Head>
     <div class="font-sans scroll-smooth">
-        <Navigation :home=home :config=config :readyToLoad=readyToLoad :meetings=meetings :hasServices="services.length > 0" />
+        <Navigation :home=home :config=config :readyToLoad=readyToLoad :meetings=meetings :hasServices="services.length > 0"
+            :hasSchools="schools.length > 0"
+            :hasSkills="skills.length > 0"
+            :hasExperiences="experiences.length > 0"
+            :hasHobbies="hobbies.length > 0"
+        />
         <HeroSection :home=home :readyToLoad=readyToLoad />
         <ServicesSection
             v-if="services.length"
             :readyToLoad=readyToLoad
             :services=services
-            :title="config.services_title || 'Services'"
+            :title="config.services_title || $t('Services')"
             :intro="config.services_intro"
             :tjm="config.tjm"
             :hasMeetings="meetings?.length > 0"

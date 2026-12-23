@@ -12,6 +12,7 @@ import '@vueup/vue-quill/dist/vue-quill.snow.css';
 import { computed } from 'vue';
 import Toast from '../components/Toast.vue';
 
+import { trans as t } from '@/composables/useTrans';
 const props = defineProps({
     experience: {
         type: Object,
@@ -34,7 +35,7 @@ const isEditMode = computed(() => !!props.experience?.id);
 
 const onSubmit = () => {
     if (form.description.trim() === '<p></p>' || form.description.trim() === '<p><br></p>') {
-        form.setError('description', 'Le champ missions est obligatoire');
+        form.setError('description', t('Le champ missions est obligatoire'));
         return;
     }
 
@@ -53,43 +54,43 @@ const page = usePage();
 
 <template>
 <Toast :flash="page.props.flash" />
-<Head :title="isEditMode ? 'Modifier une expérience' : 'Ajouter une expérience'" />
+<Head :title="isEditMode ? $t('Modifier une expérience') : $t('Ajouter une expérience')" />
 
 <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
     <form @submit.prevent="onSubmit">
         <!-- Début -->
         <div class="mb-4">
-            <Label for="begin_at" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Début</Label>
+            <Label for="begin_at" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Début') }}</Label>
             <DateInput id="begin_at" type="text" required autofocus tabindex="1" v-model="form.begin_at" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
         </div>
 
         <!-- Fin -->
         <div class="mb-4">
-            <Label for="end_at" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Fin</Label>
+            <Label for="end_at" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Fin') }}</Label>
             <DateInput id="end_at" type="text" tabindex="1" v-model="form.end_at" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
         </div>
 
         <!-- Entreprise -->
         <div class="mb-4">
-            <Label for="company" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Entreprise</Label>
+            <Label for="company" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Entreprise') }}</Label>
             <Input id="company" type="text" tabindex="1" autocomplete="company" v-model="form.company" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
         </div>
 
         <!-- Ville -->
         <div class="mb-4">
-            <Label for="location" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Ville</Label>
+            <Label for="location" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Ville') }}</Label>
             <Input id="location" type="text" required tabindex="1" autocomplete="location" v-model="form.location" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
         </div>
 
         <!-- Emploi -->
         <div class="mb-4">
-            <Label for="job" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Emploi</Label>
+            <Label for="job" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Emploi') }}</Label>
             <Input id="job" type="text" required tabindex="1" autocomplete="job" v-model="form.job" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
         </div>
 
         <!-- Missions -->
         <div class="mb-4">
-            <Label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Missions</Label>
+            <Label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Missions') }}</Label>
             <QuillEditor
                 theme="snow"
                 id="description"
@@ -107,7 +108,7 @@ const page = usePage();
         <div class="mt-6">
             <Button type="submit" class="mt-2 w-full" tabindex="5" :disabled="form.processing">
                 <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
-                Envoyer
+                {{ $t('Envoyer') }}
               </Button>
         </div>
     </form>

@@ -31,7 +31,7 @@ class EducationController extends Controller
         try {
             $education->save();
             $this->forgetCacheIfAdmin();
-            return to_route('education')->with('success', 'Diplôme créé avec succès');
+            return to_route('education')->with('success', __('Diplôme créé avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -52,7 +52,7 @@ class EducationController extends Controller
         try {
             $education->update($validatedData);
             $this->forgetCacheIfAdmin();
-            return to_route('education')->with('success', 'Diplôme modifié avec succès');
+            return to_route('education')->with('success', __('Diplôme modifié avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -64,7 +64,7 @@ class EducationController extends Controller
         try {
             $education->delete();
             $this->forgetCacheIfAdmin();
-            return to_route('education')->with('success', 'Diplôme supprimé avec succès');
+            return to_route('education')->with('success', __('Diplôme supprimé avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }

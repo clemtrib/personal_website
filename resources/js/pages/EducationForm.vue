@@ -9,17 +9,18 @@ import { CirclePlus } from 'lucide-vue-next';
 import { usePage } from '@inertiajs/vue3';
 
 
+import { trans as t } from '@/composables/useTrans';
 const breadcrumbs: BreadcrumbItem[] = [
     {
-        title: 'CMS',
+        title: t('CMS'),
         href: route('dashboard'),
     },
     {
-        title: 'Diplômes',
+        title: t('Diplômes'),
         href: '/dashboard/education/list',
     },
     {
-       title: 'Édition',
+       title: t('Édition'),
     }
 ];
 
@@ -46,7 +47,7 @@ onMounted(() => {
         {{ $page.props.flash.success }}
     </div>
 
-    <Head title="Diplômes" />
+    <Head :title="$t('Diplômes')" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">

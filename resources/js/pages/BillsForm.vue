@@ -10,16 +10,17 @@ import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 
 
+import { trans as t } from '@/composables/useTrans';
 const breadcrumbs: BreadcrumbItem[] = [
     {
         title: 'CRM',
     },
     {
-        title: 'Facturation',
+        title: t('Facturation'),
         href: route('bills'),
     },
     {
-        title: 'Édition',
+        title: t('Édition'),
     },
 ];
 
@@ -47,7 +48,7 @@ const defaultLabel = computed(() => (page.props as any).default_label ?? null);
         {{ $page.props.flash.success }}
     </div>
 
-    <Head title="Loisirs" />
+    <Head :title="$t('Loisirs')" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">

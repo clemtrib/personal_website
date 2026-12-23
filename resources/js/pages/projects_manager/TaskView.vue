@@ -5,6 +5,8 @@ import { Head, router, usePage } from '@inertiajs/vue3';
 import { MessageSquareText, Pencil, Trash, X } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 
+import { trans as t } from '@/composables/useTrans';
+import { currentHtmlLang } from '@/composables/useTrans';
 // === Types & Props ===
 interface User {
     id: number;
@@ -63,7 +65,7 @@ const currentUser = computed(() => page.props.auth?.user);
 const formatDate = (date?: string) => (date ? new Date(date).toLocaleDateString('fr-FR') : '-');
 const formatDateTime = (date: string) =>
     new Date(date).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-const formatCurrency = (amount?: number) => amount?.toLocaleString('fr-CA', { style: 'currency', currency: 'CAD' }) || '$0.00';
+const formatCurrency = (amount?: number) => amount?.toLocaleString(currentHtmlLang(), { style: 'currency', currency: 'CAD' }) || '$0.00';
 const getStatusClass = (status: string) =>
     status === 'completed'
         ? 'bg-green-100 text-green-800 px-2 py-1 rounded'
@@ -112,7 +114,7 @@ const handleUpdateMessage = async (id: number) => {
     );
 };
 const handleDeleteMessage = async (id: number) => {
-    if (!confirm('Supprimer ce message ?')) return;
+    if (!confirm(t('Supprimer ce message ?'))) return;
     await router.delete(`/projects_manager/tasks/${props.task.id}/messages/${id}`);
 };
 const cancelEdit = () => {
@@ -123,14 +125,14 @@ const cancelEdit = () => {
 // === Actions Tâche ===
 const editTask = () => router.get(`/projects_manager/tasks/${props.task.id}/show`);
 const deleteTask = () => {
-    if (confirm('Supprimer cette tâche ?')) router.delete(`/projects_manager/tasks/${props.task.id}`);
+    if (confirm(t('Supprimer cette tâche ?'))) router.delete(`/projects_manager/tasks/${props.task.id}`);
 };
 const goBack = () => window.history.back();
 
 //
 const breadcrumbs = [
     {
-        title: 'Projets',
+        title: t('Projets'),
         href: route('projects_manager.dashboard'),
     },
     {
@@ -141,20 +143,20 @@ const breadcrumbs = [
 
 <template>
     <Toast :flash="page.props.flash" />
-    <Head title="Détails de la tâche" />
+    <Head :title="$t('Détails de la tâche')" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div :class="`transition-all duration-300 ${showMessages ? 'pr-80' : ''}`">
             <div class="space-y-6 p-8">
                 <!-- Actions haut -->
                 <div class="flex items-center justify-between">
-                    <button @click="goBack" class="text-gray-500 underline dark:text-green-400">← Retour</button>
+                    <button @click="goBack" class="text-gray-500 underline dark:text-green-400">{{ $t('← Retour') }}</button>
                     <button
                         @click="showMessages = !showMessages"
                         class="flex items-center gap-2 rounded bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
                     >
                         <MessageSquareText class="h-5 w-5" />
-                        {{ showMessages ? 'Masquer messages' : 'Afficher messages' }}
+                        {{ showMessages ? $t('Masquer messages') : $t('Afficher messages') }}
                         <span v-if="task.messages?.length" class="rounded-full bg-white px-2 py-1 text-xs font-semibold text-indigo-600">
                             {{ task.messages.length }}
                         </span>
@@ -171,7 +173,7 @@ const breadcrumbs = [
                             :href="`/projects_manager/projects/${task.project?.id}/stats`"
                             class="mt-2 inline-block text-xs text-gray-500 hover:underline dark:text-green-400"
                         >
-                            Voir projet &rarr;
+                            {{ $t('Voir projet →') }}
                         </a>
                     </div>
                     <span :class="getStatusClass(task.status)">{{ task.status }}</span>
@@ -182,29 +184,29 @@ const breadcrumbs = [
                     <!-- Col gauche -->
                     <div class="space-y-6 lg:col-span-2">
                         <div class="rounded bg-gray-50 p-6 dark:bg-gray-800">
-                            <h2 class="mb-4 text-xl font-semibold">Détails</h2>
+                            <h2 class="mb-4 text-xl font-semibold">{{ $t('Détails') }}</h2>
                             <div class="grid gap-4 md:grid-cols-2">
                                 <div>
-                                    <label class="text-gray-600">Projet</label>
+                                    <label class="text-gray-600">{{ $t('Projet') }}</label>
                                     <p>{{ task.project?.name }}</p>
                                 </div>
                                 <div>
-                                    <label class="text-gray-600">Client</label>
+                                    <label class="text-gray-600">{{ $t('Client') }}</label>
                                     <p>{{ task.project?.customer?.name }}</p>
                                 </div>
                                 <div>
-                                    <label class="text-gray-600">Contact</label>
+                                    <label class="text-gray-600">{{ $t('Contact') }}</label>
                                     <p>{{ task.project?.contact?.name || '-' }}</p>
                                 </div>
                                 <div>
-                                    <label class="text-gray-600">Échéance</label>
+                                    <label class="text-gray-600">{{ $t('Échéance') }}</label>
                                     <p>{{ formatDate(task.due_date) }}</p>
                                 </div>
                             </div>
                         </div>
 
                         <div class="rounded bg-gray-50 p-6 dark:bg-gray-800">
-                            <h2 class="mb-4 text-xl font-semibold">Équipe</h2>
+                            <h2 class="mb-4 text-xl font-semibold">{{ $t('Équipe') }}</h2>
                             <div
                                 v-for="user in task.users"
                                 :key="user.id"
@@ -215,7 +217,7 @@ const breadcrumbs = [
                                     <p class="text-sm text-gray-500">{{ user.email }}</p>
                                 </div>
                                 <span class="text-sm text-gray-500 dark:text-green-400">
-                                    {{ user.pivot?.role === 'responsible' ? 'Responsable' : 'Collaborateur' }}
+                                    {{ user.pivot?.role === 'responsible' ? $t('Responsable') : $t('Collaborateur') }}
                                 </span>
                             </div>
                         </div>
@@ -224,24 +226,24 @@ const breadcrumbs = [
                     <!-- Col droite -->
                     <div class="space-y-6">
                         <div class="rounded bg-gray-50 p-6 dark:bg-gray-800">
-                            <h2 class="mb-4 text-xl font-semibold">Avancement</h2>
-                            <div v-for="f in [{ label: 'Facture générée', val: task.invoice_generated }]" :key="f.label" class="flex justify-between">
+                            <h2 class="mb-4 text-xl font-semibold">{{ $t('Avancement') }}</h2>
+                            <div v-for="f in [{ label: $t('Facture générée'), val: task.invoice_generated }]" :key="f.label" class="flex justify-between">
                                 <span>{{ f.label }}</span>
                                 <input type="checkbox" :checked="f.val" disabled class="h-5 w-5 text-indigo-600" />
                             </div>
                         </div>
 
                         <div class="rounded bg-gray-50 p-6 dark:bg-gray-800">
-                            <h2 class="mb-4 text-xl font-semibold">Finance</h2>
+                            <h2 class="mb-4 text-xl font-semibold">{{ $t('Finance') }}</h2>
                             <div class="space-y-2">
                                 <div class="flex justify-between">
-                                    <span>Taux horaire:</span><span>{{ formatCurrency(task.hourly_rate) }}</span>
+                                    <span>{{ $t('Taux horaire:') }}</span><span>{{ formatCurrency(task.hourly_rate) }}</span>
                                 </div>
                                 <div class="flex justify-between">
-                                    <span>Heures estimées:</span><span>{{ task.estimated_hours }}h</span>
+                                    <span>{{ $t('Heures estimées:') }}</span><span>{{ task.estimated_hours }}h</span>
                                 </div>
                                 <div class="flex justify-between font-semibold">
-                                    <span>Total estimé:</span><span>{{ formatCurrency(task.hourly_rate * task.estimated_hours) }}</span>
+                                    <span>{{ $t('Total estimé:') }}</span><span>{{ formatCurrency(task.hourly_rate * task.estimated_hours) }}</span>
                                 </div>
                             </div>
                         </div>
@@ -254,10 +256,10 @@ const breadcrumbs = [
                         @click="editTask"
                         class="flex items-center gap-1 rounded bg-indigo-600 px-3 py-1.5 text-sm text-white hover:bg-indigo-700"
                     >
-                        <Pencil class="h-4 w-4" /> Modifier
+                        <Pencil class="h-4 w-4" /> {{ $t('Modifier') }}
                     </button>
                     <button @click="deleteTask" class="flex items-center gap-1 rounded bg-red-600 px-3 py-1.5 text-sm text-white hover:bg-red-700">
-                        <Trash class="h-4 w-4" /> Supprimer
+                        <Trash class="h-4 w-4" /> {{ $t('Supprimer') }}
                     </button>
                 </div>
             </div>
@@ -269,7 +271,7 @@ const breadcrumbs = [
         >
             <div class="flex h-full flex-col">
                 <div class="flex items-center justify-between border-b bg-gray-100 p-4 dark:bg-gray-800">
-                    <h3 class="text-lg font-semibold">Messages</h3>
+                    <h3 class="text-lg font-semibold">{{ $t('Messages') }}</h3>
                     <button @click="showMessages = false" class="text-gray-500 hover:text-gray-700">
                         <X class="h-5 w-5" />
                     </button>
@@ -283,10 +285,10 @@ const breadcrumbs = [
                                 <div class="flex items-center gap-2">
                                     <span class="text-xs text-gray-500">{{ formatDateTime(m.created_at) }}</span>
                                     <div v-if="isMyMessage(m)" class="flex gap-1">
-                                        <button @click="handleEditMessage(m)" class="text-indigo-600 hover:text-indigo-800" title="Modifier">
+                                        <button @click="handleEditMessage(m)" class="text-indigo-600 hover:text-indigo-800" :title="$t('Modifier')">
                                             <Pencil class="h-4 w-4" />
                                         </button>
-                                        <button @click="handleDeleteMessage(m.id)" class="text-red-600 hover:text-red-800" title="Supprimer">
+                                        <button @click="handleDeleteMessage(m.id)" class="text-red-600 hover:text-red-800" :title="$t('Supprimer')">
                                             <Trash class="h-4 w-4" />
                                         </button>
                                     </div>
@@ -302,17 +304,17 @@ const breadcrumbs = [
                                         @click="handleUpdateMessage(m.id)"
                                         class="rounded bg-indigo-600 px-3 py-1 text-xs text-white hover:bg-indigo-700"
                                     >
-                                        Sauvegarder
+                                        {{ $t('Sauvegarder') }}
                                     </button>
                                     <button @click="cancelEdit" class="rounded bg-gray-500 px-3 py-1 text-xs text-white hover:bg-gray-600">
-                                        Annuler
+                                        {{ $t('Annuler') }}
                                     </button>
                                 </div>
                             </div>
                             <div v-else class="text-sm text-gray-800 dark:text-gray-200" v-html="m.message" />
                         </div>
                     </div>
-                    <div v-else class="mt-8 text-center text-gray-500">Aucun message</div>
+                    <div v-else class="mt-8 text-center text-gray-500">{{ $t('Aucun message') }}</div>
                 </div>
 
                 <div class="border-t p-4">
@@ -320,7 +322,7 @@ const breadcrumbs = [
                         <textarea
                             v-model="newMessage"
                             :disabled="isSubmitting"
-                            placeholder="Écrivez votre message..."
+                            :placeholder="$t('Écrivez votre message...')"
                             class="w-full resize-none rounded-lg border border-gray-300 bg-white p-3 text-gray-900 placeholder-gray-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400"
                             rows="3"
                         />
@@ -329,7 +331,7 @@ const breadcrumbs = [
                             :disabled="!newMessage.trim() || isSubmitting"
                             class="w-full rounded-lg bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700 disabled:opacity-50"
                         >
-                            {{ isSubmitting ? 'Envoi...' : 'Envoyer' }}
+                            {{ isSubmitting ? $t('Envoi...') : $t('Envoyer') }}
                         </button>
                     </form>
                 </div>

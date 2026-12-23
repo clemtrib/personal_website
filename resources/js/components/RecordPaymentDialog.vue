@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
+import { trans as t } from '@/composables/useTrans';
 const props = defineProps<{
     open: boolean;
     bill: { id: number; total: string; amount_paid: number; amount_due: number } | null;
@@ -60,7 +61,7 @@ const submit = () => {
 const methods = [
     { value: 'interac', label: 'Interac' },
     { value: 'stripe', label: 'Stripe' },
-    { value: 'other', label: 'Autre' },
+    { value: 'other', label: t('Autre') },
 ];
 </script>
 
@@ -69,45 +70,45 @@ const methods = [
         <DialogContent>
             <form class="space-y-5" @submit.prevent="submit">
                 <DialogHeader>
-                    <DialogTitle>Enregistrer un paiement — Facture #{{ bill?.id }}</DialogTitle>
+                    <DialogTitle>{{ $t('Enregistrer un paiement — Facture #:id', { id: bill?.id }) }}</DialogTitle>
                     <DialogDescription v-if="bill">
-                        Total : {{ bill.total }} $ · Déjà reçu : {{ bill.amount_paid.toFixed(2) }} $ · Reste dû : {{ bill.amount_due.toFixed(2) }} $
+                        {{ $t('Total : :total $ · Déjà reçu : :amount_paid $ · Reste dû : :amount_due $', { total: bill.total, amount_paid: bill.amount_paid.toFixed(2), amount_due: bill.amount_due.toFixed(2) }) }}
                     </DialogDescription>
                 </DialogHeader>
 
                 <div class="grid gap-2">
-                    <Label>Type de paiement</Label>
+                    <Label>{{ $t('Type de paiement') }}</Label>
                     <div class="flex gap-4 text-sm">
                         <label class="flex items-center gap-2">
                             <input type="radio" value="full" v-model="form.type" />
-                            Complet (facture soldée)
+                            {{ $t('Complet (facture soldée)') }}
                         </label>
                         <label class="flex items-center gap-2">
                             <input type="radio" value="partial" v-model="form.type" />
-                            Partiel
+                            {{ $t('Partiel') }}
                         </label>
                     </div>
                     <p v-if="form.type === 'partial'" class="text-xs text-muted-foreground">
-                        Les relances automatiques ne seront plus envoyées pour cette facture.
+                        {{ $t('Les relances automatiques ne seront plus envoyées pour cette facture.') }}
                     </p>
                     <InputError :message="form.errors.type" />
                 </div>
 
                 <div class="grid grid-cols-2 gap-4">
                     <div class="grid gap-2">
-                        <Label for="payment-amount">Somme reçue ($)</Label>
+                        <Label for="payment-amount">{{ $t('Somme reçue ($)') }}</Label>
                         <Input id="payment-amount" type="number" step="0.01" min="0.01" v-model="form.amount" required />
                         <InputError :message="form.errors.amount" />
                     </div>
                     <div class="grid gap-2">
-                        <Label for="payment-date">Date du paiement</Label>
+                        <Label for="payment-date">{{ $t('Date du paiement') }}</Label>
                         <Input id="payment-date" type="date" v-model="form.paid_at" required />
                         <InputError :message="form.errors.paid_at" />
                     </div>
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="payment-method">Moyen de paiement</Label>
+                    <Label for="payment-method">{{ $t('Moyen de paiement') }}</Label>
                     <select
                         id="payment-method"
                         v-model="form.method"
@@ -119,14 +120,14 @@ const methods = [
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="payment-note">Note (optionnel)</Label>
-                    <Input id="payment-note" v-model="form.note" maxlength="255" placeholder="Référence, commentaire…" />
+                    <Label for="payment-note">{{ $t('Note (optionnel)') }}</Label>
+                    <Input id="payment-note" v-model="form.note" maxlength="255" :placeholder="$t('Référence, commentaire…')" />
                     <InputError :message="form.errors.note" />
                 </div>
 
                 <DialogFooter>
-                    <Button type="button" variant="secondary" @click="emit('update:open', false)">Annuler</Button>
-                    <Button type="submit" :disabled="form.processing">Enregistrer</Button>
+                    <Button type="button" variant="secondary" @click="emit('update:open', false)">{{ $t('Annuler') }}</Button>
+                    <Button type="submit" :disabled="form.processing">{{ $t('Enregistrer') }}</Button>
                 </DialogFooter>
             </form>
         </DialogContent>

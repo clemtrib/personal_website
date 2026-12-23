@@ -19,18 +19,18 @@ class SendTrialReminders extends Command
         User::whereNotNull('trial_ends_at')
             ->whereDate('trial_ends_at', now()->addDays(3)->toDateString())
             ->whereDoesntHave('subscriptions', fn ($q) => $q->where('stripe_status', 'active'))
-            ->each(fn (User $user) => Mail::to($user->email)->send(new TrialEndingMailable($user, 3)));
+            ->each(fn (User $user) => Mail::to($user)->send(new TrialEndingMailable($user, 3)));
 
         // J-1 : essai se termine demain
         User::whereNotNull('trial_ends_at')
             ->whereDate('trial_ends_at', now()->addDay()->toDateString())
             ->whereDoesntHave('subscriptions', fn ($q) => $q->where('stripe_status', 'active'))
-            ->each(fn (User $user) => Mail::to($user->email)->send(new TrialEndingMailable($user, 1)));
+            ->each(fn (User $user) => Mail::to($user)->send(new TrialEndingMailable($user, 1)));
 
         // J+1 : essai expiré hier, pas d'abonnement
         User::whereNotNull('trial_ends_at')
             ->whereDate('trial_ends_at', now()->subDay()->toDateString())
             ->whereDoesntHave('subscriptions', fn ($q) => $q->where('stripe_status', 'active'))
-            ->each(fn (User $user) => Mail::to($user->email)->send(new TrialExpiredMailable($user)));
+            ->each(fn (User $user) => Mail::to($user)->send(new TrialExpiredMailable($user)));
     }
 }

@@ -24,18 +24,18 @@ function togglePanel(index: number) {
 <template>
     <section v-if="readyToLoad" id="experiences" class="px-6 py-20 bg-[#0a192f] text-[#ccd6f6]" data-aos="fade-right">
         <h2 class="text-3xl font-bold mb-10 border-b-2 border-green-400 inline-block">
-            Expériences & Projets
+            {{ $t('Expériences & Projets') }}
         </h2>
         <div class="space-y-10">
             <div v-for="(experience, index) in experiences" :key="experience.id">
                 <div class="title-section cursor-pointer hover:bg-[#112240] transition-colors duration-200 rounded-md p-3" :class="{ 'bg-[#112240]': activeIndex === index }" @click="togglePanel(index)" role="button" tabindex="0">
                     <h3 class="text-1xl">
                         <span class="text-green-400">
-                                De {{ new Date(experience.begin_at).toLocaleDateString('fr-CA', { month: 'long', year: 'numeric' }) }}
+                                {{ $t('De :date', { date: new Date(experience.begin_at).toLocaleDateString($htmlLang(), { month: 'long', year: 'numeric' }) }) }}
                                 <span v-if="experience.end_at">
-                                    à {{ new Date(experience.end_at).toLocaleDateString('fr-CA', { month: 'long', year: 'numeric' }) }}
+                                    {{ $t('à :date', { date: new Date(experience.end_at).toLocaleDateString($htmlLang(), { month: 'long', year: 'numeric' }) }) }}
                                 </span>
-                        <span v-else>à aujourd'hui</span>
+                        <span v-else>{{ $t('à aujourd\'hui') }}</span>
                         </span>
                         <small>&nbsp;-&nbsp;{{ experience.location }}</small>
                     </h3>

@@ -9,13 +9,14 @@ import Toast from '../components/Toast.vue';
 import { onMounted, ref, computed } from 'vue';
 import { CirclePlus } from 'lucide-vue-next';
 
+import { trans as t } from '@/composables/useTrans';
 const breadcrumbs: BreadcrumbItem[] = [
     {
-        title: 'CMS',
+        title: t('CMS'),
         href: route('dashboard'),
     },
     {
-        title: 'Loisirs',
+        title: t('Loisirs'),
         href: '/dashboard/hobbies/list',
     },
 ];
@@ -41,7 +42,7 @@ const hobbies = computed(() => page.props.hobbies);
 
 <template>
     <Toast :flash="page.props.flash" />
-    <Head title="Loisirs" />
+    <Head :title="$t('Loisirs')" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <!-- Contenu principal -->
@@ -49,7 +50,7 @@ const hobbies = computed(() => page.props.hobbies);
             <div class="relative h-full rounded-xl border border-sidebar-border/70 dark:border-sidebar-border overflow-hidden">
                 <a :href="route('hobbies.create')" class="flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent">
                     <component :is="CirclePlus" />
-                    <span>Ajouter</span>
+                    <span>{{ $t('Ajouter') }}</span>
                 </a>
             </div>
         </div>

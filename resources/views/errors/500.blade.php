@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>500 — Erreur serveur · {{ config('site.saas_name') }}</title>
+    <title>500 — {{ __('Erreur serveur') }} · {{ config('site.saas_name') }}</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f172a; color: #f1f5f9; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
@@ -30,12 +30,12 @@
             <span>{{ config('site.saas_name') }}</span>
         </a>
         <div class="code">500</div>
-        <h1>Erreur serveur</h1>
-        <p>Une erreur inattendue s'est produite. Notre équipe a été notifiée. Réessayez dans quelques instants.</p>
-        <a href="/" class="btn">Retour à l'accueil</a>
+        <h1>{{ __('Erreur serveur') }}</h1>
+        <p>{{ __('Une erreur inattendue s\'est produite. Notre équipe a été notifiée. Réessayez dans quelques instants.') }}</p>
+        <a href="/" class="btn">{{ __('Retour à l\'accueil') }}</a>
         <div class="links">
-            <a href="/login">Connexion</a>
-            <a href="/support">Contact</a>
+            <a href="/login">{{ __('Connexion') }}</a>
+            <a href="/support">{{ __('Contact') }}</a>
         </div>
     </div>
 </body>

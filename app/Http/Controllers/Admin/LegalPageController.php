@@ -34,6 +34,6 @@ class LegalPageController extends Controller
 
         $legalPage->update($validated);
 
-        return back()->with('success', 'Page mise à jour.');
+        return back()->with('success', __('Page mise à jour.'));
     }
 }

@@ -14,7 +14,7 @@ class TrialEndingMailable extends Mailable
 
     public function build()
     {
-        return $this->subject("Votre essai se termine dans {$this->daysLeft} jour" . ($this->daysLeft > 1 ? 's' : ''))
+        return $this->subject(trans_choice('Votre essai se termine dans :count jour|Votre essai se termine dans :count jours', $this->daysLeft))
             ->view('email.trial_ending')
             ->with([
                 'name'       => $this->user->name,

@@ -51,7 +51,7 @@ watch(() => props.skills, (newSkills) => {
 
 <template>
     <section v-if="props.readyToLoad && props.readyToLoad == true" id="skills" class="px-6 py-20 bg-[#112240] text-[#ccd6f6] hover-animate transition-transform duration-300 ease-in-out" data-aos="zoom-in">
-        <h2 class="text-3xl font-bold mb-10 border-b-2 border-green-400 inline-block">Compétences</h2>
+        <h2 class="text-3xl font-bold mb-10 border-b-2 border-green-400 inline-block">{{ $t('Compétences') }}</h2>
         <ul class="grid grid-cols-2 gap-4">
             <li v-for="skill in skills" :key="skill.id" class="bg-[#0a192f] p-4 rounded shadow hover-animate-item">{{ skill.label}}</li>
         </ul>

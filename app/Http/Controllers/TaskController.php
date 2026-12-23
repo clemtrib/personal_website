@@ -107,7 +107,7 @@ class TaskController extends Controller
                 $role = $userId == $validated['responsible_user_id'] ? 'responsible' : 'collaborator';
                 $task->users()->attach($userId, ['role' => $role]);
             }
-            return to_route('task.list')->with('success', 'Tâche créée avec succès');
+            return to_route('task.list')->with('success', __('Tâche créée avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -154,7 +154,7 @@ class TaskController extends Controller
                     $task->users()->attach($userId, ['role' => $role]);
                 }
             }
-            return to_route('task.list')->with('success', 'Tâche modifiée avec succès');
+            return to_route('task.list')->with('success', __('Tâche modifiée avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -166,7 +166,7 @@ class TaskController extends Controller
 
         try {
             $task->delete();
-            return to_route('task.list')->with('success', 'Tâche supprimée avec succès');
+            return to_route('task.list')->with('success', __('Tâche supprimée avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -181,7 +181,7 @@ class TaskController extends Controller
                 'status' => 'required|in:pending,in_progress,completed,cancelled',
             ]);
             $task->update($validated);
-            return to_route('task.list')->with('success', 'Status de la tâche modifiée avec succès');
+            return to_route('task.list')->with('success', __('Status de la tâche modifiée avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }

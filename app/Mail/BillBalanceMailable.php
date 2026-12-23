@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Bill;
+use App\Services\Locales;
 use Illuminate\Mail\Mailable;
 
 /**
@@ -16,22 +17,21 @@ class BillBalanceMailable extends Mailable
         public string $pdfPath,
         public string $language,
         public float $amountPaid,
-    ) {}
+    ) {
+        // Langue de communication du client (fr_CA, en_CA…)
+        $this->locale($language);
+    }
 
     public function build()
     {
-        $subject = $this->language === 'en'
-            ? sprintf('Remaining balance — Invoice #%d', $this->bill->id)
-            : sprintf('Solde restant — Facture #%d', $this->bill->id);
-
-        return $this->subject($subject)
-            ->view("email.bill_balance_{$this->language}")
+        return $this->subject(__('Solde restant — Facture #:id', ['id' => $this->bill->id]))
+            ->view('email.bill_balance')
             ->with([
                 'name'         => $this->bill->customer_name,
                 'billId'       => $this->bill->id,
-                'total'        => number_format((float) $this->bill->total, 2),
-                'paidAmount'   => number_format($this->amountPaid, 2),
-                'balance'      => number_format((float) $this->bill->stripe_balance_amount, 2),
+                'total'        => Locales::money($this->bill->total),
+                'paidAmount'   => Locales::money($this->amountPaid),
+                'balance'      => Locales::money($this->bill->stripe_balance_amount),
                 'paymentLink'  => $this->bill->stripe_balance_payment_link,
                 'providerName' => $this->bill->provider_name,
             ])

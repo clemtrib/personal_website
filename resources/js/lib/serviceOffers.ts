@@ -1,6 +1,7 @@
 import { Code, Gauge, Layers, Lightbulb, MessageSquare, Rocket, Search, Shield, Users, Wrench } from 'lucide-vue-next';
 import type { Component } from 'vue';
 
+import { transKey } from '@/composables/useTrans';
 export interface ServiceOffer {
     id: number;
     title: string;
@@ -14,18 +15,18 @@ export interface ServiceOffer {
     order?: number;
 }
 
-// Correspondance avec ServiceOffer::ICONS (backend)
+// Correspondance avec ServiceOffer::ICONS (backend). Libellés traduits à l'affichage avec $t().
 export const serviceOfferIcons: Record<string, { component: Component; label: string }> = {
     code: { component: Code, label: 'Code' },
-    wrench: { component: Wrench, label: 'Outils / maintenance' },
-    search: { component: Search, label: 'Loupe / audit' },
-    rocket: { component: Rocket, label: 'Fusée / lancement' },
-    layers: { component: Layers, label: 'Couches / architecture' },
-    shield: { component: Shield, label: 'Bouclier / sécurité' },
-    gauge: { component: Gauge, label: 'Jauge / performance' },
-    users: { component: Users, label: 'Équipe / accompagnement' },
-    lightbulb: { component: Lightbulb, label: 'Ampoule / conseil' },
-    message: { component: MessageSquare, label: 'Message / formation' },
+    wrench: { component: Wrench, label: transKey('Outils / maintenance') },
+    search: { component: Search, label: transKey('Loupe / audit') },
+    rocket: { component: Rocket, label: transKey('Fusée / lancement') },
+    layers: { component: Layers, label: transKey('Couches / architecture') },
+    shield: { component: Shield, label: transKey('Bouclier / sécurité') },
+    gauge: { component: Gauge, label: transKey('Jauge / performance') },
+    users: { component: Users, label: transKey('Équipe / accompagnement') },
+    lightbulb: { component: Lightbulb, label: transKey('Ampoule / conseil') },
+    message: { component: MessageSquare, label: transKey('Message / formation') },
 };
 
 export function serviceOfferIcon(icon: string | null): Component {

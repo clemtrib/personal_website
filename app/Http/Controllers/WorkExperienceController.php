@@ -37,7 +37,7 @@ class WorkExperienceController extends Controller
         try {
             $workExperience->save();
             $this->forgetCacheIfAdmin();
-            return to_route('experiences')->with('success', 'Expérience créée avec succès');
+            return to_route('experiences')->with('success', __('Expérience créée avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -58,7 +58,7 @@ class WorkExperienceController extends Controller
         try {
             $workExperience->update($validatedData);
             $this->forgetCacheIfAdmin();
-            return to_route('experiences')->with('success', 'Expérience modifiée avec succès');
+            return to_route('experiences')->with('success', __('Expérience modifiée avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -70,7 +70,7 @@ class WorkExperienceController extends Controller
         try {
             $workExperience->delete();
             $this->forgetCacheIfAdmin();
-            return to_route('experiences')->with('success', 'Expérience supprimée avec succès');
+            return to_route('experiences')->with('success', __('Expérience supprimée avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }

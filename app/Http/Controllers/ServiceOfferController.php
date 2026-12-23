@@ -67,7 +67,7 @@ class ServiceOfferController extends Controller
             });
             $this->forgetCacheIfAdmin();
 
-            return to_route('service-offers')->with('success', 'Offre créée avec succès');
+            return to_route('service-offers')->with('success', __('Offre créée avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -92,7 +92,7 @@ class ServiceOfferController extends Controller
             });
             $this->forgetCacheIfAdmin();
 
-            return to_route('service-offers')->with('success', 'Offre modifiée avec succès');
+            return to_route('service-offers')->with('success', __('Offre modifiée avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -104,7 +104,7 @@ class ServiceOfferController extends Controller
         $offer->update(['is_visible' => !$offer->is_visible]);
         $this->forgetCacheIfAdmin();
 
-        return back()->with('success', $offer->is_visible ? 'Offre publiée' : 'Offre masquée');
+        return back()->with('success', $offer->is_visible ? __('Offre publiée') : __('Offre masquée'));
     }
 
     public function reorder(Request $request)
@@ -133,7 +133,7 @@ class ServiceOfferController extends Controller
             $offer->delete();
             $this->forgetCacheIfAdmin();
 
-            return to_route('service-offers')->with('success', 'Offre supprimée avec succès');
+            return to_route('service-offers')->with('success', __('Offre supprimée avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -153,7 +153,7 @@ class ServiceOfferController extends Controller
         $request->user()->update($data);
         $this->forgetCacheIfAdmin();
 
-        return back()->with('success', 'Paramètres enregistrés');
+        return back()->with('success', __('Paramètres enregistrés'));
     }
 
     /**
@@ -177,7 +177,7 @@ class ServiceOfferController extends Controller
         });
         $this->forgetCacheIfAdmin();
 
-        return back()->with('success', 'Offres suggérées ajoutées : adaptez-les à votre activité');
+        return back()->with('success', __('Offres suggérées ajoutées : adaptez-les à votre activité'));
     }
 
     private function normalize(array $data): array

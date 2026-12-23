@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\BillDetail;
+use App\Services\Locales;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -16,6 +17,20 @@ class Bill extends Model
     public const STATUS_PARTIAL = 'partial';
     public const STATUS_PAID    = 'paid';
 
+    protected static function booted(): void
+    {
+        // Langue de la facture figée à la création : langue de communication du client.
+        // Le PDF est toujours rendu dans cette langue (une facture émise n'est jamais modifiée).
+        static::creating(function (Bill $bill) {
+            if (!$bill->locale) {
+                $customerLanguage = $bill->customer_id
+                    ? Customer::whereKey($bill->customer_id)->value('communication_language')
+                    : null;
+                $bill->locale = app(Locales::class)->communicationCode($customerLanguage);
+            }
+        });
+    }
+
     /**
      * The attributes that are mass assignable.
      *
@@ -23,6 +38,7 @@ class Bill extends Model
      */
     protected $fillable = [
         'user_id',
+        'locale',
         'start_date',
         'end_date',
         'hash',
@@ -244,16 +260,12 @@ class Bill extends Model
     {
         return Attribute::make(
             get: fn() => $this->start_date && $this->end_date
-                ? sprintf(
-                    'Date : %s (période du %s au %s)',
-                    $this->created_at->format('d/m/Y'),
-                    $this->start_date->format('d/m/Y'),
-                    $this->end_date->format('d/m/Y')
-                )
-                : sprintf(
-                    'Date : %s',
-                    $this->created_at->format('d/m/Y')
-                )
+                ? __('Date : :date (période du :start au :end)', [
+                    'date'  => $this->created_at->format('d/m/Y'),
+                    'start' => $this->start_date->format('d/m/Y'),
+                    'end'   => $this->end_date->format('d/m/Y'),
+                ])
+                : __('Date : :date', ['date' => $this->created_at->format('d/m/Y')])
         );
     }
 }

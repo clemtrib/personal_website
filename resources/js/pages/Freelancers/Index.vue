@@ -18,7 +18,7 @@ const saasName = import.meta.env.VITE_SAAS_NAME || 'clemtrib';
 </script>
 
 <template>
-    <Head title="Répertoire de freelancers" />
+    <Head :title="$t('Répertoire de freelancers')" />
 
     <div class="min-h-screen bg-background">
         <!-- Header -->
@@ -31,18 +31,18 @@ const saasName = import.meta.env.VITE_SAAS_NAME || 'clemtrib';
                     </svg>
                     <span class="font-bold text-sm tracking-tight">{{ saasName }}</span>
                 </Link>
-                <Link href="/" class="text-sm text-muted-foreground hover:text-foreground">← Accueil</Link>
+                <Link href="/" class="text-sm text-muted-foreground hover:text-foreground">{{ $t('← Accueil') }}</Link>
             </div>
         </header>
 
         <div class="mx-auto max-w-5xl px-4 py-12">
             <div class="mb-10">
-                <h1 class="text-3xl font-bold tracking-tight">Répertoire de travailleurs autonomes</h1>
-                <p class="mt-2 text-muted-foreground">Découvrez des freelancers disponibles pour vos projets.</p>
+                <h1 class="text-3xl font-bold tracking-tight">{{ $t('Répertoire de travailleurs autonomes') }}</h1>
+                <p class="mt-2 text-muted-foreground">{{ $t('Découvrez des freelancers disponibles pour vos projets.') }}</p>
             </div>
 
             <div v-if="freelancers.length === 0" class="py-20 text-center text-muted-foreground">
-                Aucun freelancer inscrit au répertoire pour l'instant.
+                {{ $t('Aucun freelancer inscrit au répertoire pour l\'instant.') }}
             </div>
 
             <div v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
