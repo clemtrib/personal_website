@@ -3,7 +3,7 @@ import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
-import { type NavItem } from '@/types';
+import { type MenuGroup, type MenuItem, type NavItem } from '@/types';
 import { Link } from '@inertiajs/vue3';
 import {
     Briefcase,
@@ -17,10 +17,10 @@ import {
     FolderKanban,
     Gamepad2,
     Gauge,
-    HandPlatter,
     GraduationCap,
-    LayoutGrid,
+    HandPlatter,
     Languages,
+    LayoutGrid,
     Lock,
     Mail,
     Megaphone,
@@ -34,136 +34,158 @@ import {
 import AppLogo from './AppLogo.vue';
 
 import { trans as t } from '@/composables/useTrans';
-const mainNavItemsAdmin: NavItem[] = [
-    {
-        title: t('Utilisateurs'),
-        url: '/admin/users',
-        icon: Users,
-    },
-    {
-        title: t('Signalements'),
-        url: '/admin/reports',
-        icon: Flag,
-    },
-    {
-        title: 'Support',
-        url: '/admin/support',
-        icon: MessageSquare,
-    },
-    {
-        title: t('Pages légales'),
-        url: '/admin/legal',
-        icon: ScrollText,
-    },
-    {
-        title: t("Page d'accueil"),
-        url: '/admin/landing',
-        icon: Sparkles,
-    },
-    {
-        title: t('Alertes'),
-        url: '/admin/alerts',
-        icon: Megaphone,
-    },
-    {
-        title: t('Langues'),
-        url: '/admin/languages',
-        icon: Languages,
-    },
-];
-
-const mainNavItemsCms: NavItem[] = [
+// Entrées de premier niveau, toujours visibles
+const topItems: MenuItem[] = [
     {
         title: t('Tableau de bord'),
         url: '/dashboard',
         icon: LayoutGrid,
     },
-    {
-        title: t('Pages'),
-        url: '/dashboard/pages/list',
-        icon: FileText,
-    },
-    {
-        title: t('Diplômes'),
-        url: '/dashboard/education/list',
-        icon: GraduationCap,
-    },
-    {
-        title: t('Compétences'),
-        url: '/dashboard/skills/list',
-        icon: CircleCheckBig,
-    },
-    {
-        title: t('Expériences'),
-        url: '/dashboard/experiences/list',
-        icon: Briefcase,
-    },
-    {
-        title: t('Loisirs'),
-        url: '/dashboard/hobbies/list',
-        icon: Gamepad2,
-    },
-    {
-        title: t('Messages'),
-        url: '/dashboard/messages/list',
-        icon: Mail,
-    },
-    {
-        title: t('Rencontres'),
-        url: '/dashboard/meets/list',
-        icon: Calendar,
-    },
 ];
 
-const mainNavItemsCrm: NavItem[] = [
+// Groupes repliables, du plus utilisé au moins utilisé (voir NavMain)
+const groups: MenuGroup[] = [
     {
-        title: t('Clients'),
-        url: '/dashboard/customers/list',
-        icon: User,
+        key: 'crm',
+        label: t('CRM'),
+        items: [
+            {
+                title: t('Clients'),
+                url: '/dashboard/customers/list',
+                icon: User,
+            },
+            {
+                title: t('Facturation'),
+                url: '/dashboard/bills/list',
+                icon: Receipt,
+            },
+            {
+                title: t('Offres de service'),
+                url: '/dashboard/service-offers/list',
+                icon: HandPlatter,
+            },
+        ],
     },
     {
-        title: t('Facturation'),
-        url: '/dashboard/bills/list',
-        icon: Receipt,
+        key: 'projects',
+        label: t('Projets'),
+        items: [
+            {
+                title: t('Tableau de bord'),
+                url: '/projects_manager/dashboard',
+                icon: Gauge,
+            },
+            {
+                title: t('Contacts'),
+                url: '/projects_manager/contacts',
+                icon: Users,
+            },
+            {
+                title: t('Projets'),
+                url: '/projects_manager/projects',
+                icon: FolderKanban,
+            },
+            {
+                title: t('Tâches à effectuer'),
+                url: '/projects_manager/tasks',
+                icon: Circle,
+            },
+            {
+                title: t('Créer une facture'),
+                url: '/projects_manager/invoices/create',
+                icon: Receipt,
+            },
+            {
+                title: t('Tâches facturées'),
+                url: '/projects_manager/tasks/archives',
+                icon: CircleCheckBig,
+            },
+        ],
     },
     {
-        title: t('Offres de service'),
-        url: '/dashboard/service-offers/list',
-        icon: HandPlatter,
+        // Contenu du portfolio : routes réservées à l'admin
+        key: 'cms',
+        label: t('Page personnelle'),
+        adminOnly: true,
+        items: [
+            {
+                title: t('Pages'),
+                url: '/dashboard/pages/list',
+                icon: FileText,
+            },
+            {
+                title: t('Diplômes'),
+                url: '/dashboard/education/list',
+                icon: GraduationCap,
+            },
+            {
+                title: t('Compétences'),
+                url: '/dashboard/skills/list',
+                icon: CircleCheckBig,
+            },
+            {
+                title: t('Expériences'),
+                url: '/dashboard/experiences/list',
+                icon: Briefcase,
+            },
+            {
+                title: t('Loisirs'),
+                url: '/dashboard/hobbies/list',
+                icon: Gamepad2,
+            },
+            {
+                title: t('Messages'),
+                url: '/dashboard/messages/list',
+                icon: Mail,
+            },
+            {
+                title: t('Rencontres'),
+                url: '/dashboard/meets/list',
+                icon: Calendar,
+            },
+        ],
     },
-];
-
-const mainNavItemsBM: NavItem[] = [
-    //
     {
-        title: t('Tableau de bord'),
-        url: '/projects_manager/dashboard',
-        icon: Gauge,
-    },
-    {
-        title: t('Contacts'),
-        url: '/projects_manager/contacts',
-        icon: Users,
-    },
-    {
-        title: t('Projets'),
-        url: '/projects_manager/projects',
-        icon: FolderKanban,
-    },
-    {
-        title: t('Tâches à effectuer'),
-        url: '/projects_manager/tasks',
-        icon: Circle,
-    },
-    {
-        title: t('Créer une facture'),
-        url: '/projects_manager/invoices/create',
-        icon: Receipt,
-    },
-    {
-        title: t('Tâches facturées'),
-        url: '/projects_manager/tasks/archives',
-        icon: CircleCheckBig,
+        key: 'admin',
+        label: t('Admin'),
+        adminOnly: true,
+        items: [
+            {
+                title: t('Utilisateurs'),
+                url: '/admin/users',
+                icon: Users,
+            },
+            {
+                title: t('Signalements'),
+                url: '/admin/reports',
+                icon: Flag,
+            },
+            {
+                title: 'Support',
+                url: '/admin/support',
+                icon: MessageSquare,
+            },
+            {
+                title: t('Pages légales'),
+                url: '/admin/legal',
+                icon: ScrollText,
+            },
+            {
+                title: t("Page d'accueil"),
+                url: '/admin/landing',
+                icon: Sparkles,
+            },
+            {
+                title: t('Alertes'),
+                url: '/admin/alerts',
+                icon: Megaphone,
+            },
+            {
+                title: t('Langues'),
+                url: '/admin/languages',
+                icon: Languages,
+            },
+        ],
     },
 ];
 
@@ -206,7 +228,7 @@ const footerNavItems: NavItem[] = [
         </SidebarHeader>
 
         <SidebarContent>
-            <NavMain :itemsAdmin="mainNavItemsAdmin" :itemsCms="mainNavItemsCms" :itemsCrm="mainNavItemsCrm" :itemsBM="mainNavItemsBM" />
+            <NavMain :items="topItems" :groups="groups" />
         </SidebarContent>
 
         <SidebarFooter>

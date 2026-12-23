@@ -29,6 +29,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('settings/freelancer', [ProfileController::class, 'updateFreelancer'])->name('freelancer.update');
     Route::post('settings/freelancer/photo', [ProfileController::class, 'updateProfilePhoto'])->name('freelancer.photo');
     Route::delete('settings/freelancer/photo', [ProfileController::class, 'deleteProfilePhoto'])->name('freelancer.photo.delete');
+    Route::get('settings/template', [ProfileController::class, 'editTemplate'])->name('template.edit');
+    Route::patch('settings/template', [ProfileController::class, 'updateTemplate'])->name('template.update');
 
     Route::get('settings/password', [PasswordController::class, 'edit'])->name('password.edit');
     Route::put('settings/password', [PasswordController::class, 'update'])->name('password.update');

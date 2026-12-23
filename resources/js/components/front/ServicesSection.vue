@@ -12,6 +12,8 @@ const props = defineProps<{
     intro: string | null;
     tjm: number | null;
     hasMeetings: boolean;
+    /** Profils freelances : lien de contact par offre (email pré-rempli) au lieu du formulaire du portfolio */
+    contactUrl?: (offer: ServiceOffer) => string | null;
 }>();
 
 const { requestContact } = useContactPrefill();
@@ -27,44 +29,55 @@ const contactAbout = (offer: ServiceOffer) => {
 </script>
 
 <template>
-    <section v-if="readyToLoad && services.length" id="services" class="bg-[#112240] px-6 py-20 text-[#ccd6f6]" data-aos="fade-up">
+    <section v-if="readyToLoad && services.length" id="services" class="bg-[var(--pf-bg)] px-6 py-20 text-[var(--pf-text)]" data-aos="fade-up">
         <div class="mx-auto max-w-6xl">
-            <h2 class="mb-4 inline-block border-b-2 border-green-400 text-3xl font-bold">{{ title }}</h2>
-            <p v-if="intro" class="mb-10 max-w-3xl text-[#8892b0]">{{ intro }}</p>
+            <h2 class="mb-4 inline-block border-b-2 border-[var(--pf-accent)] text-3xl font-bold">{{ title }}</h2>
+            <p v-if="intro" class="mb-10 max-w-3xl text-[var(--pf-muted)]">{{ intro }}</p>
             <div v-else class="mb-10"></div>
 
             <div class="grid gap-6" :class="gridClass">
                 <article
                     v-for="offer in services"
                     :key="offer.id"
-                    class="relative flex flex-col rounded-xl border bg-[#0a192f] p-6 transition hover:-translate-y-1"
-                    :class="offer.is_featured ? 'border-green-400 shadow-[0_0_24px_rgba(74,222,128,0.15)]' : 'border-[#233554]'"
+                    class="relative flex flex-col rounded-xl border bg-[var(--pf-surface)] p-6 transition hover:-translate-y-1"
+                    :class="offer.is_featured ? 'border-[var(--pf-accent)] shadow-[0_0_24px_rgba(74,222,128,0.15)]' : 'border-[var(--pf-border)]'"
                 >
                     <span
                         v-if="offer.is_featured"
-                        class="absolute -top-3 left-6 flex items-center gap-1 rounded-full bg-green-400 px-3 py-0.5 text-xs font-semibold text-[#0a192f]"
+                        class="absolute -top-3 left-6 flex items-center gap-1 rounded-full bg-[var(--pf-accent)] px-3 py-0.5 text-xs font-semibold text-[var(--pf-on-accent)]"
                     >
                         <Star class="h-3 w-3" /> {{ $t('Le plus demandé') }}
                     </span>
 
-                    <component :is="serviceOfferIcon(offer.icon)" class="mb-4 h-8 w-8 text-green-400" />
-                    <h3 class="mb-1 text-xl font-semibold text-white">{{ offer.title }}</h3>
-                    <p v-if="offer.audience" class="mb-3 text-sm text-green-400/80">{{ $t('Pour : :audience', { audience: offer.audience }) }}</p>
-                    <p class="mb-4 text-[#8892b0]">{{ offer.summary }}</p>
+                    <component :is="serviceOfferIcon(offer.icon)" class="mb-4 h-8 w-8 text-[var(--pf-accent)]" />
+                    <h3 class="mb-1 text-xl font-semibold text-[var(--pf-heading)]">{{ offer.title }}</h3>
+                    <p v-if="offer.audience" class="mb-3 text-sm text-[var(--pf-accent)]/80">{{ $t('Pour : :audience', { audience: offer.audience }) }}</p>
+                    <p class="mb-4 text-[var(--pf-muted)]">{{ offer.summary }}</p>
 
                     <ul v-if="offer.deliverables?.length" class="mb-4 space-y-2 text-sm">
                         <li v-for="(item, i) in offer.deliverables" :key="i" class="flex items-start gap-2">
-                            <Check class="mt-0.5 h-4 w-4 flex-shrink-0 text-green-400" />
+                            <Check class="mt-0.5 h-4 w-4 flex-shrink-0 text-[var(--pf-accent)]" />
                             <span>{{ item }}</span>
                         </li>
                     </ul>
 
-                    <p v-if="offer.process" class="mb-6 text-sm italic text-[#8892b0]">{{ offer.process }}</p>
+                    <p v-if="offer.process" class="mb-6 text-sm italic text-[var(--pf-muted)]">{{ offer.process }}</p>
 
                     <div class="mt-auto flex flex-wrap gap-2">
+                        <a
+                            v-if="contactUrl"
+                            v-show="contactUrl(offer)"
+                            :href="contactUrl(offer) ?? undefined"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="flex items-center gap-2 rounded border border-[var(--pf-accent)] px-4 py-2 text-sm text-[var(--pf-accent)] transition hover:bg-[var(--pf-accent-soft)]"
+                        >
+                            <Mail class="h-4 w-4" /> {{ $t('En discuter') }}
+                        </a>
                         <button
+                            v-else
                             type="button"
-                            class="flex items-center gap-2 rounded border border-green-400 px-4 py-2 text-sm text-green-400 transition hover:bg-green-400/10"
+                            class="flex items-center gap-2 rounded border border-[var(--pf-accent)] px-4 py-2 text-sm text-[var(--pf-accent)] transition hover:bg-[var(--pf-accent-soft)]"
                             @click="contactAbout(offer)"
                         >
                             <Mail class="h-4 w-4" /> {{ $t('En discuter') }}
@@ -72,7 +85,7 @@ const contactAbout = (offer: ServiceOffer) => {
                         <a
                             v-if="hasMeetings"
                             href="#meets"
-                            class="flex items-center gap-2 rounded px-4 py-2 text-sm text-[#ccd6f6] transition hover:text-green-400"
+                            class="flex items-center gap-2 rounded px-4 py-2 text-sm text-[var(--pf-text)] transition hover:text-[var(--pf-accent)]"
                         >
                             <CalendarPlus class="h-4 w-4" /> {{ $t('Réserver un appel') }}
                         </a>
@@ -80,9 +93,9 @@ const contactAbout = (offer: ServiceOffer) => {
                 </article>
             </div>
 
-            <p v-if="tjm" class="mt-10 text-center text-[#8892b0]">
+            <p v-if="tjm" class="mt-10 text-center text-[var(--pf-muted)]">
                 {{ $t('Prestations facturées au temps passé, sur la base d\'un TJM de') }}
-                <a href="#tjm" class="font-semibold text-green-400 hover:underline">{{ $t(':tjm CAD / jour', { tjm: tjm }) }}</a>.
+                <a href="#tjm" class="font-semibold text-[var(--pf-accent)] hover:underline">{{ $t(':tjm CAD / jour', { tjm: tjm }) }}</a>.
             </p>
         </div>
     </section>

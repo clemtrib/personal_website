@@ -68,6 +68,7 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         'reminder_message_fr',
         'reminder_message_en',
         'locale',
+        'portfolio_template',
     ];
 
     /**
@@ -117,6 +118,18 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
     public function serviceOffers()
     {
         return $this->hasMany(ServiceOffer::class)->orderBy('order')->orderBy('id');
+    }
+
+    /** Templates de page publique (mise en page + palette), voir resources/js/lib/portfolioTemplates.ts */
+    public const PORTFOLIO_TEMPLATES = ['classic', 'column', 'mosaic'];
+
+    public const DEFAULT_PORTFOLIO_TEMPLATE = 'classic';
+
+    public function portfolioTemplate(): string
+    {
+        return in_array($this->portfolio_template, self::PORTFOLIO_TEMPLATES, true)
+            ? $this->portfolio_template
+            : self::DEFAULT_PORTFOLIO_TEMPLATE;
     }
 
     /**

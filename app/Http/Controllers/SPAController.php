@@ -155,6 +155,7 @@ class SPAController extends Controller
                 'tjm' => $admin?->effectiveDailyRate() ?? config('site.tjm'),
                 'services_title' => $admin?->services_title ?: ServiceOffer::DEFAULT_TITLE,
                 'services_intro' => $admin?->services_intro,
+                'template' => $admin?->portfolioTemplate() ?? User::DEFAULT_PORTFOLIO_TEMPLATE,
             ],
             'services' => ServiceOffer::publicFor($adminId),
             'experiences' => WorkExperience::where('user_id', $adminId)->orderByRaw('end_at IS NOT NULL, end_at DESC')->get(),

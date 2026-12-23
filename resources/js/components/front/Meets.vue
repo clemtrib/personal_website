@@ -175,8 +175,8 @@ const submit = async () => {
 </script>
 
 <template>
-    <section id="meets" v-if="props.readyToLoad && props.meetings?.length" class="bg-[#0a192f] px-6 py-20 text-[#ccd6f6]" data-aos="fade-bottom">
-        <h2 class="mb-10 inline-block border-b-2 border-green-400 text-3xl font-bold">{{ $t('Prendre rendez-vous') }}</h2>
+    <section id="meets" v-if="props.readyToLoad && props.meetings?.length" class="bg-[var(--pf-bg)] px-6 py-20 text-[var(--pf-text)]" data-aos="fade-bottom">
+        <h2 class="mb-10 inline-block border-b-2 border-[var(--pf-accent)] text-3xl font-bold">{{ $t('Prendre rendez-vous') }}</h2>
 
         <!-- L'utilisateur a déjà rendez-vous prochainement, il ne peut pas en programer un autre -->
         <template v-if="props.usermeet">
@@ -186,7 +186,7 @@ const submit = async () => {
             </h3>
             <p class="mb-2 flex w-full justify-center">{{ $t('Nous avons déjà une rencontre programmée.') }}</p>
             <p class="flex w-full justify-center pb-10 pt-10"><CalendarCheck2 :size="40" /></p>
-            <p class="flex w-full flex-col items-center gap-2 text-white">
+            <p class="flex w-full flex-col items-center gap-2 text-[var(--pf-heading)]">
                 <span v-if="props.usermeet.start_datetime" class="flex items-center justify-center gap-2">
                     <Calendar :size="16" />
                     <span>{{ new Date(props.usermeet.start_datetime).toLocaleDateString() }}</span>
@@ -200,17 +200,17 @@ const submit = async () => {
                 </span>
                 <span v-if="props.usermeet.link" class="flex items-center justify-center gap-2">
                     <Link :size="16" />
-                    <a :href="props.usermeet.link" class="text-green-400 hover:underline" target="_blank"> Google Meet </a>
+                    <a :href="props.usermeet.link" class="text-[var(--pf-accent)] hover:underline" target="_blank"> Google Meet </a>
                 </span>
             </p>
         </template>
 
         <!-- Message de confirmation -->
         <template v-else-if="successMeeting">
-            <div class="mt-2 flex flex-col items-center gap-4 text-center text-lg text-green-400">
+            <div class="mt-2 flex flex-col items-center gap-4 text-center text-lg text-[var(--pf-accent)]">
                 <p class="w-full" v-html="successMeeting"></p>
                 <p class="flex w-full justify-center pb-10 pt-10"><CalendarCheck2 :size="40" /></p>
-                <p v-if="confirmedMeeting" class="flex w-full flex-col items-center gap-2 text-white">
+                <p v-if="confirmedMeeting" class="flex w-full flex-col items-center gap-2 text-[var(--pf-heading)]">
                     <span class="flex items-center justify-center gap-2">
                         <Calendar :size="16" />
                         <span>{{ confirmedMeeting.date }}</span>
@@ -221,7 +221,7 @@ const submit = async () => {
                     </span>
                     <span class="flex items-center justify-center gap-2">
                         <Link :size="16" />
-                        <a :href="confirmedMeeting.link" class="text-green-400 hover:underline" target="_blank"> Google Meet </a>
+                        <a :href="confirmedMeeting.link" class="text-[var(--pf-accent)] hover:underline" target="_blank"> Google Meet </a>
                     </span>
                 </p>
                 <p></p>
@@ -239,7 +239,7 @@ const submit = async () => {
                 <div v-if="failureMeetingLink" class="mt-4">
                     <a
                         :href="failureMeetingLink"
-                        class="rounded border border-green-400 bg-[#0a192f] px-4 py-2 text-white transition-all duration-200 hover:bg-green-800"
+                        class="rounded border border-[var(--pf-accent)] bg-[var(--pf-surface)] px-4 py-2 text-[var(--pf-heading)] transition-all duration-200 hover:bg-[var(--pf-accent-soft)]"
                     >
                         {{ $t('S\'identifier avec Google') }}
                     </a>
@@ -270,8 +270,8 @@ const submit = async () => {
                                 class="rounded border px-4 py-2 font-mono transition-all duration-200"
                                 :class="[
                                     selectedTimeslotId === slot.id
-                                        ? 'border-green-400 bg-green-400 text-[#0a192f]'
-                                        : 'border-green-400 bg-[#0a192f] text-white hover:bg-green-800',
+                                        ? 'border-[var(--pf-accent)] bg-[var(--pf-accent)] text-[var(--pf-on-accent)]'
+                                        : 'border-[var(--pf-accent)] bg-[var(--pf-surface)] text-[var(--pf-heading)] hover:bg-[var(--pf-accent-soft)]',
                                 ]"
                             >
                                 {{ new Date(slot.start_datetime).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) }}
@@ -281,12 +281,12 @@ const submit = async () => {
                         </div>
 
                         <!-- Aucune plage horaire n'est disponible -->
-                        <p v-else-if="selectedDate" class="text-gray-400">{{ $t('Aucune plage horaire disponible pour cette date.') }}</p>
+                        <p v-else-if="selectedDate" class="text-[var(--pf-muted)]">{{ $t('Aucune plage horaire disponible pour cette date.') }}</p>
 
                         <!-- L'utilisateur est connecté et peut choisir une plage horaire -->
                         <template v-else>
                             <h3 class="mb-2 text-lg font-semibold">{{ $t(':google_email est identifié.', { google_email: props.googleauth?.google_email }) }}</h3>
-                            <p class="text-gray-400">{{ $t('Choisir une date dans le calendrier.') }}</p>
+                            <p class="text-[var(--pf-muted)]">{{ $t('Choisir une date dans le calendrier.') }}</p>
                         </template>
                     </div>
 
@@ -299,11 +299,11 @@ const submit = async () => {
                         class="grid w-full max-w-full gap-4"
                     >
                         <div>
-                            <p class="w-full rounded border border-[#64ffda] bg-[#0a192f] p-2 text-white">{{ props.googleauth?.google_name }}</p>
+                            <p class="w-full rounded border border-[var(--pf-accent)] bg-[var(--pf-surface)] p-2 text-[var(--pf-heading)]">{{ props.googleauth?.google_name }}</p>
                         </div>
 
                         <div>
-                            <p class="w-full rounded border border-[#64ffda] bg-[#0a192f] p-2 text-white">{{ props.googleauth?.google_email }}</p>
+                            <p class="w-full rounded border border-[var(--pf-accent)] bg-[var(--pf-surface)] p-2 text-[var(--pf-heading)]">{{ props.googleauth?.google_email }}</p>
                         </div>
 
                         <div>
@@ -313,14 +313,14 @@ const submit = async () => {
                                 required
                                 v-model="form.summary"
                                 :placeholder="$t('Objet de la rencontre')"
-                                class="gsap-hover w-full rounded border border-[#64ffda] bg-[#0a192f] p-2 text-white"
+                                class="gsap-hover w-full rounded border border-[var(--pf-accent)] bg-[var(--pf-surface)] p-2 text-[var(--pf-heading)]"
                             />
                             <InputError :message="form.errors.summary" />
                         </div>
 
                         <Button
                             type="submit"
-                            class="gsap-hover mt-2 w-full rounded bg-green-400 px-4 py-2 text-[#0a192f] transition hover:bg-green-300"
+                            class="gsap-hover mt-2 w-full rounded bg-[var(--pf-accent)] px-4 py-2 text-[var(--pf-on-accent)] transition hover:brightness-110"
                             :disabled="form.processing"
                         >
                             <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
@@ -340,7 +340,7 @@ const submit = async () => {
                     <p class="italic">{{ $t('Les horaires affichés sont ceux du fuseau de Montréal.') }}<br />&nbsp;</p>
                     <a
                         :href="googleauthurl"
-                        class="rounded border border-green-400 bg-[#0a192f] px-4 py-2 text-white transition-all duration-200 hover:bg-green-800"
+                        class="rounded border border-[var(--pf-accent)] bg-[var(--pf-surface)] px-4 py-2 text-[var(--pf-heading)] transition-all duration-200 hover:bg-[var(--pf-accent-soft)]"
                     >
                         {{ $t('S\'identifier avec Google') }}
                     </a>

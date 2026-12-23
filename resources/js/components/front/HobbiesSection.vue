@@ -16,10 +16,10 @@ const appName = import.meta.env.VITE_APP_NAME || '';
 </script>
 
 <template>
-    <section v-if="readyToLoad && readyToLoad == true" id="hobbies" class="flex flex-col justify-between px-6 py-20 bg-[#112240] text-[#ccd6f6] flex flex-col md:flex-row items-center gap-10" data-aos="zoom-in-up">
+    <section v-if="readyToLoad && readyToLoad == true" id="hobbies" class="pf-half flex flex-col justify-between px-6 py-20 bg-[var(--pf-bg)] text-[var(--pf-text)] flex flex-col md:flex-row items-center gap-10" data-aos="zoom-in-up">
         <div class="md:w-1/2  max-w-xl">
-            <h2 class="text-3xl font-bold mb-6 border-b-2 border-green-400 inline-block">{{ $t('Loisirs') }}</h2>
-            <ul class="space-y-4 text-[#8892b0]">
+            <h2 class="text-3xl font-bold mb-6 border-b-2 border-[var(--pf-accent)] inline-block">{{ $t('Loisirs') }}</h2>
+            <ul class="space-y-4 text-[var(--pf-muted)]">
                 <li v-for="hobby in hobbies" :key="hobby.id"><strong>{{ hobby.title }}</strong> {{ hobby.description }}</li>
             </ul>
         </div>

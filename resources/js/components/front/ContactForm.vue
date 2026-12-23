@@ -116,12 +116,12 @@ const submit = async () => {
 </script>
 
 <template>
-    <section v-if="readyToLoad" id="contact" class="px-6 py-20 bg-[#112240] text-[#ccd6f6]" data-aos="fade-up">
-        <h2 class="text-3xl font-bold mb-6 border-b-2 border-green-400 inline-block">
+    <section v-if="readyToLoad" id="contact" class="px-6 py-20 bg-[var(--pf-bg)] text-[var(--pf-text)]" data-aos="fade-up">
+        <h2 class="text-3xl font-bold mb-6 border-b-2 border-[var(--pf-accent)] inline-block">
             {{ $t('Contact') }}
         </h2>
 
-        <div v-if="successMessage" ref="successMessage" class="text-center justify-center text-lg text-green-400 gap-4 mt-2">
+        <div v-if="successMessage" ref="successMessage" class="text-center justify-center text-lg text-[var(--pf-accent)] gap-4 mt-2">
             <p class="w-full">{{ successMessage }}</p>
             <p class="w-full flex justify-center pt-10"><MailCheck :size="40" /></p>
         </div>
@@ -144,7 +144,7 @@ const submit = async () => {
                     autocomplete="name"
                     v-model="form.fullname"
                     :placeholder="$t('Nom')"
-                    class="gsap-hover p-2 rounded bg-[#0a192f] text-white border border-[#64ffda]"
+                    class="gsap-hover p-2 rounded bg-[var(--pf-surface)] text-[var(--pf-heading)] border border-[var(--pf-accent)]"
                 />
                 <InputError :message="form.errors.fullname" />
             </div>
@@ -157,7 +157,7 @@ const submit = async () => {
                     autocomplete="email"
                     v-model="form.email"
                     placeholder="Email"
-                    class="gsap-hover p-2 rounded bg-[#0a192f] text-white border border-[#64ffda]"
+                    class="gsap-hover p-2 rounded bg-[var(--pf-surface)] text-[var(--pf-heading)] border border-[var(--pf-accent)]"
                 />
                 <InputError :message="form.errors.email" />
             </div>
@@ -169,14 +169,14 @@ const submit = async () => {
                     v-model.trim="form.message"
                     :placeholder="$t('Message')"
                     :rows="4"
-                    class="gsap-hover rounded bg-[#0a192f] text-white border border-[#64ffda]"
+                    class="gsap-hover rounded bg-[var(--pf-surface)] text-[var(--pf-heading)] border border-[var(--pf-accent)]"
                 />
                 <InputError :message="form.errors.message" />
             </div>
 
             <Button
                 type="submit"
-                class="mt-2 w-full gsap-hover bg-green-400 text-[#0a192f] px-4 py-2 rounded hover:bg-green-300 transition"
+                class="mt-2 w-full gsap-hover bg-[var(--pf-accent)] text-[var(--pf-on-accent)] px-4 py-2 rounded hover:brightness-110 transition"
                 :disabled="form.processing"
             >
                 <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />

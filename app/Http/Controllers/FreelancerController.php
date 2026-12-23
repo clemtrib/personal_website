@@ -29,7 +29,7 @@ class FreelancerController extends Controller
             ->select(['id', 'name', 'slug', 'headline', 'bio', 'freelancer_location',
                       'profile_formation', 'profile_competences', 'profile_experiences', 'hourly_rate_min',
                       'profile_photo', 'public_email', 'public_phone', 'public_website', 'public_linkedin',
-                      'services_title', 'services_intro', 'daily_rate'])
+                      'services_title', 'services_intro', 'daily_rate', 'portfolio_template'])
             ->firstOrFail();
 
         return Inertia::render('Freelancers/Show', [
@@ -38,6 +38,7 @@ class FreelancerController extends Controller
                 'services_title'    => $user->services_title ?: ServiceOffer::DEFAULT_TITLE,
             ]),
             'services' => ServiceOffer::publicFor($user->id),
+            'template' => $user->portfolioTemplate(),
         ]);
     }
 }

@@ -12,11 +12,11 @@ const props = defineProps < {
 </script>
 
 <template>
-    <section v-if="props.readyToLoad" id="schools" class="px-6 py-20 bg-[#0a192f] text-[#ccd6f6]" data-aos="flip-right">
-        <h2 class="text-3xl font-bold mb-10 border-b-2 border-green-400 inline-block">{{ $t('Formation') }}</h2>
+    <section v-if="props.readyToLoad" id="schools" class="pf-half px-6 py-20 bg-[var(--pf-bg)] text-[var(--pf-text)]" data-aos="flip-right">
+        <h2 class="text-3xl font-bold mb-10 border-b-2 border-[var(--pf-accent)] inline-block">{{ $t('Formation') }}</h2>
         <div class="space-y-10"  v-for="school in schools" :key="school.id">
-            <p class="mt-4 text-[#8892b0]">
-                <span class="text-green-400">{{ new Date(school.date).toLocaleDateString($htmlLang(), { year: 'numeric' }) }}</span> - {{ school.school }} <small>{{ school.location }}</small>
+            <p class="mt-4 text-[var(--pf-muted)]">
+                <span class="text-[var(--pf-accent)]">{{ new Date(school.date).toLocaleDateString($htmlLang(), { year: 'numeric' }) }}</span> - {{ school.school }} <small>{{ school.location }}</small>
                 <span v-html="school.graduation"></span>
             </p>
         </div>

@@ -22,15 +22,15 @@ function togglePanel(index: number) {
 </script>
 
 <template>
-    <section v-if="readyToLoad" id="experiences" class="px-6 py-20 bg-[#0a192f] text-[#ccd6f6]" data-aos="fade-right">
-        <h2 class="text-3xl font-bold mb-10 border-b-2 border-green-400 inline-block">
+    <section v-if="readyToLoad" id="experiences" class="px-6 py-20 bg-[var(--pf-bg)] text-[var(--pf-text)]" data-aos="fade-right">
+        <h2 class="text-3xl font-bold mb-10 border-b-2 border-[var(--pf-accent)] inline-block">
             {{ $t('Expériences & Projets') }}
         </h2>
         <div class="space-y-10">
             <div v-for="(experience, index) in experiences" :key="experience.id">
-                <div class="title-section cursor-pointer hover:bg-[#112240] transition-colors duration-200 rounded-md p-3" :class="{ 'bg-[#112240]': activeIndex === index }" @click="togglePanel(index)" role="button" tabindex="0">
+                <div class="title-section cursor-pointer hover:bg-[var(--pf-bg)] transition-colors duration-200 rounded-md p-3" :class="{ 'bg-[var(--pf-surface)]': activeIndex === index }" @click="togglePanel(index)" role="button" tabindex="0">
                     <h3 class="text-1xl">
-                        <span class="text-green-400">
+                        <span class="text-[var(--pf-accent)]">
                                 {{ $t('De :date', { date: new Date(experience.begin_at).toLocaleDateString($htmlLang(), { month: 'long', year: 'numeric' }) }) }}
                                 <span v-if="experience.end_at">
                                     {{ $t('à :date', { date: new Date(experience.end_at).toLocaleDateString($htmlLang(), { month: 'long', year: 'numeric' }) }) }}
@@ -39,15 +39,15 @@ function togglePanel(index: number) {
                         </span>
                         <small>&nbsp;-&nbsp;{{ experience.location }}</small>
                     </h3>
-                    <h2 class="text-xl font-semibold text-white">
+                    <h2 class="text-xl font-semibold text-[var(--pf-heading)]">
                         {{ experience.job }}
-                        <span v-if="experience.company"> @ <span class="text-green-400">{{ experience.company }}</span></span>
+                        <span v-if="experience.company"> @ <span class="text-[var(--pf-accent)]">{{ experience.company }}</span></span>
                     </h2>
                 </div>
 
                 <!-- Transition -->
                 <transition name="expand">
-                    <div v-show="activeIndex === index" class="overflow-hidden pt-8 text-1xl text-gray-600 dark:text-gray-400 leading-relaxed prose prose-invert max-w-none transition-all duration-300" v-html="experience.description"></div>
+                    <div v-show="activeIndex === index" class="overflow-hidden pt-8 text-1xl text-[var(--pf-muted)] leading-relaxed prose pf-prose max-w-none transition-all duration-300" v-html="experience.description"></div>
                 </transition>
             </div>
         </div>
@@ -91,17 +91,17 @@ function togglePanel(index: number) {
 
 <style>
 #experiences a {
-    color: rgb(74, 222, 128);
+    color: var(--pf-accent);
     text-decoration: none;
 }
 
 #experiences a:hover {
-    color: rgb(74, 222, 128);
+    color: var(--pf-accent);
     text-decoration: underline;
 }
 
 .title-section {
-    border-left: 0.4em solid rgb(74, 222, 128);
+    border-left: 0.4em solid var(--pf-accent);
     padding-left: 10px;
 }
 </style>

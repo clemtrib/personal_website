@@ -60,18 +60,18 @@ onMounted(() => {
 </script>
 
 <template>
-    <section v-if="props.readyToLoad" class="flex min-h-screen flex-col justify-between bg-[#112240] px-6 py-20 text-[#ccd6f6]" data-aos="fade-up">
+    <section v-if="props.readyToLoad" id="hero" class="flex min-h-screen flex-col justify-between bg-[var(--pf-bg)] px-6 py-20 text-[var(--pf-text)]" data-aos="fade-up">
         <!-- Zone texte + image -->
         <div class="flex flex-col items-center justify-between gap-12 md:flex-row">
             <!-- Colonne gauche : texte -->
             <div class="max-w-xl md:w-1/2">
-                <p class="text-green-400">{{ props.home?.hero_subtitle }}</p>
-                <h1 class="mt-2 text-5xl font-bold text-white">{{ props.home?.hero_title }}</h1>
-                <span class="text-1xl mt-4 text-[#8892b0]" v-html="parsedDescription"></span>
+                <p class="text-[var(--pf-accent)]">{{ props.home?.hero_subtitle }}</p>
+                <h1 class="mt-2 text-5xl font-bold text-[var(--pf-heading)]">{{ props.home?.hero_title }}</h1>
+                <span class="text-1xl mt-4 text-[var(--pf-muted)]" v-html="parsedDescription"></span>
                 <a
                     :href="route('cv.download')"
                     target="_blank"
-                    class="inline-flex items-center rounded border border-green-400 bg-[#0a192f] px-4 py-2 text-white transition-all duration-200 hover:bg-green-800"
+                    class="inline-flex items-center rounded border border-[var(--pf-accent)] bg-[var(--pf-surface)] px-4 py-2 text-[var(--pf-heading)] transition-all duration-200 hover:bg-[var(--pf-accent-soft)]"
                 >
                     <Download class="mr-2 h-5 w-5" />
                     {{ $t('Télécharger mon CV') }}
@@ -91,7 +91,7 @@ onMounted(() => {
         <div class="mt-12 w-full">
             <a
                 href="#contact"
-                class="gsap-hover block w-full rounded bg-green-400 px-6 py-3 text-center text-[#0a192f] transition hover:bg-green-300 md:w-auto"
+                class="gsap-hover block w-full rounded bg-[var(--pf-accent)] px-6 py-3 text-center text-[var(--pf-on-accent)] transition hover:brightness-110 md:w-auto"
             >
                 {{ $t('Me contacter') }}
             </a>

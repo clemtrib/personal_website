@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Models\User;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -161,6 +162,36 @@ class ProfileController extends Controller
             'public_website'       => $user->public_website,
             'public_linkedin'      => $user->public_linkedin,
         ]);
+    }
+
+    /**
+     * Choix du template de la page publique.
+     */
+    public function editTemplate(Request $request): Response
+    {
+        $user = $request->user();
+
+        return Inertia::render('settings/Template', [
+            'portfolio_template' => $user->portfolioTemplate(),
+            // Pages publiques où le template s'applique (aperçu)
+            'portfolio_url'      => $user->isAdmin() ? url('/me') : null,
+            'profile_url'        => $user->slug && $user->profile_visible ? route('freelancers.show', $user->slug) : null,
+        ]);
+    }
+
+    /**
+     * Template de la page publique (portfolio /me pour l'admin, profil freelance pour tous).
+     */
+    public function updateTemplate(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'portfolio_template' => ['required', 'string', \Illuminate\Validation\Rule::in(User::PORTFOLIO_TEMPLATES)],
+        ]);
+
+        $request->user()->update($validated);
+        $this->forgetCacheIfAdmin();
+
+        return back()->with('success', __('Template enregistré.'));
     }
 
     /**

@@ -28,6 +28,10 @@ const sidebarNavItems: NavItem[] = [
         href: '/settings/freelancer',
     },
     {
+        title: t('Page publique'),
+        href: '/settings/template',
+    },
+    {
         title: t('Abonnement'),
         href: '/settings/subscription',
     },

@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-vue-next';
+import type { Component } from 'vue';
 
 export interface Auth {
     user: User;
@@ -46,6 +47,21 @@ export interface User {
     email_verified_at: string | null;
     created_at: string;
     updated_at: string;
+}
+
+/** Entrée du menu latéral */
+export interface MenuItem {
+    title: string;
+    url: string;
+    icon: Component;
+}
+
+/** Groupe repliable du menu latéral (adminOnly : visible seulement pour l'admin) */
+export interface MenuGroup {
+    key: string;
+    label: string;
+    items: MenuItem[];
+    adminOnly?: boolean;
 }
 
 export type BreadcrumbItemType = BreadcrumbItem;
