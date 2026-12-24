@@ -4,7 +4,6 @@ import { Download } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 // Components
-import HeadingSmall from '@/components/HeadingSmall.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -44,21 +43,12 @@ const closeModal = () => {
 </script>
 
 <template>
-    <div class="space-y-6">
-        <HeadingSmall
-            :title="$t('Exporter mes données')"
-            :description="$t('Archive ZIP : factures et documents en PDF, factures, paiements et clients en CSV, profil en JSON.')"
-        />
-        <Button as="a" :href="route('profile.export')" variant="outline">
-            <Download class="h-4 w-4" />
-            {{ $t("Télécharger l'export") }}
-        </Button>
-
-        <HeadingSmall :title="$t('Supprimer le compte')" :description="$t('Fermer votre compte et couper l\'accès')" />
+    <div class="space-y-4">
+        <p class="text-sm text-muted-foreground">{{ $t("Fermer votre compte et couper l'accès") }}</p>
         <div class="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10">
             <div class="relative space-y-0.5 text-red-600 dark:text-red-100">
-                <p class="font-medium">{{ $t('Warning') }}</p>
-                <p class="text-sm">{{ $t('Please proceed with caution, this cannot be undone.') }}</p>
+                <p class="font-medium">{{ $t('Attention') }}</p>
+                <p class="text-sm">{{ $t("Procédez avec prudence : l'accès au compte sera coupé immédiatement.") }}</p>
                 <p class="text-sm">{{ $t("Téléchargez votre export avant de supprimer votre compte : vous n'y aurez plus accès ensuite.") }}</p>
             </div>
             <Dialog>
