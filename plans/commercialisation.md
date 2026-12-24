@@ -18,12 +18,12 @@ Les points juridiques et fiscaux sont des pistes de travail. Ils doivent être v
 
 | # | Constat | Où | Gravité |
 |---|---------|----|---------|
-| C1 | Les clés Stripe secrètes des utilisateurs sont stockées **en clair**. Elles sont masquées dans le JSON (`$hidden`) mais pas chiffrées. | `users.payment_stripe_secret_key`, [User.php](../app/Models/User.php) | Bloquant |
-| C2 | Le checkout d'abonnement accepte **n'importe quel `price_id`** envoyé par le client. Un utilisateur peut donc souscrire à un autre prix du compte Stripe : prix de test, prix archivé, prix moins cher. | [SubscriptionController::checkout](../app/Http/Controllers/SubscriptionController.php) | Bloquant |
-| C3 | Supprimer un compte **efface ses factures**, clients et paiements (cascade sur `user_id`), sans proposer d'export. Les pièces doivent être conservées 6 ans (ARC / Revenu Québec). | migrations `add_user_id_to_customers_and_bills`, `create_bill_payments_table`, `ProfileController::destroy` | Bloquant |
-| C4 | Le numéro de facture est l'`id` **global** de la table `bills`. La numérotation n'est pas continue pour un même utilisateur et elle dévoile le volume d'activité des autres utilisateurs. | [pdf/bill.blade.php](../resources/views/pdf/bill.blade.php), [BillPdfService](../app/Services/BillPdfService.php) | Élevée |
-| C5 | Les webhooks de déploiement sont des **GET** avec le jeton dans l'URL : il apparaît dans les journaux d'accès. La comparaison utilise `!==` au lieu de `hash_equals`, et le workflow les appelle avec `curl -k`, qui ne vérifie pas le certificat. | [OvhController](../app/Http/Controllers/OvhController.php), [deploy.yml](../.github/workflows/deploy.yml) | Élevée |
-| C6 | Pas de double authentification, alors que les comptes contiennent des factures, des données clients et des clés Stripe. | — | Élevée |
+| C1 ✅ | Les clés Stripe secrètes des utilisateurs sont stockées **en clair**. Elles sont masquées dans le JSON (`$hidden`) mais pas chiffrées. | `users.payment_stripe_secret_key`, [User.php](../app/Models/User.php) | Bloquant |
+| C2 ✅ | Le checkout d'abonnement accepte **n'importe quel `price_id`** envoyé par le client. Un utilisateur peut donc souscrire à un autre prix du compte Stripe : prix de test, prix archivé, prix moins cher. | [SubscriptionController::checkout](../app/Http/Controllers/SubscriptionController.php) | Bloquant |
+| C3 ✅ | Supprimer un compte **efface ses factures**, clients et paiements (cascade sur `user_id`), sans proposer d'export. Les pièces doivent être conservées 6 ans (ARC / Revenu Québec). | migrations `add_user_id_to_customers_and_bills`, `create_bill_payments_table`, `ProfileController::destroy` | Bloquant |
+| C4 ✅ | Le numéro de facture est l'`id` **global** de la table `bills`. La numérotation n'est pas continue pour un même utilisateur et elle dévoile le volume d'activité des autres utilisateurs. | [pdf/bill.blade.php](../resources/views/pdf/bill.blade.php), [BillPdfService](../app/Services/BillPdfService.php) | Élevée |
+| C5 ✅ | Les webhooks de déploiement sont des **GET** avec le jeton dans l'URL : il apparaît dans les journaux d'accès. La comparaison utilise `!==` au lieu de `hash_equals`, et le workflow les appelle avec `curl -k`, qui ne vérifie pas le certificat. | [OvhController](../app/Http/Controllers/OvhController.php), [deploy.yml](../.github/workflows/deploy.yml) | Élevée |
+| C6 ✅ | Pas de double authentification, alors que les comptes contiennent des factures, des données clients et des clés Stripe. | — | Élevée |
 | C7 | Le prix de l'abonnement est encaissé sans TPS/TVQ (pas de Stripe Tax ni de `tax_rates`). | `SubscriptionController::checkout` | Selon le revenu (seuil de 30 000 $) |
 | C8 | Seules la TPS et la TVQ sont calculées sur les factures des utilisateurs. Pas de TVH, pas de TPS seule hors Québec, pas de détaxation hors Canada. | `bills.tps`, `bills.tvq` | Élevée hors Québec |
 | C9 | Pas de note de crédit : une facture émise ne se modifie pas, mais on ne peut pas non plus l'annuler ou la corriger proprement. | — | Élevée |
@@ -43,6 +43,15 @@ Points déjà en place :
 ---
 
 ## 2. Phase 1 — Sécurité et intégrité (bloquant, avant toute commercialisation)
+
+> **Fait le 2026-12-24** (C1 à C6). Restent des actions hors code :
+> - changer `MIGRATION_WEBHOOK_TOKEN` dans les secrets GitHub (l'ancien a pu être journalisé) ;
+> - sauvegarder `APP_KEY` à part : sans elle, les clés Stripe chiffrées sont illisibles ;
+> - activer la double authentification sur le compte admin (l'administration la réclame désormais) ;
+> - faire valider par un juriste la conservation de 6 ans après suppression (D5).
+> Choix retenus : D1 = TOTP natif (`App\Support\Totp`, sans QR code : clé à saisir et lien `otpauth://`) ;
+> D4 = préfixe libre + compteur réglables dans Paramètres › Facturation › Factures ; D5 = conservation par le SaaS
+> (suppression douce, purge planifiée `accounts:purge-deleted`).
 
 ### 1.1 Chiffrer les clés Stripe des utilisateurs (C1)
 - Ajouter le cast `'payment_stripe_secret_key' => 'encrypted'` dans `User::casts()`.

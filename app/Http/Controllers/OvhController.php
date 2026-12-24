@@ -23,17 +23,26 @@ class OvhController extends Controller
     }
 
     /**
+     * Jeton transmis dans l'en-tête X-Deploy-Token (jamais dans l'URL, qui finit dans les journaux),
+     * comparé en temps constant.
+     */
+    private function authorizeDeploy(Request $request): void
+    {
+        $expected = (string) config('services.migration_webhook_token');
+        $token = (string) $request->header('X-Deploy-Token', '');
+
+        if ($expected === '' || $token === '' || !hash_equals($expected, $token)) {
+            abort(403, 'Unauthorized');
+        }
+    }
+
+    /**
      *
      * @param Request $request
      */
     public function runMigrations(Request $request)
     {
-        // Protection par token
-        $token = $request->query('token');
-
-        if (!filled(config('services.migration_webhook_token')) || $token !== config('services.migration_webhook_token')) {
-            abort(403, 'Unauthorized');
-        }
+        $this->authorizeDeploy($request);
 
         // Exécute les migrations en production (sans confirmation)
         Artisan::call('migrate', ['--force' => true]);
@@ -50,12 +59,7 @@ class OvhController extends Controller
      */
     public function clearCache(Request $request)
     {
-        // Protection par token
-        $token = $request->query('token');
-
-        if (!filled(config('services.migration_webhook_token')) || $token !== config('services.migration_webhook_token')) {
-            abort(403, 'Unauthorized');
-        }
+        $this->authorizeDeploy($request);
 
         Artisan::call('cache:clear');
         Artisan::call('config:clear');
@@ -74,12 +78,7 @@ class OvhController extends Controller
      */
     public function storageLink(Request $request)
     {
-        // Protection par token
-        $token = $request->query('token');
-
-        if (!filled(config('services.migration_webhook_token')) || $token !== config('services.migration_webhook_token')) {
-            abort(403, 'Unauthorized');
-        }
+        $this->authorizeDeploy($request);
 
         Artisan::call('storage:link');
         return response()->json([

@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { useForm } from '@inertiajs/vue3';
-import { watch } from 'vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useForm } from '@inertiajs/vue3';
+import { watch } from 'vue';
 
 import { trans as t } from '@/composables/useTrans';
 const props = defineProps<{
     open: boolean;
-    bill: { id: number; total: string; amount_paid: number; amount_due: number } | null;
+    bill: { id: number; number?: string | null; total: string; amount_paid: number; amount_due: number } | null;
 }>();
 
 const emit = defineEmits<{ (e: 'update:open', value: boolean): void }>();
@@ -70,9 +70,15 @@ const methods = [
         <DialogContent>
             <form class="space-y-5" @submit.prevent="submit">
                 <DialogHeader>
-                    <DialogTitle>{{ $t('Enregistrer un paiement — Facture #:id', { id: bill?.id }) }}</DialogTitle>
+                    <DialogTitle>{{ $t('Enregistrer un paiement — Facture #:id', { id: bill?.number ?? bill?.id }) }}</DialogTitle>
                     <DialogDescription v-if="bill">
-                        {{ $t('Total : :total $ · Déjà reçu : :amount_paid $ · Reste dû : :amount_due $', { total: bill.total, amount_paid: bill.amount_paid.toFixed(2), amount_due: bill.amount_due.toFixed(2) }) }}
+                        {{
+                            $t('Total : :total $ · Déjà reçu : :amount_paid $ · Reste dû : :amount_due $', {
+                                total: bill.total,
+                                amount_paid: bill.amount_paid.toFixed(2),
+                                amount_due: bill.amount_due.toFixed(2),
+                            })
+                        }}
                     </DialogDescription>
                 </DialogHeader>
 

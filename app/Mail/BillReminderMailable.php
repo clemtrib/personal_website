@@ -21,11 +21,11 @@ class BillReminderMailable extends Mailable
 
     public function build()
     {
-        return $this->subject(__('Rappel de paiement — Facture #:id', ['id' => $this->bill->id]))
+        return $this->subject(__('Rappel de paiement — Facture #:id', ['id' => $this->bill->displayNumber()]))
             ->view('email.bill_reminder')
             ->with([
                 'name'            => $this->bill->customer_name,
-                'billId'          => $this->bill->id,
+                'billId'          => $this->bill->displayNumber(),
                 'total'           => Locales::money($this->bill->total),
                 'paymentLink'     => $this->bill->stripe_payment_link,
                 'providerName'    => $this->bill->provider_name,
@@ -40,7 +40,7 @@ class BillReminderMailable extends Mailable
 
     private function buildFilename(): string
     {
-        $str = sprintf('facture_%d_%s_%s', $this->bill->id, $this->bill->provider_name, $this->bill->customer_name);
+        $str = sprintf('facture_%s_%s_%s', $this->bill->displayNumber(), $this->bill->provider_name, $this->bill->customer_name);
         $str = str_replace(' ', '', $str);
         $str = iconv('UTF-8', 'ASCII//TRANSLIT', $str);
         return preg_replace('/[^a-zA-Z0-9_]/', '', $str);

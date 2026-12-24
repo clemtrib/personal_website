@@ -66,6 +66,15 @@ Protégé par le middleware `EnsureSubscribed` — redirige vers la page de tari
 - Page de confirmation `/pay/{hash}/confirm` accessible par le client après paiement Stripe
 - Webhook `POST /api/stripe/webhook` : marque la facture comme payée à la réception de `checkout.session.completed`
 
+## Sécurité et données des comptes
+
+- Clés Stripe des utilisateurs chiffrées (cast `encrypted`, dépend de `APP_KEY`).
+- Abonnement : le client envoie `plan=monthly|annual`, le prix Stripe est déduit côté serveur (`SubscriptionController::planPrices`).
+- Webhooks de déploiement `/deploy/*` : POST, jeton dans l'en-tête `X-Deploy-Token` (`hash_equals`), limités en débit.
+- Numéro de facture propre à chaque utilisateur (`bills.number`, unique par `user_id`), attribué sous verrou par `Bill::reserveNumber` (préfixe `users.invoice_prefix`, compteur `users.invoice_next_number`) ; afficher `$bill->displayNumber()`, jamais l'`id`.
+- Export complet du compte (`App\Services\AccountExporter`, ZIP) ; suppression douce (`User::closeAccount`, identifiants effacés), pièces conservées `User::RETENTION_YEARS` ans puis purgées par `accounts:purge-deleted` (planifiée).
+- Double authentification TOTP native (`App\Support\Totp`, `TwoFactorChallengeController`, `Settings\TwoFactorController`) ; obligatoire pour l'administration (`EnsureAdmin`).
+
 ## Multi-tenancy
 
 Toutes les données métier (clients, factures, projets) sont scopées par `user_id`. Chaque utilisateur ne voit et ne peut modifier que ses propres données. Les contrôleurs utilisent `abort_if($model->user_id !== auth()->id(), 403)` pour les mutations.

@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\ProfileReportController;
 use App\Http\Controllers\Settings\PasswordController;
 use App\Http\Controllers\Settings\ProfileController;
+use App\Http\Controllers\Settings\TwoFactorController;
 use App\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -19,6 +20,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('settings/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('settings/profile/export', [ProfileController::class, 'export'])->middleware('throttle:3,10')->name('profile.export');
 
     Route::get('settings/billing', [ProfileController::class, 'editBilling'])->name('billing.edit');
     Route::patch('settings/billing', [ProfileController::class, 'updateBilling'])->name('billing.update');
@@ -35,6 +37,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('settings/password', [PasswordController::class, 'edit'])->name('password.edit');
     Route::put('settings/password', [PasswordController::class, 'update'])->name('password.update');
+
+    // Double authentification (TOTP)
+    Route::get('settings/two-factor', [TwoFactorController::class, 'show'])->name('two-factor.show');
+    Route::post('settings/two-factor', [TwoFactorController::class, 'enable'])->name('two-factor.enable');
+    Route::middleware('throttle:10,1')->group(function () {
+        Route::post('settings/two-factor/confirm', [TwoFactorController::class, 'confirm'])->name('two-factor.confirm');
+        Route::post('settings/two-factor/recovery-codes', [TwoFactorController::class, 'regenerateCodes'])->name('two-factor.recovery-codes');
+        Route::delete('settings/two-factor', [TwoFactorController::class, 'disable'])->name('two-factor.disable');
+    });
 
     Route::get('settings/appearance', function () {
         return Inertia::render('settings/Appearance');

@@ -18,7 +18,7 @@ class BillPaidNotification extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: __('✅ Facture #:id payée — :customer', ['id' => $this->bill->id, 'customer' => $this->bill->customer_name]),
+            subject: __('✅ Facture #:id payée — :customer', ['id' => $this->bill->displayNumber(), 'customer' => $this->bill->customer_name]),
         );
     }
 

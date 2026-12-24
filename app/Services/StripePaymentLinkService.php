@@ -34,8 +34,8 @@ class StripePaymentLinkService
                         'currency'     => 'cad',
                         'product_data' => [
                             'name' => $kind === self::KIND_BALANCE
-                                ? "Facture #{$bill->id} — solde restant"
-                                : "Facture #{$bill->id}",
+                                ? "Facture #{$bill->displayNumber()} — solde restant"
+                                : "Facture #{$bill->displayNumber()}",
                         ],
                         'unit_amount'  => (int) round($amount * 100),
                     ],

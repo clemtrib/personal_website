@@ -34,6 +34,7 @@ const props = defineProps<{
     bills: {
         data: Array<{
             id: number;
+            number: string | null;
             customer_name: string;
             start_date: string;
             end_date: string;
@@ -257,10 +258,10 @@ function formatPaymentDate(date: string): string {
                 </select>
 
                 <input
-                    type="number"
+                    type="text"
                     v-model="idFilter"
                     @input="debouncedApply"
-                    :placeholder="$t('ID Facture')"
+                    :placeholder="$t('N° de facture')"
                     class="rounded-lg border border-gray-300 p-2 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                 />
 
@@ -351,7 +352,7 @@ function formatPaymentDate(date: string): string {
                                 </TooltipProvider>
                             </div>
                             <h3 class="mb-2 text-2xl">
-                                {{ $t('Facture #:id - :customer_name', { id: bill.id, customer_name: bill.customer_name }) }}
+                                {{ $t('Facture #:id - :customer_name', { id: bill.number ?? bill.id, customer_name: bill.customer_name }) }}
                             </h3>
                             <p class="mb-3">
                                 {{ $t('Total : :total $', { total: bill.total }) }}

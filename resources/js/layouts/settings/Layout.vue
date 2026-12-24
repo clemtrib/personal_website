@@ -16,6 +16,10 @@ const sidebarNavItems: NavItem[] = [
         href: '/settings/password',
     },
     {
+        title: t('Double authentification'),
+        href: '/settings/two-factor',
+    },
+    {
         title: t('Apparence'),
         href: '/settings/appearance',
     },

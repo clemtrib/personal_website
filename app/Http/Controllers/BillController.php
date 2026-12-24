@@ -47,8 +47,9 @@ class BillController extends Controller
             ->when($request->customer, function ($query, $customer) {
                 $query->where('customer_id', $customer);
             })
+            // Filtre par numéro de facture (numérotation propre à l'utilisateur)
             ->when($request->id, function ($query, $id) {
-                $query->where('id', $id);
+                $query->where('number', ltrim(trim((string) $id), '#'));
             })
             ->when($request->start_date && $request->end_date, function ($query) use ($request) {
                 // Groupé : sans parenthèses, le OR annulerait le filtre user_id (factures des autres comptes)
@@ -391,7 +392,7 @@ class BillController extends Controller
             ->where('user_id', auth()->id())
             ->where('is_cancelled', 0)
             ->whereYear('created_at', $year)
-            ->select(['id', 'customer_name', 'customer_company', 'subtotal', 'tps', 'tvq', 'total', 'is_paid', 'payment_status', 'created_at'])
+            ->select(['id', 'number', 'customer_name', 'customer_company', 'subtotal', 'tps', 'tvq', 'total', 'is_paid', 'payment_status', 'created_at'])
             ->withSum('payments', 'amount')
             ->get();
 
@@ -403,11 +404,11 @@ class BillController extends Controller
         $callback = function () use ($bills) {
             $file = fopen('php://output', 'w');
 
-            fputcsv($file, ['id', 'date', 'customer_name', 'customer_company', 'subtotal', 'tps', 'tvq', 'total', 'statut_paiement', 'montant_recu']);
+            fputcsv($file, ['numero', 'date', 'customer_name', 'customer_company', 'subtotal', 'tps', 'tvq', 'total', 'statut_paiement', 'montant_recu']);
 
             foreach ($bills as $bill) {
                 fputcsv($file, [
-                    $bill->id,
+                    $bill->displayNumber(),
                     $bill->created_at->format('Y-m-d'),
                     $bill->customer_name,
                     $bill->customer_company,

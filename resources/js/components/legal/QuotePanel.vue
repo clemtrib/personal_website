@@ -33,7 +33,7 @@ function convert() {
         <p v-if="!hasCustomer" class="mt-1 text-xs text-amber-700 dark:text-amber-400">{{ $t('Aucun client associé à la soumission.') }}</p>
         <ul v-if="bills.length" class="mt-3 grid gap-1 border-t pt-3">
             <li v-for="b in bills" :key="b.id" class="flex items-center gap-2 text-xs">
-                <a :href="route('bills', { id: b.id })" class="font-mono hover:underline">{{ b.number }}</a>
+                <a :href="route('bills', { id: b.number.replace(/^#/, '') })" class="font-mono hover:underline">{{ b.number }}</a>
                 <span class="text-muted-foreground">{{ formatDate(b.date) }}</span>
                 <span v-if="!b.is_send" class="text-muted-foreground">· {{ $t('non envoyée') }}</span>
                 <span class="ml-auto font-medium">{{ formatMoney(b.total) }}</span>

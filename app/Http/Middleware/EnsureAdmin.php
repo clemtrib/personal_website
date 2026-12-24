@@ -14,6 +14,11 @@ class EnsureAdmin
             abort(403);
         }
 
+        // Double authentification obligatoire pour les comptes administrateur
+        if (! $request->user()->hasTwoFactorEnabled()) {
+            return to_route('two-factor.show')->with('flash.failure_message', __('Activez la double authentification pour accéder à l\'administration.'));
+        }
+
         return $next($request);
     }
 }

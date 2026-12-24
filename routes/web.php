@@ -134,11 +134,11 @@ Route::prefix('api/spa')->group(function () {
 /* OVH: gestion des images */
 Route::get('uploads-ovh/{filename}', [OvhController::class, 'getFile']);
 
-/* OVH: déploiement */
-Route::prefix('deploy')->group(function () {
-    Route::get('/run-migrations', [OvhController::class, 'runMigrations']);
-    Route::get('/clear-cache', [OvhController::class, 'clearCache']);
-    Route::get('/storage-link', [OvhController::class, 'storageLink']);
+/* OVH: déploiement — POST + en-tête X-Deploy-Token (voir deploy.yml), sans CSRF, limité à 10 appels/min */
+Route::prefix('deploy')->middleware('throttle:10,1')->group(function () {
+    Route::post('/run-migrations', [OvhController::class, 'runMigrations']);
+    Route::post('/clear-cache', [OvhController::class, 'clearCache']);
+    Route::post('/storage-link', [OvhController::class, 'storageLink']);
 });
 
 /* Page publique de confirmation de paiement */

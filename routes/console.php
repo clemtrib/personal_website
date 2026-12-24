@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('trial:reminders')->dailyAt('09:00');
 Schedule::command('bills:send-reminders')->dailyAt('08:00');
+Schedule::command('accounts:purge-deleted')->dailyAt('03:00');

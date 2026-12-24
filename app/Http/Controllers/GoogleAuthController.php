@@ -146,6 +146,10 @@ class GoogleAuthController extends Controller
             event(new Registered($user));
         }
 
+        if ($user->hasTwoFactorEnabled()) {
+            return \App\Http\Controllers\Auth\TwoFactorChallengeController::begin($request, $user, false);
+        }
+
         Auth::login($user);
 
         return to_route('dashboard');

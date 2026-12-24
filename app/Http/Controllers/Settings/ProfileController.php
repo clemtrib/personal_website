@@ -69,6 +69,9 @@ class ProfileController extends Controller
             'billing_product_name'          => $user->billing_product_name,
             'billing_person_name'           => $user->billing_person_name,
             'billing_payment_instructions'  => $user->billing_payment_instructions,
+            'invoice_prefix'                => $user->invoice_prefix,
+            // Sans compteur enregistré : suite des factures existantes (dont le numéro est l'ancien id)
+            'invoice_next_number'           => $user->invoice_next_number ?: ((int) \App\Models\Bill::where('user_id', $user->id)->max('id') + 1),
             'reminder_delay_1'              => $user->reminder_delay_1,
             'reminder_delay_2'              => $user->reminder_delay_2,
             'reminder_message_fr'           => $user->reminder_message_fr,
@@ -97,6 +100,8 @@ class ProfileController extends Controller
             'billing_product_name' => ['nullable', 'string', 'max:255'],
             'billing_person_name' => ['nullable', 'string', 'max:255'],
             'billing_payment_instructions' => ['nullable', 'string'],
+            'invoice_prefix'               => ['nullable', 'string', 'max:20', 'regex:/^[A-Za-z0-9\-_\/]+$/'],
+            'invoice_next_number'          => ['nullable', 'integer', 'min:1', 'max:99999999'],
             'reminder_delay_1'             => ['nullable', 'integer', 'min:1'],
             'reminder_delay_2'             => ['nullable', 'integer', 'min:1'],
             'reminder_message_fr'          => ['nullable', 'string'],
@@ -105,7 +110,12 @@ class ProfileController extends Controller
             'no_tps.regex' => __('Le numéro de TPS doit être au format 123456789RT0001.'),
             'no_tvq.regex' => __('Le numéro de TVQ doit être au format 1234567890TQ0001.'),
             'neq.regex' => __('Le NEQ doit comporter 10 chiffres.'),
+            'invoice_prefix.regex' => __('Le préfixe ne peut contenir que des lettres, des chiffres et les caractères - _ /.'),
         ]);
+
+        if (! isset($validated['invoice_next_number'])) {
+            unset($validated['invoice_next_number']); // compteur inchangé
+        }
 
         $request->user()->fill($validated)->save();
 
@@ -346,6 +356,17 @@ class ProfileController extends Controller
     }
 
     /**
+     * Export complet du compte (ZIP) : factures et documents PDF, CSV, profil.
+     */
+    public function export(Request $request, \App\Services\AccountExporter $exporter)
+    {
+        $path = $exporter->build($request->user());
+
+        return response()->download($path, 'export-compte-'.now()->format('Y-m-d').'.zip', ['Content-Type' => 'application/zip'])
+            ->deleteFileAfterSend();
+    }
+
+    /**
      * Delete the user's profile.
      */
     public function destroy(Request $request): RedirectResponse
@@ -356,16 +377,10 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
-        // Annuler l'abonnement Stripe immédiatement
-        try {
-            $user->subscription('default')?->cancelNow();
-        } catch (\Exception) {
-            // Non bloquant
-        }
-
         Auth::logout();
 
-        $user->delete();
+        // Suppression douce : pièces comptables conservées (User::RETENTION_YEARS), identifiants effacés
+        $user->closeAccount();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

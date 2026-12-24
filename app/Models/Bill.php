@@ -28,7 +28,41 @@ class Bill extends Model
                     : null;
                 $bill->locale = app(Locales::class)->communicationCode($customerLanguage);
             }
+
+            if (!$bill->number && $bill->user_id) {
+                $bill->number = static::reserveNumber((int) $bill->user_id);
+            }
         });
+    }
+
+    /**
+     * Réserve le prochain numéro de facture de l'utilisateur (préfixe + compteur).
+     * Le compteur est incrémenté sous verrou : deux créations simultanées n'obtiennent jamais le même numéro.
+     * Sans compteur (comptes antérieurs à la numérotation), la suite reprend après les factures existantes,
+     * dont le numéro est leur ancien id.
+     */
+    public static function reserveNumber(int $userId): string
+    {
+        return DB::transaction(function () use ($userId) {
+            $user = User::whereKey($userId)->lockForUpdate()->first(['id', 'invoice_prefix', 'invoice_next_number']);
+            $prefix = (string) ($user?->invoice_prefix ?? '');
+            $next = (int) ($user?->invoice_next_number ?: ((int) static::where('user_id', $userId)->max('id') + 1));
+
+            // Un préfixe ou un compteur modifié ne doit jamais redonner un numéro déjà attribué
+            while (static::where('user_id', $userId)->where('number', $prefix.$next)->exists()) {
+                $next++;
+            }
+
+            User::whereKey($userId)->update(['invoice_next_number' => $next + 1]);
+
+            return $prefix.$next;
+        });
+    }
+
+    /** Numéro affiché (PDF, courriels, liste) ; repli sur l'id pour une facture sans numéro. */
+    public function displayNumber(): string
+    {
+        return (string) ($this->number ?: $this->id);
     }
 
     /**

@@ -39,7 +39,12 @@ class UserFactory extends Factory
 
     public function admin(): static
     {
-        return $this->state(fn () => ['is_admin' => true]);
+        // Double authentification obligatoire pour l'administration (EnsureAdmin)
+        return $this->state(fn () => [
+            'is_admin' => true,
+            'two_factor_secret' => \App\Support\Totp::generateSecret(),
+            'two_factor_confirmed_at' => now(),
+        ]);
     }
 
     public function onTrial(): static

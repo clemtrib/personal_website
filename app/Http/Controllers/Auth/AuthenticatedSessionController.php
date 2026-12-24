@@ -36,6 +36,11 @@ class AuthenticatedSessionController extends Controller
 
         $request->authenticate();
 
+        // Compte protégé : la session n'est ouverte qu'après le code de double authentification
+        if ($request->user()->hasTwoFactorEnabled()) {
+            return TwoFactorChallengeController::begin($request, $request->user(), $request->boolean('remember'));
+        }
+
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard', absolute: false));

@@ -35,6 +35,8 @@ interface Props {
     billing_logo_url?: string | null;
     billing_product_name?: string | null;
     billing_payment_instructions?: string | null;
+    invoice_prefix?: string | null;
+    invoice_next_number: number;
     reminder_delay_1?: number | null;
     reminder_delay_2?: number | null;
     reminder_message_fr?: string | null;
@@ -61,6 +63,8 @@ const form = useForm({
     billing_website: props.billing_website ?? '',
     billing_product_name: props.billing_product_name ?? '',
     billing_payment_instructions: props.billing_payment_instructions ?? '',
+    invoice_prefix: props.invoice_prefix ?? '',
+    invoice_next_number: props.invoice_next_number,
     reminder_delay_1: props.reminder_delay_1 ?? null,
     reminder_delay_2: props.reminder_delay_2 ?? null,
     reminder_message_fr: props.reminder_message_fr ?? '',
@@ -78,7 +82,8 @@ const panels = computed<SettingsTab[]>(() => [
         icon: Building2,
         fields: [
             'billing_person_name',
-            'billing_name', 'neq',
+            'billing_name',
+            'neq',
             'billing_address_line_1',
             'billing_address_line_2',
             'billing_city',
@@ -90,7 +95,12 @@ const panels = computed<SettingsTab[]>(() => [
         ],
     },
     { key: 'taxes', label: t('Taxes'), icon: Percent, fields: ['no_tps', 'no_tvq'] },
-    { key: 'invoices', label: t('Factures'), icon: FileText, fields: ['billing_product_name', 'billing_payment_instructions'] },
+    {
+        key: 'invoices',
+        label: t('Factures'),
+        icon: FileText,
+        fields: ['invoice_prefix', 'invoice_next_number', 'billing_product_name', 'billing_payment_instructions'],
+    },
     {
         key: 'reminders',
         label: t('Relances'),
@@ -185,8 +195,16 @@ function deleteLogo() {
                                 <InputError class="mt-1" :message="form.errors.billing_name" />
                             </div>
                             <div class="grid gap-2">
-                                <Label for="neq">{{ $t('NEQ (numéro d\'entreprise du Québec)') }}</Label>
-                                <Input id="neq" class="mt-1 block w-full" v-model="form.neq" inputmode="numeric" maxlength="10" placeholder="1234567890" autocomplete="off" />
+                                <Label for="neq">{{ $t("NEQ (numéro d'entreprise du Québec)") }}</Label>
+                                <Input
+                                    id="neq"
+                                    class="mt-1 block w-full"
+                                    v-model="form.neq"
+                                    inputmode="numeric"
+                                    maxlength="10"
+                                    placeholder="1234567890"
+                                    autocomplete="off"
+                                />
                                 <p class="text-xs text-muted-foreground">{{ $t('Facultatif ; apparaît dans vos contrats.') }}</p>
                                 <InputError class="mt-1" :message="form.errors.neq" />
                             </div>
@@ -344,6 +362,43 @@ function deleteLogo() {
                 </section>
 
                 <section v-show="activePanel === 'invoices'" role="tabpanel" class="space-y-6">
+                    <!-- Numérotation -->
+                    <div>
+                        <p class="mb-1 text-sm font-medium">{{ $t('Numérotation des factures') }}</p>
+                        <p class="mb-4 text-xs text-muted-foreground">
+                            {{ $t('Vos factures suivent leur propre suite, sans trou ni doublon. Les factures déjà émises gardent leur numéro.') }}
+                        </p>
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div class="grid gap-2">
+                                <Label for="invoice_prefix">{{ $t('Préfixe') }}</Label>
+                                <Input
+                                    id="invoice_prefix"
+                                    class="mt-1 block w-full"
+                                    v-model="form.invoice_prefix"
+                                    maxlength="20"
+                                    placeholder="2027-"
+                                    autocomplete="off"
+                                />
+                                <InputError class="mt-1" :message="form.errors.invoice_prefix" />
+                            </div>
+                            <div class="grid gap-2">
+                                <Label for="invoice_next_number">{{ $t('Prochain numéro') }}</Label>
+                                <Input
+                                    id="invoice_next_number"
+                                    type="number"
+                                    min="1"
+                                    class="mt-1 block w-full"
+                                    v-model="form.invoice_next_number"
+                                    autocomplete="off"
+                                />
+                                <InputError class="mt-1" :message="form.errors.invoice_next_number" />
+                            </div>
+                        </div>
+                        <p class="mt-2 text-xs text-muted-foreground">
+                            {{ $t('Prochaine facture : :number', { number: `${form.invoice_prefix ?? ''}${form.invoice_next_number ?? ''}` }) }}
+                        </p>
+                    </div>
+
                     <div class="grid gap-2">
                         <Label for="billing_product_name">{{ $t('Libellé produit par défaut') }}</Label>
                         <Input

@@ -236,12 +236,12 @@ class ContractController extends Controller
             'customerBills' => $contract->type === Contract::TYPE_CONTRACT && $contract->customer_id
                 ? Bill::where('user_id', $user->id)->where('customer_id', $contract->customer_id)->where('is_cancelled', false)
                     ->orderByDesc('id')->limit(100)->get(['id', 'created_at', 'total', 'is_send', 'is_paid'])
-                    ->map(fn (Bill $b) => ['id' => $b->id, 'number' => '#'.$b->id, 'date' => $b->created_at->toDateString(), 'total' => round((float) $b->total, 2), 'is_send' => (bool) $b->is_send, 'is_paid' => (bool) $b->is_paid])
+                    ->map(fn (Bill $b) => ['id' => $b->id, 'number' => '#'.$b->displayNumber(), 'date' => $b->created_at->toDateString(), 'total' => round((float) $b->total, 2), 'is_send' => (bool) $b->is_send, 'is_paid' => (bool) $b->is_paid])
                 : [],
             'linkedBillIds' => $contract->linkedBills()->pluck('bills.id'),
             // Soumission : factures générées à partir de la soumission
             'quoteBills' => $contract->isQuote()
-                ? $contract->linkedBills()->get(['bills.id', 'bills.created_at', 'bills.total', 'bills.is_send'])->map(fn (Bill $b) => ['id' => $b->id, 'number' => '#'.$b->id, 'date' => $b->created_at->toDateString(), 'total' => round((float) $b->total, 2), 'is_send' => (bool) $b->is_send])
+                ? $contract->linkedBills()->get(['bills.id', 'bills.number', 'bills.created_at', 'bills.total', 'bills.is_send'])->map(fn (Bill $b) => ['id' => $b->id, 'number' => '#'.$b->displayNumber(), 'date' => $b->created_at->toDateString(), 'total' => round((float) $b->total, 2), 'is_send' => (bool) $b->is_send])
                 : [],
             // Contrat : état de la signature électronique et historique des envois
             'signing' => ! $contract->isSignable() ? null : [

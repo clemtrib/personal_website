@@ -24,11 +24,11 @@ class BillBalanceMailable extends Mailable
 
     public function build()
     {
-        return $this->subject(__('Solde restant — Facture #:id', ['id' => $this->bill->id]))
+        return $this->subject(__('Solde restant — Facture #:id', ['id' => $this->bill->displayNumber()]))
             ->view('email.bill_balance')
             ->with([
                 'name'         => $this->bill->customer_name,
-                'billId'       => $this->bill->id,
+                'billId'       => $this->bill->displayNumber(),
                 'total'        => Locales::money($this->bill->total),
                 'paidAmount'   => Locales::money($this->amountPaid),
                 'balance'      => Locales::money($this->bill->stripe_balance_amount),
@@ -43,7 +43,7 @@ class BillBalanceMailable extends Mailable
 
     private function buildFilename(): string
     {
-        $str = sprintf('facture_%d_%s_%s', $this->bill->id, $this->bill->provider_name, $this->bill->customer_name);
+        $str = sprintf('facture_%s_%s_%s', $this->bill->displayNumber(), $this->bill->provider_name, $this->bill->customer_name);
         $str = str_replace(' ', '', $str);
         $str = iconv('UTF-8', 'ASCII//TRANSLIT', $str);
         return preg_replace('/[^a-zA-Z0-9_]/', '', $str);

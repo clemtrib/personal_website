@@ -30,7 +30,7 @@ use Illuminate\Support\Str;
  */
 class ContractSigning
 {
-    private const DISK = 'local';
+    public const DISK = 'local';
 
     public function __construct(private Locales $locales) {}
 

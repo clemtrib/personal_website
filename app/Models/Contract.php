@@ -259,7 +259,7 @@ class Contract extends Model
             ->get()
             ->map(fn (Bill $bill) => [
                 'id'      => $bill->id,
-                'number'  => '#'.$bill->id,
+                'number'  => '#'.$bill->displayNumber(),
                 'date'    => $bill->created_at->toDateString(),
                 'sent_at' => $bill->sent_at?->toDateString(),
                 'total'   => round((float) $bill->total, 2),

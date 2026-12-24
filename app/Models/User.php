@@ -7,6 +7,8 @@ use App\Services\Locales;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Mail;
@@ -16,7 +18,10 @@ use Laravel\Cashier\Billable;
 class User extends Authenticatable implements MustVerifyEmail, HasLocalePreference
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, Billable;
+    use HasFactory, Notifiable, Billable, SoftDeletes;
+
+    /** Durée de conservation des pièces comptables d'un compte supprimé (ARC / Revenu Québec : 6 ans) */
+    public const RETENTION_YEARS = 6;
 
     /**
      * The attributes that are mass assignable.
@@ -53,6 +58,8 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         'billing_product_name',
         'billing_person_name',
         'billing_payment_instructions',
+        'invoice_prefix',
+        'invoice_next_number',
         'onboarding_completed_at',
         'payment_stripe_secret_key',
         'profile_formation',
@@ -84,6 +91,9 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         'password',
         'remember_token',
         'payment_stripe_secret_key',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
+        'two_factor_last_step',
     ];
 
     /**
@@ -98,12 +108,103 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
             'onboarding_completed_at' => 'datetime',
             'trial_ends_at' => 'datetime',
             'password' => 'hashed',
+            // Chiffrée avec APP_KEY : perdre APP_KEY rend les clés illisibles (rotation : APP_PREVIOUS_KEYS)
+            'payment_stripe_secret_key' => 'encrypted',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'encrypted:array',
+            'two_factor_confirmed_at' => 'datetime',
             'is_admin' => 'boolean',
             'profile_visible' => 'boolean',
             'show_on_map' => 'boolean',
             'latitude' => 'float',
             'longitude' => 'float',
         ];
+    }
+
+    /**
+     * Ferme le compte : abonnement annulé, identifiants et profil public effacés, puis suppression douce.
+     * Les factures, paiements et clients restent en base pour la durée de conservation légale,
+     * puis `accounts:purge-deleted` supprime définitivement le compte et ses données.
+     */
+    public function closeAccount(): void
+    {
+        try {
+            $this->subscription('default')?->cancelNow();
+        } catch (\Throwable) {
+            // Non bloquant : l'accès est coupé de toute façon
+        }
+
+        $this->forceFill([
+            'email'                     => 'supprime-'.$this->id.'-'.Str::lower(Str::random(8)).'@deleted.invalid',
+            'password'                  => Str::random(64),
+            'remember_token'            => null,
+            'google_id'                 => null,
+            'payment_stripe_secret_key' => null,
+            'slug'                      => null,
+            'profile_visible'           => false,
+            'show_on_map'               => false,
+            'public_email'              => null,
+            'public_phone'              => null,
+        ])->save();
+
+        $this->delete();
+    }
+
+    public function hasTwoFactorEnabled(): bool
+    {
+        return $this->two_factor_confirmed_at !== null && filled($this->two_factor_secret);
+    }
+
+    /** Vérifie un code TOTP (rejeu refusé) et mémorise le pas utilisé. */
+    public function verifyTwoFactorCode(string $code): bool
+    {
+        if (! filled($this->two_factor_secret)) {
+            return false;
+        }
+
+        $step = \App\Support\Totp::verify($this->two_factor_secret, $code, $this->two_factor_last_step);
+        if ($step === null) {
+            return false;
+        }
+
+        $this->forceFill(['two_factor_last_step' => $step])->save();
+
+        return true;
+    }
+
+    /** Génère de nouveaux codes de récupération ; seuls leurs hachés sont conservés. Retourne les codes en clair. */
+    public function regenerateRecoveryCodes(): array
+    {
+        $codes = collect(range(1, 8))->map(fn () => Str::lower(Str::random(5).'-'.Str::random(5)))->all();
+        $this->forceFill(['two_factor_recovery_codes' => array_map(fn ($c) => hash('sha256', $c), $codes)])->save();
+
+        return $codes;
+    }
+
+    /** Consomme un code de récupération (usage unique). */
+    public function useRecoveryCode(string $code): bool
+    {
+        $hash = hash('sha256', Str::lower(trim($code)));
+        $codes = $this->two_factor_recovery_codes ?? [];
+        $index = array_search($hash, $codes, true);
+        if ($index === false) {
+            return false;
+        }
+
+        unset($codes[$index]);
+        $this->forceFill(['two_factor_recovery_codes' => array_values($codes)])->save();
+
+        return true;
+    }
+
+    public function disableTwoFactor(): void
+    {
+        $this->forceFill([
+            'two_factor_secret' => null,
+            'two_factor_recovery_codes' => null,
+            'two_factor_confirmed_at' => null,
+            'two_factor_last_step' => null,
+        ])->save();
     }
 
     public function isAdmin(): bool

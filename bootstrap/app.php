@@ -34,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         $middleware->validateCsrfTokens(except: [
             'api/stripe/*',
+            'deploy/*',
         ]);
         $middleware->alias([
             'subscribed' => \App\Http\Middleware\EnsureSubscribed::class,

@@ -35,16 +35,16 @@ class BillMailable extends Mailable
      */
     public function build()
     {
-        return $this->subject(__('Votre facture #:id', ['id' => $this->bill->id]))
+        return $this->subject(__('Votre facture #:id', ['id' => $this->bill->displayNumber()]))
             ->view('email.bill')->with([
                 'name'         => $this->bill->customer_name,
-                'billId'       => $this->bill->id,
+                'billId'       => $this->bill->displayNumber(),
                 'total'        => Locales::money($this->bill->total),
                 'paymentLink'  => $this->bill->stripe_payment_link,
                 'providerName' => $this->bill->provider_name,
             ])
             ->attach($this->pdfPath, [
-                'as' =>  htmlspecialchars($this->str_ascii(sprintf('facture_%d_%s_%s', $this->bill->id, $this->bill->provider_name, $this->bill->customer_name))) . '.pdf',
+                'as' =>  htmlspecialchars($this->str_ascii(sprintf('facture_%s_%s_%s', $this->bill->displayNumber(), $this->bill->provider_name, $this->bill->customer_name))) . '.pdf',
                 'mime' => 'application/pdf',
             ]);
     }

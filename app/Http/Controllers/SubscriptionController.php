@@ -40,7 +40,7 @@ class SubscriptionController extends Controller
                     'name' => 'Starter',
                     'interval' => 'month',
                     'price' => 9,
-                    'price_id' => config('services.stripe.price_monthly'),
+                    'key' => 'monthly',
                     'features' => [
                         'Gestion clients illimitée',
                         'Facturation avec export PDF',
@@ -54,7 +54,7 @@ class SubscriptionController extends Controller
                     'name' => 'Starter',
                     'interval' => 'year',
                     'price' => 90,
-                    'price_id' => config('services.stripe.price_annual'),
+                    'key' => 'annual',
                     'features' => [
                         'Gestion clients illimitée',
                         'Facturation avec export PDF',
@@ -73,19 +73,30 @@ class SubscriptionController extends Controller
      */
     public function checkout(Request $request)
     {
-        $request->validate([
-            'price_id' => 'required|string',
+        // Le prix est déduit côté serveur : un price_id envoyé par le client n'est jamais utilisé
+        $prices = self::planPrices();
+        $validated = $request->validate([
+            'plan' => ['required', 'string', \Illuminate\Validation\Rule::in(array_keys(array_filter($prices)))],
         ]);
 
         $user = $request->user();
 
-        $checkout = $user->newSubscription('default', $request->price_id)
+        $checkout = $user->newSubscription('default', $prices[$validated['plan']])
             ->checkout([
                 'success_url' => route('subscription.success') . '?session_id={CHECKOUT_SESSION_ID}',
                 'cancel_url' => route('subscription.pricing'),
             ]);
 
         return Inertia::location($checkout->url);
+    }
+
+    /** Plans proposés → prix Stripe (configuration serveur). */
+    public static function planPrices(): array
+    {
+        return [
+            'monthly' => config('services.stripe.price_monthly'),
+            'annual'  => config('services.stripe.price_annual'),
+        ];
     }
 
     /**
@@ -186,13 +197,11 @@ class SubscriptionController extends Controller
                     'key'      => 'monthly',
                     'label'    => 'Starter mensuel',
                     'price'    => '9 $/mois',
-                    'price_id' => $monthlyPriceId,
                 ],
                 [
                     'key'      => 'annual',
                     'label'    => 'Starter annuel',
                     'price'    => '90 $/an',
-                    'price_id' => $annualPriceId,
                 ],
             ],
         ]);

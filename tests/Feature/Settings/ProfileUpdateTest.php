@@ -76,7 +76,9 @@ class ProfileUpdateTest extends TestCase
             ->assertRedirect('/');
 
         $this->assertGuest();
-        $this->assertNull($user->fresh());
+        // Suppression douce : compte fermé, identifiants effacés, pièces comptables conservées
+        $this->assertSoftDeleted($user);
+        $this->assertStringEndsWith('@deleted.invalid', User::withTrashed()->find($user->id)->email);
     }
 
     public function test_correct_password_must_be_provided_to_delete_account()

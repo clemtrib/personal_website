@@ -52,6 +52,7 @@ class BillPaymentController extends Controller
         return Inertia::render('Bills/PaymentConfirm', [
             'bill' => [
                 'id'            => $bill->id,
+                'number'        => $bill->displayNumber(),
                 'customer_name' => $bill->customer_name,
                 'total'         => $bill->total,
                 'is_paid'       => $bill->is_paid,

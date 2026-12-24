@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 <head>
     <meta charset="UTF-8">
     <title>
-        facture_#{{ $bill->id }}_{{ Str::ascii(str_replace(' ', '', $bill->provider_name)) }}_{{ Str::ascii(str_replace(' ', '', $bill->customer_name)) }}
+        facture_#{{ $bill->displayNumber() }}_{{ Str::ascii(str_replace(' ', '', $bill->provider_name)) }}_{{ Str::ascii(str_replace(' ', '', $bill->customer_name)) }}
     </title>
     <style>
         body {
@@ -47,7 +47,7 @@ use Illuminate\Support\Str;
 
 <body>
     <div class="header">
-        <h2>{{ __('Facture #:id', ['id' => $bill->id]) }}</h2>
+        <h2>{{ __('Facture #:id', ['id' => $bill->displayNumber()]) }}</h2>
         <p>{{ $bill->bill_date_display }}</p>
     </div>
 
