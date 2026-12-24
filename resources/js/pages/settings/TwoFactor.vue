@@ -9,7 +9,7 @@ import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, useForm } from '@inertiajs/vue3';
 import { Copy, KeyRound, ShieldAlert, ShieldCheck } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 
 import { trans as t } from '@/composables/useTrans';
 
@@ -28,6 +28,19 @@ const confirmForm = useForm({ code: '' });
 const codesForm = useForm({ code: '' });
 const disableForm = useForm({ code: '' });
 const copied = ref(false);
+const qrSvg = ref('');
+
+// QR code de l'URI otpauth://, généré dans le navigateur (le secret ne quitte pas la page)
+watch(
+    () => props.pending?.uri,
+    async (uri) => {
+        qrSvg.value = '';
+        if (!uri) return;
+        const QRCode = await import('qrcode');
+        qrSvg.value = await QRCode.toString(uri, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });
+    },
+    { immediate: true },
+);
 
 function enable() {
     enableForm.post(route('two-factor.enable'), { preserveScroll: true });
@@ -89,8 +102,15 @@ async function copyCodes() {
                 <div class="space-y-2 text-sm">
                     <p class="font-medium">{{ $t("1. Ajoutez ce compte dans votre application d'authentification") }}</p>
                     <p class="text-muted-foreground">
-                        {{ $t('Saisissez la clé ci-dessous (type « basé sur le temps »), ou ouvrez le lien depuis votre téléphone.') }}
+                        {{ $t('Scannez ce QR code avec votre application, ou saisissez la clé ci-dessous (type « basé sur le temps »).') }}
                     </p>
+                    <div
+                        v-if="qrSvg"
+                        class="mx-auto w-48 rounded-lg bg-white p-2 [&>svg]:h-auto [&>svg]:w-full"
+                        role="img"
+                        :aria-label="$t('QR code de configuration')"
+                        v-html="qrSvg"
+                    />
                     <p class="select-all break-all rounded-md bg-muted px-3 py-2 text-center font-mono text-base tracking-wider">
                         {{ pending.secret }}
                     </p>
