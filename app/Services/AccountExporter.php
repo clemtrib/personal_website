@@ -7,6 +7,7 @@ use App\Models\BillPayment;
 use App\Models\Contract;
 use App\Models\Customer;
 use App\Models\User;
+use App\Support\Csv;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -108,17 +109,7 @@ class AccountExporter
 
     private function csv(array $header, array $rows): string
     {
-        $handle = fopen('php://temp', 'r+');
-        fwrite($handle, "\xEF\xBB\xBF"); // BOM : accents lisibles dans Excel
-        fputcsv($handle, $header);
-        foreach ($rows as $row) {
-            fputcsv($handle, array_map(fn ($v) => is_bool($v) ? (int) $v : $v, $row));
-        }
-        rewind($handle);
-        $content = stream_get_contents($handle);
-        fclose($handle);
-
-        return $content;
+        return Csv::make($header, $rows);
     }
 
     private function date(mixed $value): ?string

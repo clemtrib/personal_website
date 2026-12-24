@@ -42,7 +42,7 @@ Protégé par le middleware `EnsureSubscribed` — redirige vers la page de tari
 - Gestion des clients : créer, modifier, supprimer (scopé par utilisateur)
 - Création de factures : export PDF ou envoi par email au client
   - À l'envoi, un **Stripe Payment Link** est automatiquement généré et inclus dans le mail
-- Export CSV des factures sur une période donnée
+- Exports comptables CSV (`/dashboard/exports`, `App\Services\AccountingExports`) sur une période : factures, paiements reçus (date d'encaissement), récapitulatif TPS/TVQ mensuel (date de facture), clients ; UTF-8 avec BOM via `App\Support\Csv` ; liens annuels du tableau de bord conservés
 - Contrats de service (`/dashboard/contracts`) : document prérempli (prestataire depuis Paramètres › Facturation, client depuis sa fiche, NEQ inclus) et clauses glissées depuis une bibliothèque (vuedraggable)
   - Clauses génériques versionnées dans `App\Support\ContractClauses` (droit québécois) ; clauses personnelles dans `contract_clauses` (scopées)
   - Le texte des clauses est copié dans le contrat et nettoyé (`App\Support\HtmlSanitizer`) ; un contrat finalisé n'est plus modifiable (dupliquer pour une nouvelle version) ; export PDF (dompdf)

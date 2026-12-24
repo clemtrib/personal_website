@@ -96,12 +96,14 @@ class DashboardController extends Controller
                 ->where('is_cancelled', 0)
                 ->orderByDesc('created_at')
                 ->take(3)
-                ->get([
-                    'id',
-                    'customer_name',
-                    'subtotal',
-                    'total',
-                    'created_at'
+                ->get(['id', 'number', 'customer_name', 'subtotal', 'total', 'created_at'])
+                ->map(fn (Bill $bill) => [
+                    'id'            => $bill->id,
+                    'number'        => $bill->displayNumber(),
+                    'customer_name' => $bill->customer_name,
+                    'subtotal'      => $bill->subtotal,
+                    'total'         => $bill->total,
+                    'created_at'    => $bill->created_at,
                 ]),
 
             'messages' => auth()->user()->isAdmin()

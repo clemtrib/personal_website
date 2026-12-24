@@ -70,6 +70,7 @@ require __DIR__ . '/pages.php';
 require __DIR__ . '/meets.php';
 require __DIR__ . '/customers.php';
 require __DIR__ . '/bills.php';
+require __DIR__ . '/exports.php';
 require __DIR__ . '/service-offers.php';
 require __DIR__ . '/contracts.php';
 

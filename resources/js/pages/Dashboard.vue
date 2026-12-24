@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { Head } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import SalesChart from '../components/SalesChart.vue';
 
-import { Calendar, Mail, Receipt, Recycle, Database } from 'lucide-vue-next';
-import { usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { formatDate } from '@/composables/useFormat';
 import { type SharedData } from '@/types';
+import { usePage } from '@inertiajs/vue3';
+import { Calendar, Database, FileSpreadsheet, Mail, Receipt, Recycle } from 'lucide-vue-next';
+import { computed } from 'vue';
 
 import { trans as t } from '@/composables/useTrans';
 const page = usePage<SharedData>();
@@ -38,6 +39,8 @@ defineProps<{
     }>;
     recentBills: Array<{
         id: number;
+        number: string;
+        created_at: string;
         customer_name: string;
         subtotal: number;
         total: number;
@@ -70,7 +73,10 @@ defineProps<{
                     <Recycle class="h-4 w-4" />
                     <span>{{ $t('Nettoyer le cache') }}</span>
                 </a>
-                <a :href="route('dashboard.clearTimeslotsTable')" class="flex w-1/2 items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent">
+                <a
+                    :href="route('dashboard.clearTimeslotsTable')"
+                    class="flex w-1/2 items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent"
+                >
                     <Database class="h-4 w-4" />
                     <span>{{ $t('Nettoyer la table Timeslots') }}</span>
                 </a>
@@ -79,7 +85,9 @@ defineProps<{
 
         <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
             <div class="grid auto-rows-min gap-4" :class="isAdmin ? 'md:grid-cols-3' : 'md:grid-cols-1'">
-                <div class="relative overflow-hidden rounded-xl border border-sidebar-border/70 bg-card p-4 shadow-sm transition-shadow hover:shadow-md dark:border-sidebar-border">
+                <div
+                    class="relative overflow-hidden rounded-xl border border-sidebar-border/70 bg-card p-4 shadow-sm transition-shadow hover:shadow-md dark:border-sidebar-border"
+                >
                     <h3 class="mb-4 flex items-center gap-2 text-lg font-semibold">
                         <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#4ade80]/15">
                             <Receipt class="h-4 w-4 text-[#4ade80]" />
@@ -90,8 +98,12 @@ defineProps<{
                         <table class="w-full">
                             <thead class="bg-muted/50">
                                 <tr>
-                                    <th class="px-4 py-2 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">{{ $t('Année') }}</th>
-                                    <th class="px-4 py-2 text-right text-xs font-medium uppercase tracking-wide text-muted-foreground">{{ $t('Sous-total') }}</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                                        {{ $t('Année') }}
+                                    </th>
+                                    <th class="px-4 py-2 text-right text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                                        {{ $t('Sous-total') }}
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -106,12 +118,20 @@ defineProps<{
                                         </a>
                                     </td>
                                     <td class="px-4 py-2 text-right">
-                                        <a :href="route('bills.exportYearlyCsv', summary.year)" class="font-medium text-[#4ade80] hover:underline"> {{ summary.total_subtotal }} $ </a>
+                                        <a :href="route('bills.exportYearlyCsv', summary.year)" class="font-medium text-[#4ade80] hover:underline">
+                                            {{ summary.total_subtotal }} $
+                                        </a>
                                     </td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
+                    <Link
+                        :href="route('exports')"
+                        class="mt-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline"
+                    >
+                        <FileSpreadsheet class="h-4 w-4" /> {{ $t('Tous les exports CSV') }}
+                    </Link>
 
                     <h4 class="mb-2 mt-4 text-sm font-semibold text-muted-foreground">{{ $t('Dernières factures') }}</h4>
                     <div
@@ -122,16 +142,23 @@ defineProps<{
                         <p class="text-sm font-medium">{{ bill.customer_name }}</p>
                         <div class="mt-1 grid grid-cols-2 gap-2">
                             <span class="text-xs text-muted-foreground">
-                                <a :href="route('bills.download', bill.id)" target="_blank" class="hover:text-foreground hover:underline" :title="bill.id">{{
-                                    new Date(bill.created_at).toLocaleDateString('fr-FR')
-                                }}</a>
+                                <a
+                                    :href="route('bills.download', bill.id)"
+                                    target="_blank"
+                                    class="hover:text-foreground hover:underline"
+                                    :title="$t('Facture n° :number', { number: bill.number })"
+                                    >{{ formatDate(bill.created_at) }}</a
+                                >
                             </span>
                             <span class="text-right text-sm font-medium">{{ bill.subtotal }} $</span>
                         </div>
                     </div>
                 </div>
 
-                <div v-if="isAdmin" class="relative overflow-hidden rounded-xl border border-sidebar-border/70 bg-card p-4 shadow-sm transition-shadow hover:shadow-md dark:border-sidebar-border">
+                <div
+                    v-if="isAdmin"
+                    class="relative overflow-hidden rounded-xl border border-sidebar-border/70 bg-card p-4 shadow-sm transition-shadow hover:shadow-md dark:border-sidebar-border"
+                >
                     <h3 class="mb-4 flex items-center gap-2 text-lg font-semibold">
                         <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/15">
                             <Calendar class="h-4 w-4 text-blue-500" />
@@ -148,13 +175,22 @@ defineProps<{
                         </p>
                         <p class="mt-1 text-xs text-muted-foreground">
                             <a :href="meet.link" class="hover:text-foreground hover:underline">
-                                {{ $t('le :date de :start à :end', { date: new Date(meet.start_datetime).toLocaleDateString(), start: new Date(meet.start_datetime).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), end: new Date(meet.end_datetime).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) }) }}
+                                {{
+                                    $t('le :date de :start à :end', {
+                                        date: new Date(meet.start_datetime).toLocaleDateString(),
+                                        start: new Date(meet.start_datetime).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+                                        end: new Date(meet.end_datetime).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+                                    })
+                                }}
                             </a>
                         </p>
                     </div>
                 </div>
 
-                <div v-if="isAdmin" class="relative overflow-hidden rounded-xl border border-sidebar-border/70 bg-card p-4 shadow-sm transition-shadow hover:shadow-md dark:border-sidebar-border">
+                <div
+                    v-if="isAdmin"
+                    class="relative overflow-hidden rounded-xl border border-sidebar-border/70 bg-card p-4 shadow-sm transition-shadow hover:shadow-md dark:border-sidebar-border"
+                >
                     <h3 class="mb-4 flex items-center gap-2 text-lg font-semibold">
                         <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15">
                             <Mail class="h-4 w-4 text-amber-500" />
@@ -174,7 +210,9 @@ defineProps<{
                 </div>
             </div>
 
-            <div class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 bg-card shadow-sm dark:border-sidebar-border md:min-h-min">
+            <div
+                class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 bg-card shadow-sm dark:border-sidebar-border md:min-h-min"
+            >
                 <SalesChart :data="last12MonthsSales" />
             </div>
         </div>

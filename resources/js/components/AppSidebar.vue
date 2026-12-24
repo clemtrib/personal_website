@@ -14,6 +14,7 @@ import {
     Earth,
     FilePlus2,
     FileSignature,
+    FileSpreadsheet,
     FileText,
     Flag,
     Folder,
@@ -88,6 +89,11 @@ const groups: MenuGroup[] = [
                 title: t('Facturation'),
                 url: '/dashboard/bills/list',
                 icon: Receipt,
+            },
+            {
+                title: t('Exports comptables'),
+                url: '/dashboard/exports',
+                icon: FileSpreadsheet,
             },
             {
                 title: t('Mises en demeure'),

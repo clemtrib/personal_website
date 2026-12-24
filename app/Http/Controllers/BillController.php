@@ -13,7 +13,10 @@ use App\Models\User;
 use App\Models\BillDetail;
 use App\Models\Contract;
 use App\Models\Customer;
+use App\Services\AccountingExports;
 use App\Services\BillPdfService;
+use App\Support\Csv;
+use Illuminate\Support\Carbon;
 use App\Services\StripePaymentLinkService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -384,49 +387,17 @@ class BillController extends Controller
     }
 
     /**
-     * Exporte un CSV des factures non annulées pour une année donnée.
+     * Exporte un CSV des factures non annulées pour une année donnée (liens du tableau de bord).
+     * Même contenu que l'écran Exports sur l'année complète.
      */
-    public function exportYearlyCsv(Request $request, $year)
+    public function exportYearlyCsv(Request $request, $year, AccountingExports $exports)
     {
-        $bills = Bill::query()
-            ->where('user_id', auth()->id())
-            ->where('is_cancelled', 0)
-            ->whereYear('created_at', $year)
-            ->select(['id', 'number', 'customer_name', 'customer_company', 'subtotal', 'tps', 'tvq', 'total', 'is_paid', 'payment_status', 'created_at'])
-            ->withSum('payments', 'amount')
-            ->get();
+        abort_unless(preg_match('/^\d{4}$/', (string) $year), 404);
+        $from = Carbon::create((int) $year)->startOfYear();
+        $to = $from->copy()->endOfYear();
 
-        $headers = [
-            'Content-Type' => 'text/csv',
-            'Content-Disposition' => "attachment; filename=bills-export-{$year}.csv",
-        ];
+        [$header, $rows] = $exports->build('bills', $request->user(), $from, $to);
 
-        $callback = function () use ($bills) {
-            $file = fopen('php://output', 'w');
-
-            fputcsv($file, ['numero', 'date', 'customer_name', 'customer_company', 'subtotal', 'tps', 'tvq', 'total', 'statut_paiement', 'montant_recu']);
-
-            foreach ($bills as $bill) {
-                fputcsv($file, [
-                    $bill->displayNumber(),
-                    $bill->created_at->format('Y-m-d'),
-                    $bill->customer_name,
-                    $bill->customer_company,
-                    $bill->subtotal,
-                    $bill->tps,
-                    $bill->tvq,
-                    $bill->total,
-                    match ($bill->payment_status) {
-                        Bill::STATUS_PAID    => __('Payée'),
-                        Bill::STATUS_PARTIAL => __('Payée partiellement'),
-                        default              => 'En attente',
-                    },
-                    number_format((float) ($bill->payments_sum_amount ?? 0), 2, '.', ''),
-                ]);
-            }
-            fclose($file);
-        };
-
-        return response()->stream($callback, 200, $headers);
+        return Csv::download($exports->fileName('bills', $from, $to), $header, $rows);
     }
 }
