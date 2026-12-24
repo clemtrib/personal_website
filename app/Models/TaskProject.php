@@ -13,12 +13,19 @@ class TaskProject extends Model
 	protected $fillable = [
 		'name',
 		'contract_number',
+		'contract_id',
 		'customer_id',
 		'contact_id',
 		'description',
 		'status',
 		'total_budget'
 	];
+
+	/** Contrat de l'application dont provient le numéro (facultatif) */
+	public function contract()
+	{
+		return $this->belongsTo(Contract::class);
+	}
 
 	public function customer()
 	{

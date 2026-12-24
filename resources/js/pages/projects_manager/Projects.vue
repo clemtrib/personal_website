@@ -15,7 +15,7 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
     {
         title: t('Projets'),
-    }
+    },
 ];
 
 const page = usePage();
@@ -42,6 +42,7 @@ interface Project {
     id: number;
     name: string;
     contract_number: string;
+    contract_id?: number | null;
     customer_id: number;
     contact_id: number;
     customer?: Customer;
@@ -134,7 +135,15 @@ const getStatusClass = (status?: string) => {
                                     {{ project.name }}
                                 </Link>
                             </td>
-                            <td class="px-4 py-2">{{ project.contract_number }}</td>
+                            <td class="px-4 py-2">
+                                <Link
+                                    v-if="project.contract_id"
+                                    :href="route('contracts.edit', project.contract_id)"
+                                    class="text-green-700 hover:underline dark:text-green-400"
+                                    >{{ project.contract_number }}</Link
+                                >
+                                <template v-else>{{ project.contract_number }}</template>
+                            </td>
                             <td class="px-4 py-2">{{ project.customer?.name }}</td>
                             <td class="px-4 py-2">{{ project.contact?.name }}</td>
                             <td class="px-4 py-2">

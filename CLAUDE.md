@@ -55,7 +55,7 @@ Protégé par le middleware `EnsureSubscribed` — redirige vers la page de tari
 - Autres types sur le même moteur (`Contract::TYPES`, route déduite du nom) : ententes de confidentialité `/dashboard/ndas` (NDA-0001, `NdaClauses`), avenants `/dashboard/amendments` (AV-0001, `AmendmentClauses`, cite un contrat finalisé via `related_contract_id`), soumissions `/dashboard/quotes` (SO-0001, `QuoteClauses`, lignes chiffrées dans `meta.lines`, taxes comme les factures, conversion en facture via le formulaire prérempli `bills.create?quote=`)
 - Envoi par courriel de tout document finalisé (`{type}.send`, PDF joint, cc) ; historique dans `document_sends`
 - Liens : factures ↔ contrat/soumission (pivot `contract_bill`, la facture n'est pas modifiée, badge dans la liste des factures) ; une mise en demeure cite un contrat (`related_contract_id`, variables `{{contrat}}`, `{{date_contrat}}`)
-- Gestionnaire de projets et tâches
+- Gestionnaire de projets et tâches ; numéro de contrat d'un projet en saisie libre ou repris d'un contrat de l'application (`task_projects.contract_id`, facultatif, retiré si le contrat est supprimé)
 - Offres de service : titre de section, introduction et TJM paramétrables ; affichées sur le portfolio (admin) et sur le profil public `/freelancers/{slug}` (abonnés)
 - Page publique : choix du template (`users.portfolio_template` : classic, column, mosaic — `resources/js/lib/portfolioTemplates.ts`), appliqué au portfolio `/me` et aux profils freelances ; couleurs alternées selon les blocs affichés
 - Tableau de bord :

@@ -3,7 +3,7 @@ import Toast from '@/components/Toast.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { trans as t } from '@/composables/useTrans';
 const breadcrumbs: BreadcrumbItem[] = [
@@ -12,12 +12,27 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: t('Édition') },
 ];
 
-interface Customer { id: number; name: string; }
-interface Contact  { id: number; name: string; }
+interface Customer {
+    id: number;
+    name: string;
+}
+interface Contact {
+    id: number;
+    name: string;
+}
+interface AppContract {
+    id: number;
+    reference: string;
+    title: string;
+    status: string;
+    customer_id: number | null;
+    customer_name: string;
+}
 interface Project {
     id?: number;
     name?: string;
     contract_number?: string;
+    contract_id?: number | null;
     customer_id?: number;
     contact_id?: number;
     description?: string;
@@ -25,40 +40,59 @@ interface Project {
     status?: string;
 }
 
-const props = withDefaults(defineProps<{
-    project?: Project | null;
-    customers: Customer[];
-    contacts: Contact[];
-}>(), {
-    project: null,
-    customers: () => [],
-    contacts: () => [],
-});
+const props = withDefaults(
+    defineProps<{
+        project?: Project | null;
+        customers: Customer[];
+        contacts: Contact[];
+        contracts?: AppContract[];
+    }>(),
+    {
+        project: null,
+        customers: () => [],
+        contacts: () => [],
+        contracts: () => [],
+    },
+);
 
 const form = useForm({
-    name:            props.project?.name            ?? '',
+    name: props.project?.name ?? '',
     contract_number: props.project?.contract_number ?? '',
-    customer_id:     props.project?.customer_id     ?? (undefined as number | undefined),
-    contact_id:      props.project?.contact_id      ?? (undefined as number | undefined),
-    description:     props.project?.description     ?? '',
-    total_budget:    props.project?.total_budget     ?? (undefined as number | undefined),
-    status:          props.project?.status          ?? 'active',
+    contract_id: props.project?.contract_id ?? (null as number | null),
+    customer_id: props.project?.customer_id ?? (undefined as number | undefined),
+    contact_id: props.project?.contact_id ?? (undefined as number | undefined),
+    description: props.project?.description ?? '',
+    total_budget: props.project?.total_budget ?? (undefined as number | undefined),
+    status: props.project?.status ?? 'active',
 });
 
 watch(
     () => props.project,
     (p) => {
         if (p) {
-            form.name            = p.name            ?? '';
+            form.name = p.name ?? '';
             form.contract_number = p.contract_number ?? '';
-            form.customer_id     = p.customer_id;
-            form.contact_id      = p.contact_id;
-            form.description     = p.description     ?? '';
-            form.total_budget    = p.total_budget;
-            form.status          = p.status          ?? 'active';
+            form.contract_id = p.contract_id ?? null;
+            form.customer_id = p.customer_id;
+            form.contact_id = p.contact_id;
+            form.description = p.description ?? '';
+            form.total_budget = p.total_budget;
+            form.status = p.status ?? 'active';
         }
     },
 );
+
+// Contrat de l'application : remplit le numéro et le client ; « Saisie libre » rend le champ éditable
+const linkedContract = computed(() => props.contracts.find((c) => c.id === form.contract_id) ?? null);
+const statusLabel = (status: string) =>
+    (({ draft: t('brouillon'), finalized: t('finalisé'), signed: t('signé') }) as Record<string, string>)[status] ?? status;
+
+function onContractChange() {
+    const contract = linkedContract.value;
+    if (!contract) return;
+    form.contract_number = contract.reference;
+    if (contract.customer_id) form.customer_id = contract.customer_id;
+}
 
 const page = usePage();
 const showAlert = ref(false);
@@ -109,15 +143,49 @@ const handleSubmit = () => {
                         </div>
 
                         <div>
-                            <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{ $t('Numéro de contrat') }}</label>
-                            <input
-                                v-model="form.contract_number"
-                                type="text"
-                                required
-                                class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                :class="{ 'border-red-500': form.errors.contract_number }"
-                            />
+                            <label for="contract_number" class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{
+                                $t('Numéro de contrat')
+                            }}</label>
+                            <div class="flex flex-col gap-2 sm:flex-row">
+                                <select
+                                    v-if="contracts.length"
+                                    v-model="form.contract_id"
+                                    class="rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white sm:w-1/2"
+                                    :aria-label="$t('Contrat de l\'application')"
+                                    @change="onContractChange"
+                                >
+                                    <option :value="null">{{ $t('Saisie libre') }}</option>
+                                    <option v-for="c in contracts" :key="c.id" :value="c.id">
+                                        {{ c.reference }} — {{ c.title }}{{ c.customer_name ? ` (${c.customer_name})` : '' }} ·
+                                        {{ statusLabel(c.status) }}
+                                    </option>
+                                </select>
+                                <input
+                                    id="contract_number"
+                                    v-model="form.contract_number"
+                                    type="text"
+                                    :required="!form.contract_id"
+                                    :readonly="!!form.contract_id"
+                                    maxlength="255"
+                                    :placeholder="$t('Ex. : PO-2025-014')"
+                                    class="w-full rounded border p-2 read-only:bg-gray-100 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:read-only:bg-gray-800"
+                                    :class="{ 'border-red-500': form.errors.contract_number }"
+                                />
+                            </div>
+                            <p v-if="linkedContract" class="mt-1 text-xs text-gray-500">
+                                <a :href="route('contracts.edit', linkedContract.id)" class="text-green-700 hover:underline dark:text-green-400">{{
+                                    $t('Ouvrir le contrat :reference', { reference: linkedContract.reference })
+                                }}</a>
+                            </p>
+                            <p v-else-if="contracts.length" class="mt-1 text-xs text-gray-500">
+                                {{
+                                    $t(
+                                        "Choisissez un contrat créé dans l'application ou saisissez librement le numéro (bon de commande, contrat du client…).",
+                                    )
+                                }}
+                            </p>
                             <p v-if="form.errors.contract_number" class="mt-1 text-sm text-red-500">{{ form.errors.contract_number }}</p>
+                            <p v-if="form.errors.contract_id" class="mt-1 text-sm text-red-500">{{ form.errors.contract_id }}</p>
                         </div>
 
                         <div>
@@ -169,10 +237,7 @@ const handleSubmit = () => {
 
                         <div>
                             <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{ $t('Statut') }}</label>
-                            <select
-                                v-model="form.status"
-                                class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                            >
+                            <select v-model="form.status" class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
                                 <option value="active">{{ $t('Actif') }}</option>
                                 <option value="completed">{{ $t('Terminé') }}</option>
                                 <option value="on_hold">{{ $t('En pause') }}</option>
@@ -187,7 +252,7 @@ const handleSubmit = () => {
                             :disabled="form.processing"
                             class="flex-1 rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700 disabled:opacity-50"
                         >
-                            {{ form.processing ? $t('Enregistrement…') : (project?.id ? $t('Modifier') : $t('Créer')) }}
+                            {{ form.processing ? $t('Enregistrement…') : project?.id ? $t('Modifier') : $t('Créer') }}
                         </button>
                         <button
                             type="button"

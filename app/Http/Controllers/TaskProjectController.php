@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Customer;
 use App\Models\Contact;
+use App\Models\Contract;
 use App\Models\Task;
 use App\Models\TaskProject;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class TaskProjectController extends Controller
@@ -15,6 +17,24 @@ class TaskProjectController extends Controller
     private function userCustomers(): \Illuminate\Database\Eloquent\Collection
     {
         return Customer::where('user_id', auth()->id())->get();
+    }
+
+    /** Contrats de service de l'utilisateur proposés pour remplir le numéro de contrat */
+    private function userContracts(): array
+    {
+        return Contract::where('user_id', auth()->id())
+            ->ofType(Contract::TYPE_CONTRACT)
+            ->orderByDesc('number')
+            ->get(['id', 'type', 'number', 'title', 'status', 'customer_id', 'customer'])
+            ->map(fn (Contract $c) => [
+                'id'            => $c->id,
+                'reference'     => $c->reference,
+                'title'         => $c->title,
+                'status'        => $c->status,
+                'customer_id'   => $c->customer_id,
+                'customer_name' => (string) data_get($c->customer, 'name', ''),
+            ])
+            ->all();
     }
 
     private function authorizeProject(TaskProject $project): void
@@ -51,31 +71,13 @@ class TaskProjectController extends Controller
             'project' => null,
             'customers' => $this->userCustomers(),
             'contacts' => Contact::whereIn('customer_id', $customerIds)->get(),
+            'contracts' => $this->userContracts(),
         ]);
     }
 
     public function store(Request $request)
     {
-        $userCustomerIds = Customer::where('user_id', auth()->id())->pluck('id');
-
-        $validated = $request->validate([
-            'name'            => 'required|string|max:255',
-            'contract_number' => [
-                'required', 'string',
-                Rule::unique('task_projects', 'contract_number')
-                    ->whereIn('customer_id', $userCustomerIds),
-            ],
-            'customer_id'  => 'required|exists:customers,id',
-            'contact_id'   => 'required|exists:contacts,id',
-            'description'  => 'nullable|string',
-            'total_budget' => 'nullable|numeric|min:0',
-            'status'       => 'sometimes|in:active,completed,on_hold,cancelled',
-        ]);
-
-        abort_if(
-            !Customer::where('id', $validated['customer_id'])->where('user_id', auth()->id())->exists(),
-            403
-        );
+        $validated = $this->validateProject($request);
 
         try {
             TaskProject::create($validated);
@@ -95,6 +97,7 @@ class TaskProjectController extends Controller
             'project' => $project->load(['customer', 'contact', 'tasks.users']),
             'customers' => $this->userCustomers(),
             'contacts' => Contact::whereIn('customer_id', $customerIds)->get(),
+            'contracts' => $this->userContracts(),
         ]);
     }
 
@@ -102,28 +105,63 @@ class TaskProjectController extends Controller
     {
         $this->authorizeProject($project);
 
-        $userCustomerIds = Customer::where('user_id', auth()->id())->pluck('id');
+        $validated = $this->validateProject($request, $project);
 
         try {
-            $validated = $request->validate([
-                'name'            => 'sometimes|string|max:255',
-                'contract_number' => [
-                    'sometimes', 'string',
-                    Rule::unique('task_projects', 'contract_number')
-                        ->whereIn('customer_id', $userCustomerIds)
-                        ->ignore($project->id),
-                ],
-                'customer_id'  => 'sometimes|exists:customers,id',
-                'contact_id'   => 'sometimes|exists:contacts,id',
-                'description'  => 'nullable|string',
-                'total_budget' => 'nullable|numeric|min:0',
-                'status'       => 'sometimes|in:active,completed,on_hold,cancelled',
-            ]);
             $project->update($validated);
             return to_route('project.list')->with('success', __('Projet modifié avec succès'));
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
+    }
+
+    /**
+     * Validation commune création / modification, scopée à l'utilisateur (client, contact, contrat).
+     * Avec un contrat de l'application, son numéro et son client font foi.
+     */
+    private function validateProject(Request $request, ?TaskProject $project = null): array
+    {
+        $userCustomerIds = Customer::where('user_id', auth()->id())->pluck('id');
+        $required = $project ? 'sometimes' : 'required';
+
+        $validated = $request->validate([
+            'name'        => [$required, 'string', 'max:255'],
+            'contract_id' => [
+                'nullable', 'integer',
+                Rule::exists('contracts', 'id')->where('user_id', auth()->id())->where('type', Contract::TYPE_CONTRACT),
+            ],
+            'contract_number' => [
+                Rule::requiredIf(! $request->filled('contract_id') && (! $project || $request->has('contract_number'))), 'nullable', 'string', 'max:255',
+            ],
+            'customer_id'  => [$required, Rule::in($userCustomerIds->all())],
+            'contact_id'   => [$required, Rule::exists('contacts', 'id')->whereIn('customer_id', $userCustomerIds->all())],
+            'description'  => 'nullable|string',
+            'total_budget' => 'nullable|numeric|min:0',
+            'status'       => 'sometimes|in:active,completed,on_hold,cancelled',
+        ], [
+            'customer_id.in' => __('Client invalide.'),
+        ]);
+
+        if (! empty($validated['contract_id'])) {
+            $contract = Contract::find($validated['contract_id']);
+            $validated['contract_number'] = $contract->reference;
+            $validated['customer_id'] = $contract->customer_id ?? $validated['customer_id'] ?? $project?->customer_id;
+        } elseif (array_key_exists('contract_id', $validated) || array_key_exists('contract_number', $validated)) {
+            $validated['contract_id'] = null;
+        }
+
+        // Numéro unique par client de l'utilisateur
+        if (isset($validated['contract_number'])) {
+            $taken = TaskProject::whereIn('customer_id', $userCustomerIds)
+                ->where('contract_number', $validated['contract_number'])
+                ->when($project, fn ($q) => $q->whereKeyNot($project->id))
+                ->exists();
+            if ($taken) {
+                throw ValidationException::withMessages(['contract_number' => __('Ce numéro de contrat est déjà utilisé par un autre projet.')]);
+            }
+        }
+
+        return $validated;
     }
 
     public function destroy(TaskProject $project)
