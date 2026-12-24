@@ -71,6 +71,14 @@ class AdGroupAd extends \Google\Collection
   protected $audioAdDataType = '';
   protected $bumperAdType = BumperAd::class;
   protected $bumperAdDataType = '';
+  /**
+   * Optional. Indicates if the ad contains altered or synthetic media. Should
+   * only be set for ads made by verified election advertisers. Only valid for
+   * YouTube ads.
+   *
+   * @var bool
+   */
+  public $containsSyntheticMedia;
   protected $dcmTrackingInfoType = DcmTrackingInfo::class;
   protected $dcmTrackingInfoDataType = '';
   protected $demandGenCarouselAdType = DemandGenCarouselAd::class;
@@ -108,6 +116,14 @@ class AdGroupAd extends \Google\Collection
   public $name;
   protected $nonSkippableAdType = NonSkippableAd::class;
   protected $nonSkippableAdDataType = '';
+  /**
+   * Output only. The ID of the Display & Video 360 creative used to generate
+   * this ad. This field will only be populated for ads generated from creatives
+   * assigned to the parent ad group.
+   *
+   * @var string
+   */
+  public $parentCreativeId;
   protected $videoDiscoverAdType = VideoDiscoveryAd::class;
   protected $videoDiscoverAdDataType = '';
   protected $videoPerformanceAdType = VideoPerformanceAd::class;
@@ -212,7 +228,7 @@ class AdGroupAd extends \Google\Collection
     return $this->audioAd;
   }
   /**
-   * Output only. Details of a [non-skippable short video
+   * Optional. Details of a [non-skippable short video
    * ad](//support.google.com/displayvideo/answer/6274216), equal to or less
    * than 6 seconds, used for reach.
    *
@@ -230,11 +246,26 @@ class AdGroupAd extends \Google\Collection
     return $this->bumperAd;
   }
   /**
-   * Optional. The DCM tracking ad info. Only valid for Demand Gen ads. To
-   * remove the DCM tracking ad info, please leave this field empty. Retrieval
-   * and management of Demand Gen resources is currently in beta. This field
-   * will begin rolling out to all partners on *June 10, 2026* and be available
-   * to all partners on *June 24, 2026*.
+   * Optional. Indicates if the ad contains altered or synthetic media. Should
+   * only be set for ads made by verified election advertisers. Only valid for
+   * YouTube ads.
+   *
+   * @param bool $containsSyntheticMedia
+   */
+  public function setContainsSyntheticMedia($containsSyntheticMedia)
+  {
+    $this->containsSyntheticMedia = $containsSyntheticMedia;
+  }
+  /**
+   * @return bool
+   */
+  public function getContainsSyntheticMedia()
+  {
+    return $this->containsSyntheticMedia;
+  }
+  /**
+   * Optional. The DCM tracking ad info. To remove the DCM tracking ad info,
+   * please leave this field empty.
    *
    * @param DcmTrackingInfo $dcmTrackingInfo
    */
@@ -250,11 +281,8 @@ class AdGroupAd extends \Google\Collection
     return $this->dcmTrackingInfo;
   }
   /**
-   * Details of a [Demand Gen carousel ad](//support.google.com/displayvideo/ans
-   * wer/15598924?&sjid=11207068802760924844-NC#CarouselAd). Retrieval and
-   * management of Demand Gen resources is currently in beta. This field will
-   * begin rolling out to all partners on *June 10, 2026* and be available to
-   * all partners on *June 24, 2026*.
+   * Optional. Details of a [Demand Gen carousel ad](//support.google.com/displa
+   * yvideo/answer/15598924?&sjid=11207068802760924844-NC#CarouselAd).
    *
    * @param DemandGenCarouselAd $demandGenCarouselAd
    */
@@ -270,11 +298,8 @@ class AdGroupAd extends \Google\Collection
     return $this->demandGenCarouselAd;
   }
   /**
-   * Details of a [Demand Gen image ad](//support.google.com/displayvideo/answer
-   * /15598924?&sjid=11207068802760924844-NC#ImageAd). Retrieval and management
-   * of Demand Gen resources is currently in beta. This field will begin rolling
-   * out to all partners on *June 10, 2026* and be available to all partners on
-   * *June 24, 2026*.
+   * Optional. Details of a [Demand Gen image ad](//support.google.com/displayvi
+   * deo/answer/15598924?&sjid=11207068802760924844-NC#ImageAd).
    *
    * @param DemandGenImageAd $demandGenImageAd
    */
@@ -290,11 +315,8 @@ class AdGroupAd extends \Google\Collection
     return $this->demandGenImageAd;
   }
   /**
-   * Details of a [Demand Gen product ad](//support.google.com/displayvideo/answ
-   * er/15598924?&sjid=11207068802760924844-NC#Product-onlyAd). Retrieval and
-   * management of Demand Gen resources is currently in beta. This field will
-   * begin rolling out to all partners on *June 10, 2026* and be available to
-   * all partners on *June 24, 2026*.
+   * Optional. Details of a [Demand Gen product ad](//support.google.com/display
+   * video/answer/15598924?&sjid=11207068802760924844-NC#Product-onlyAd).
    *
    * @param DemandGenProductAd $demandGenProductAd
    */
@@ -310,11 +332,8 @@ class AdGroupAd extends \Google\Collection
     return $this->demandGenProductAd;
   }
   /**
-   * Details of a [Demand Gen video ad](//support.google.com/displayvideo/answer
-   * /15598924?&sjid=11207068802760924844-NC#VideoAd). Retrieval and management
-   * of Demand Gen resources is currently in beta. This field will begin rolling
-   * out to all partners on *June 10, 2026* and be available to all partners on
-   * *June 24, 2026*.
+   * Optional. Details of a [Demand Gen video ad](//support.google.com/displayvi
+   * deo/answer/15598924?&sjid=11207068802760924844-NC#VideoAd).
    *
    * @param DemandGenVideoAd $demandGenVideoAd
    */
@@ -383,7 +402,7 @@ class AdGroupAd extends \Google\Collection
     return $this->entityStatus;
   }
   /**
-   * Output only. Details of an [in-stream ad skippable after 5
+   * Optional. Details of an [in-stream ad skippable after 5
    * seconds](//support.google.com/displayvideo/answer/6274216), used for brand
    * awareness or reach marketing objectives.
    *
@@ -434,7 +453,7 @@ class AdGroupAd extends \Google\Collection
     return $this->name;
   }
   /**
-   * Output only. Details of a [non-skippable short in-stream video
+   * Optional. Details of a [non-skippable short in-stream video
    * ad](//support.google.com/displayvideo/answer/6274216), between 6 and 15
    * seconds, used for reach marketing objectives.
    *
@@ -450,6 +469,24 @@ class AdGroupAd extends \Google\Collection
   public function getNonSkippableAd()
   {
     return $this->nonSkippableAd;
+  }
+  /**
+   * Output only. The ID of the Display & Video 360 creative used to generate
+   * this ad. This field will only be populated for ads generated from creatives
+   * assigned to the parent ad group.
+   *
+   * @param string $parentCreativeId
+   */
+  public function setParentCreativeId($parentCreativeId)
+  {
+    $this->parentCreativeId = $parentCreativeId;
+  }
+  /**
+   * @return string
+   */
+  public function getParentCreativeId()
+  {
+    return $this->parentCreativeId;
   }
   /**
    * Output only. Details of an [ad promoting a
@@ -470,9 +507,9 @@ class AdGroupAd extends \Google\Collection
     return $this->videoDiscoverAd;
   }
   /**
-   * Output only. Details of an [ad used in a video action
-   * campaign](//support.google.com/google-ads/answer/10147229) to drive actions
-   * to the business, service or product.
+   * Optional. Details of a YouTube ad that can be served across various
+   * formats, such as in-stream (bumper, skippable, non-skippable), Shorts, and
+   * in-feed.
    *
    * @param VideoPerformanceAd $videoPerformanceAd
    */

@@ -20,6 +20,13 @@ namespace Google\Service\CustomerEngagementSuite;
 class ToolResponse extends \Google\Model
 {
   /**
+   * Output only. Human-readable name of the agent that issued this call, e.g.
+   * "Contract Architect". Empty when the root agent issued it.
+   *
+   * @var string
+   */
+  public $agentName;
+  /**
    * Output only. Display name of the tool.
    *
    * @var string
@@ -32,6 +39,15 @@ class ToolResponse extends \Google\Model
    */
   public $id;
   /**
+   * Output only. The id of the tool call that caused this one, when it was
+   * issued by a sub-agent working on behalf of a parent call. Empty for top-
+   * level calls. Lets a client group a sub-agent's work under the call that
+   * started it instead of rendering every step as a sibling.
+   *
+   * @var string
+   */
+  public $parentToolCallId;
+  /**
    * Required. The tool execution result in JSON object format. Use "output" key
    * to specify tool response and "error" key to specify error details (if any).
    * If "output" and "error" keys are not specified, then whole "response" is
@@ -40,6 +56,13 @@ class ToolResponse extends \Google\Model
    * @var array[]
    */
   public $response;
+  /**
+   * Output only. The app the executed tool targeted; mirrors
+   * ToolCall.target_app.
+   *
+   * @var string
+   */
+  public $targetApp;
   /**
    * Optional. The name of the tool to execute. Format:
    * `projects/{project}/locations/{location}/apps/{app}/tools/{tool}`
@@ -50,6 +73,23 @@ class ToolResponse extends \Google\Model
   protected $toolsetToolType = ToolsetTool::class;
   protected $toolsetToolDataType = '';
 
+  /**
+   * Output only. Human-readable name of the agent that issued this call, e.g.
+   * "Contract Architect". Empty when the root agent issued it.
+   *
+   * @param string $agentName
+   */
+  public function setAgentName($agentName)
+  {
+    $this->agentName = $agentName;
+  }
+  /**
+   * @return string
+   */
+  public function getAgentName()
+  {
+    return $this->agentName;
+  }
   /**
    * Output only. Display name of the tool.
    *
@@ -83,6 +123,25 @@ class ToolResponse extends \Google\Model
     return $this->id;
   }
   /**
+   * Output only. The id of the tool call that caused this one, when it was
+   * issued by a sub-agent working on behalf of a parent call. Empty for top-
+   * level calls. Lets a client group a sub-agent's work under the call that
+   * started it instead of rendering every step as a sibling.
+   *
+   * @param string $parentToolCallId
+   */
+  public function setParentToolCallId($parentToolCallId)
+  {
+    $this->parentToolCallId = $parentToolCallId;
+  }
+  /**
+   * @return string
+   */
+  public function getParentToolCallId()
+  {
+    return $this->parentToolCallId;
+  }
+  /**
    * Required. The tool execution result in JSON object format. Use "output" key
    * to specify tool response and "error" key to specify error details (if any).
    * If "output" and "error" keys are not specified, then whole "response" is
@@ -100,6 +159,23 @@ class ToolResponse extends \Google\Model
   public function getResponse()
   {
     return $this->response;
+  }
+  /**
+   * Output only. The app the executed tool targeted; mirrors
+   * ToolCall.target_app.
+   *
+   * @param string $targetApp
+   */
+  public function setTargetApp($targetApp)
+  {
+    $this->targetApp = $targetApp;
+  }
+  /**
+   * @return string
+   */
+  public function getTargetApp()
+  {
+    return $this->targetApp;
   }
   /**
    * Optional. The name of the tool to execute. Format:

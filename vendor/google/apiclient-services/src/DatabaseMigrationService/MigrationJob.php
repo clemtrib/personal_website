@@ -61,6 +61,11 @@ class MigrationJob extends \Google\Model
    */
   public const PHASE_READY_FOR_PROMOTE = 'READY_FOR_PROMOTE';
   /**
+   * The migration job is in the failback phase. This phase is currently used
+   * only for SQL Server Distributed Availability Group (DAG) migrations.
+   */
+  public const PHASE_PHASE_FAILBACK = 'PHASE_FAILBACK';
+  /**
    * Unknown purpose. Will be defaulted to MIGRATE.
    */
   public const PURPOSE_PURPOSE_UNSPECIFIED = 'PURPOSE_UNSPECIFIED';
@@ -237,6 +242,8 @@ class MigrationJob extends \Google\Model
    * @var string[]
    */
   public $labels;
+  protected $mysqlHomogeneousConfigType = MySqlHomogeneousConfig::class;
+  protected $mysqlHomogeneousConfigDataType = '';
   /**
    * The name (URI) of this migration job resource, in the form of:
    * projects/{project}/locations/{location}/migrationJobs/{migrationJob}.
@@ -574,6 +581,22 @@ class MigrationJob extends \Google\Model
     return $this->labels;
   }
   /**
+   * Optional. Configuration for MySQL homogeneous migration.
+   *
+   * @param MySqlHomogeneousConfig $mysqlHomogeneousConfig
+   */
+  public function setMysqlHomogeneousConfig(MySqlHomogeneousConfig $mysqlHomogeneousConfig)
+  {
+    $this->mysqlHomogeneousConfig = $mysqlHomogeneousConfig;
+  }
+  /**
+   * @return MySqlHomogeneousConfig
+   */
+  public function getMysqlHomogeneousConfig()
+  {
+    return $this->mysqlHomogeneousConfig;
+  }
+  /**
    * The name (URI) of this migration job resource, in the form of:
    * projects/{project}/locations/{location}/migrationJobs/{migrationJob}.
    *
@@ -641,7 +664,7 @@ class MigrationJob extends \Google\Model
     return $this->originalMigrationName;
   }
   /**
-   * Optional. Data dump parallelism settings used by the migration.
+   * Optional. Data dump and load parallelism settings used by the migration.
    *
    * @param PerformanceConfig $performanceConfig
    */
@@ -660,7 +683,8 @@ class MigrationJob extends \Google\Model
    * Output only. The current migration job phase.
    *
    * Accepted values: PHASE_UNSPECIFIED, FULL_DUMP, CDC, PROMOTE_IN_PROGRESS,
-   * WAITING_FOR_SOURCE_WRITES_TO_STOP, PREPARING_THE_DUMP, READY_FOR_PROMOTE
+   * WAITING_FOR_SOURCE_WRITES_TO_STOP, PREPARING_THE_DUMP, READY_FOR_PROMOTE,
+   * PHASE_FAILBACK
    *
    * @param self::PHASE_* $phase
    */

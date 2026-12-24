@@ -87,6 +87,10 @@ class GoogleCloudDataplexV1DataScanEvent extends \Google\Model
    * Data scan for data discovery.
    */
   public const TYPE_DATA_DISCOVERY = 'DATA_DISCOVERY';
+  /**
+   * Data scan for data quality rollup.
+   */
+  public const TYPE_DATA_QUALITY_ROLLUP = 'DATA_QUALITY_ROLLUP';
   protected $catalogPublishingStatusType = GoogleCloudDataplexV1DataScanCatalogPublishingStatus::class;
   protected $catalogPublishingStatusDataType = '';
   /**
@@ -95,6 +99,8 @@ class GoogleCloudDataplexV1DataScanEvent extends \Google\Model
    * @var string
    */
   public $createTime;
+  protected $dataDocumentationType = GoogleCloudDataplexV1DataScanEventDataDocumentationResult::class;
+  protected $dataDocumentationDataType = '';
   protected $dataProfileType = GoogleCloudDataplexV1DataScanEventDataProfileResult::class;
   protected $dataProfileDataType = '';
   protected $dataProfileConfigsType = GoogleCloudDataplexV1DataScanEventDataProfileAppliedConfigs::class;
@@ -198,6 +204,22 @@ class GoogleCloudDataplexV1DataScanEvent extends \Google\Model
   public function getCreateTime()
   {
     return $this->createTime;
+  }
+  /**
+   * Data documentation result for data documentation (insights) scan.
+   *
+   * @param GoogleCloudDataplexV1DataScanEventDataDocumentationResult $dataDocumentation
+   */
+  public function setDataDocumentation(GoogleCloudDataplexV1DataScanEventDataDocumentationResult $dataDocumentation)
+  {
+    $this->dataDocumentation = $dataDocumentation;
+  }
+  /**
+   * @return GoogleCloudDataplexV1DataScanEventDataDocumentationResult
+   */
+  public function getDataDocumentation()
+  {
+    return $this->dataDocumentation;
   }
   /**
    * Data profile result for data profile type data scan.
@@ -434,7 +456,7 @@ class GoogleCloudDataplexV1DataScanEvent extends \Google\Model
    * The type of the data scan.
    *
    * Accepted values: SCAN_TYPE_UNSPECIFIED, DATA_PROFILE, DATA_QUALITY,
-   * DATA_DISCOVERY
+   * DATA_DISCOVERY, DATA_QUALITY_ROLLUP
    *
    * @param self::TYPE_* $type
    */

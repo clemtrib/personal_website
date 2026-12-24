@@ -20,7 +20,7 @@ namespace Google\Service\GoogleHealthAPI;
 class Settings extends \Google\Model
 {
   /**
-   * Distance unit is not specified.
+   * Distance unit is not specified. Not supported when updating settings.
    */
   public const DISTANCE_UNIT_DISTANCE_UNIT_UNSPECIFIED = 'DISTANCE_UNIT_UNSPECIFIED';
   /**
@@ -32,7 +32,7 @@ class Settings extends \Google\Model
    */
   public const DISTANCE_UNIT_DISTANCE_UNIT_KILOMETERS = 'DISTANCE_UNIT_KILOMETERS';
   /**
-   * Glucose unit is not specified.
+   * Glucose unit is not specified. Not supported when updating settings.
    */
   public const GLUCOSE_UNIT_GLUCOSE_UNIT_UNSPECIFIED = 'GLUCOSE_UNIT_UNSPECIFIED';
   /**
@@ -44,7 +44,7 @@ class Settings extends \Google\Model
    */
   public const GLUCOSE_UNIT_GLUCOSE_UNIT_MMOL_L = 'GLUCOSE_UNIT_MMOL_L';
   /**
-   * Height unit is not specified.
+   * Height unit is not specified. Not supported when updating settings.
    */
   public const HEIGHT_UNIT_HEIGHT_UNIT_UNSPECIFIED = 'HEIGHT_UNIT_UNSPECIFIED';
   /**
@@ -88,7 +88,7 @@ class Settings extends \Google\Model
    */
   public const STRIDE_LENGTH_WALKING_TYPE_STRIDE_LENGTH_TYPE_AUTO = 'STRIDE_LENGTH_TYPE_AUTO';
   /**
-   * Swim unit is not specified.
+   * Swim unit is not specified. Not supported when updating settings.
    */
   public const SWIM_UNIT_SWIM_UNIT_UNSPECIFIED = 'SWIM_UNIT_UNSPECIFIED';
   /**
@@ -100,7 +100,7 @@ class Settings extends \Google\Model
    */
   public const SWIM_UNIT_SWIM_UNIT_YARDS = 'SWIM_UNIT_YARDS';
   /**
-   * Temperature unit is not specified.
+   * Temperature unit is not specified. Not supported when updating settings.
    */
   public const TEMPERATURE_UNIT_TEMPERATURE_UNIT_UNSPECIFIED = 'TEMPERATURE_UNIT_UNSPECIFIED';
   /**
@@ -112,7 +112,7 @@ class Settings extends \Google\Model
    */
   public const TEMPERATURE_UNIT_TEMPERATURE_UNIT_FAHRENHEIT = 'TEMPERATURE_UNIT_FAHRENHEIT';
   /**
-   * Water unit is not specified.
+   * Water unit is not specified. Not supported when updating settings.
    */
   public const WATER_UNIT_WATER_UNIT_UNSPECIFIED = 'WATER_UNIT_UNSPECIFIED';
   /**
@@ -128,7 +128,7 @@ class Settings extends \Google\Model
    */
   public const WATER_UNIT_WATER_UNIT_CUP = 'WATER_UNIT_CUP';
   /**
-   * Weight unit is not specified.
+   * Weight unit is not specified. Not supported when updating settings.
    */
   public const WEIGHT_UNIT_WEIGHT_UNIT_UNSPECIFIED = 'WEIGHT_UNIT_UNSPECIFIED';
   /**
@@ -152,7 +152,6 @@ class Settings extends \Google\Model
   public $autoStrideEnabled;
   /**
    * Optional. The measurement unit defined in the user's account settings.
-   * Updates to this field are currently not supported.
    *
    * @var string
    */
@@ -192,7 +191,7 @@ class Settings extends \Google\Model
    * `users/me/settings` The {user} ID is a system-generated Google Health API
    * user ID, a string of 1-63 characters consisting of lowercase and uppercase
    * letters, numbers, and hyphens. The literal `me` can also be used to refer
-   * to the authenticated user.
+   * to the authenticated user. This field is read-only.
    *
    * @var string
    */
@@ -270,7 +269,6 @@ class Settings extends \Google\Model
   }
   /**
    * Optional. The measurement unit defined in the user's account settings.
-   * Updates to this field are currently not supported.
    *
    * Accepted values: DISTANCE_UNIT_UNSPECIFIED, DISTANCE_UNIT_MILES,
    * DISTANCE_UNIT_KILOMETERS
@@ -369,7 +367,7 @@ class Settings extends \Google\Model
    * `users/me/settings` The {user} ID is a system-generated Google Health API
    * user ID, a string of 1-63 characters consisting of lowercase and uppercase
    * letters, numbers, and hyphens. The literal `me` can also be used to refer
-   * to the authenticated user.
+   * to the authenticated user. This field is read-only.
    *
    * @param string $name
    */

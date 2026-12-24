@@ -25,19 +25,21 @@ class Scope3FlightEmissions extends \Google\Model
   public const SOURCE_SCOPE3_DATA_TYPE_UNSPECIFIED = 'SCOPE3_DATA_TYPE_UNSPECIFIED';
   /**
    * TIM-based emissions given origin, destination, carrier, flight number,
-   * departure date, and year.
+   * departure date, and year (Tier 1).
    */
   public const SOURCE_TIM_EMISSIONS = 'TIM_EMISSIONS';
   /**
-   * Typical flight emissions given origin, destination, and year.
+   * Typical flight emissions given origin, destination, and year (Tier 2).
    */
   public const SOURCE_TYPICAL_FLIGHT_EMISSIONS = 'TYPICAL_FLIGHT_EMISSIONS';
   /**
-   * Distance-based emissions based on the distance traveled and year.
+   * Distance-based emissions based on the distance traveled and year (Tier 3).
    */
   public const SOURCE_DISTANCE_BASED_EMISSIONS = 'DISTANCE_BASED_EMISSIONS';
   protected $flightType = Scope3FlightSegment::class;
   protected $flightDataType = '';
+  protected $modelVersionType = ModelVersion::class;
+  protected $modelVersionDataType = '';
   /**
    * Optional. The source of the emissions data.
    *
@@ -83,6 +85,22 @@ class Scope3FlightEmissions extends \Google\Model
   public function getFlight()
   {
     return $this->flight;
+  }
+  /**
+   * Optional. The model version under which the emissions were computed.
+   *
+   * @param ModelVersion $modelVersion
+   */
+  public function setModelVersion(ModelVersion $modelVersion)
+  {
+    $this->modelVersion = $modelVersion;
+  }
+  /**
+   * @return ModelVersion
+   */
+  public function getModelVersion()
+  {
+    return $this->modelVersion;
   }
   /**
    * Optional. The source of the emissions data.

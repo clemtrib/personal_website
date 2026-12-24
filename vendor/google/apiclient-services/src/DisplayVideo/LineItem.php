@@ -172,9 +172,7 @@ class LineItem extends \Google\Collection
    */
   public const LINE_ITEM_TYPE_LINE_ITEM_TYPE_VIDEO_OUT_OF_HOME = 'LINE_ITEM_TYPE_VIDEO_OUT_OF_HOME';
   /**
-   * Demand Gen ads. Retrieval and management of Demand Gen resources is
-   * currently in beta. This field will begin rolling out to all partners on
-   * *June 10, 2026* and be available to all partners on *June 24, 2026*.
+   * Demand Gen ads.
    */
   public const LINE_ITEM_TYPE_LINE_ITEM_TYPE_DEMAND_GEN = 'LINE_ITEM_TYPE_DEMAND_GEN';
   /**
@@ -471,9 +469,7 @@ class LineItem extends \Google\Collection
   }
   /**
    * Optional. Settings specific to Demand Gen line items. Only applicable to
-   * Demand Gen line items. Retrieval and management of Demand Gen resources is
-   * currently in beta. This field will begin rolling out to all partners on
-   * *June 10, 2026* and be available to all partners on *June 24, 2026*.
+   * Demand Gen line items.
    *
    * @param DemandGenSettings $demandGenSettings
    */
@@ -851,7 +847,7 @@ class LineItem extends \Google\Collection
     return $this->warningMessages;
   }
   /**
-   * Output only. Settings specific to YouTube and Partners line items.
+   * Optional. Settings specific to YouTube and Partners line items.
    *
    * @param YoutubeAndPartnersSettings $youtubeAndPartnersSettings
    */

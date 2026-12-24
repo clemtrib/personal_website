@@ -20,7 +20,7 @@ class Cashier
      *
      * @var string
      */
-    const VERSION = '16.5.3';
+    const VERSION = '16.12.0';
 
     /**
      * The Stripe API version.
@@ -96,7 +96,7 @@ class Cashier
      * Get the customer instance by its Stripe ID.
      *
      * @param  \Stripe\Customer|string|null  $stripeId
-     * @return \Laravel\Cashier\Billable|null
+     * @return \Illuminate\Database\Eloquent\Model|null
      */
     public static function findBillable(StripeCustomer|string|null $stripeId)
     {

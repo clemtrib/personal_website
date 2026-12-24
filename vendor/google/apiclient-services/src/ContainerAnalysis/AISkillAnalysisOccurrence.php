@@ -19,15 +19,29 @@ namespace Google\Service\ContainerAnalysis;
 
 class AISkillAnalysisOccurrence extends \Google\Collection
 {
+  /**
+   * Unspecified severity.
+   */
+  public const MAX_SEVERITY_SEVERITY_UNSPECIFIED = 'SEVERITY_UNSPECIFIED';
+  /**
+   * Critical severity.
+   */
+  public const MAX_SEVERITY_CRITICAL = 'CRITICAL';
+  /**
+   * High severity.
+   */
+  public const MAX_SEVERITY_HIGH = 'HIGH';
   protected $collection_key = 'findings';
   protected $findingsType = Finding::class;
   protected $findingsDataType = 'array';
   /**
-   * Maximum severity found among findings.
+   * Maximum severity found among findings. Per scanner verdict details.
    *
    * @var string
    */
   public $maxSeverity;
+  protected $perScannerVerdictType = PerScannerVerdict::class;
+  protected $perScannerVerdictDataType = '';
   /**
    * Name of the skill that produced this analysis.
    *
@@ -52,20 +66,38 @@ class AISkillAnalysisOccurrence extends \Google\Collection
     return $this->findings;
   }
   /**
-   * Maximum severity found among findings.
+   * Maximum severity found among findings. Per scanner verdict details.
    *
-   * @param string $maxSeverity
+   * Accepted values: SEVERITY_UNSPECIFIED, CRITICAL, HIGH
+   *
+   * @param self::MAX_SEVERITY_* $maxSeverity
    */
   public function setMaxSeverity($maxSeverity)
   {
     $this->maxSeverity = $maxSeverity;
   }
   /**
-   * @return string
+   * @return self::MAX_SEVERITY_*
    */
   public function getMaxSeverity()
   {
     return $this->maxSeverity;
+  }
+  /**
+   * Per scanner verdict.
+   *
+   * @param PerScannerVerdict $perScannerVerdict
+   */
+  public function setPerScannerVerdict(PerScannerVerdict $perScannerVerdict)
+  {
+    $this->perScannerVerdict = $perScannerVerdict;
+  }
+  /**
+   * @return PerScannerVerdict
+   */
+  public function getPerScannerVerdict()
+  {
+    return $this->perScannerVerdict;
   }
   /**
    * Name of the skill that produced this analysis.

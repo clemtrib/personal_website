@@ -13,13 +13,13 @@ declare(strict_types=1);
 
 namespace Carbon;
 
+use Carbon\Constants\UnitValue;
 use Carbon\Exceptions\InvalidCastException;
 use Carbon\Exceptions\InvalidTimeZoneException;
 use Carbon\Traits\LocalFactory;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
-use Exception;
 use Throwable;
 
 class CarbonTimeZone extends DateTimeZone
@@ -44,7 +44,7 @@ class CarbonTimeZone extends DateTimeZone
             );
         }
 
-        return ($timezone >= 0 ? '+' : '').ltrim((string) $timezone, '+').':00';
+        return static::getOffsetNameFromMinuteOffset((float) $timezone * UnitValue::MINUTES_PER_HOUR);
     }
 
     protected static function getDateTimeZoneNameFromMixed(string|int|float $timezone): string
@@ -111,7 +111,7 @@ class CarbonTimeZone extends DateTimeZone
             }
 
             return $timezone instanceof static ? $timezone : new static($timezone->getName());
-        } catch (Exception $exception) {
+        } catch (Throwable $exception) {
             throw new InvalidTimeZoneException(
                 'Unknown or bad timezone ('.($objectDump ?: $object).')',
                 previous: $exception,
@@ -288,7 +288,7 @@ class CarbonTimeZone extends DateTimeZone
      */
     public static function createFromHourOffset(float $hourOffset)
     {
-        return static::createFromMinuteOffset($hourOffset * Carbon::MINUTES_PER_HOUR);
+        return static::createFromMinuteOffset($hourOffset * UnitValue::MINUTES_PER_HOUR);
     }
 
     /**

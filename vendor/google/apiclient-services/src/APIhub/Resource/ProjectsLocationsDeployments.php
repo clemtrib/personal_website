@@ -57,7 +57,9 @@ class ProjectsLocationsDeployments extends \Google\Service\Resource
     return $this->call('create', [$params], GoogleCloudApihubV1Deployment::class);
   }
   /**
-   * Delete a deployment resource in the API hub. (deployments.delete)
+   * Deletes a deployment resource in the API hub. A deployment can only be
+   * deleted after its links to any versions, specs, and API operations have been
+   * removed. (deployments.delete)
    *
    * @param string $name Required. The name of the deployment resource to delete.
    * Format: `projects/{project}/locations/{location}/deployments/{deployment}`
@@ -107,7 +109,16 @@ class ProjectsLocationsDeployments extends \Google\Service\Resource
    * (RFC3339)[https://tools.ietf.org/html/rfc3339] format. Allowed comparison
    * operators: `>` and `<`. * `resource_uri` - A URI to the deployment resource.
    * Allowed comparison operators: `=`. * `api_versions` - The API versions linked
-   * to this deployment. Allowed comparison operators: `:`. * `source_project` -
+   * to this deployment. Allowed comparison operators: `:`. * `specs` - The specs
+   * linked to this deployment. Supports exact spec resource names (`projects/{pro
+   * ject}/locations/{location}/apis/{api}/versions/{version}/specs/{spec}`) and
+   * version-scoped prefix wildcards (`projects/{project}/locations/{location}/api
+   * s/{api}/versions/{version}/specs`). Allowed comparison operators: `:`. *
+   * `api_operations` - The API operations linked to this deployment. Supports
+   * exact operation resource names (`projects/{project}/locations/{location}/apis
+   * /{api}/versions/{version}/operations/{operation}`) and version-scoped prefix
+   * wildcards (`projects/{project}/locations/{location}/apis/{api}/versions/{vers
+   * ion}/operations`). Allowed comparison operators: `:`. * `source_project` -
    * The project/organization at source for the deployment. Allowed comparison
    * operators: `=`. * `source_environment` - The environment at source for the
    * deployment. Allowed comparison operators: `=`. *

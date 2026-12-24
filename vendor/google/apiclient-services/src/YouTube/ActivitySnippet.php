@@ -21,8 +21,6 @@ class ActivitySnippet extends \Google\Model
 {
   public const TYPE_typeUnspecified = 'typeUnspecified';
   public const TYPE_upload = 'upload';
-  public const TYPE_like = 'like';
-  public const TYPE_favorite = 'favorite';
   public const TYPE_comment = 'comment';
   public const TYPE_subscription = 'subscription';
   public const TYPE_playlistItem = 'playlistItem';
@@ -46,7 +44,6 @@ class ActivitySnippet extends \Google\Model
   public $channelTitle;
   /**
    * The description of the resource primarily associated with the activity.
-   * @mutable youtube.activities.insert
    *
    * @var string
    */
@@ -54,10 +51,10 @@ class ActivitySnippet extends \Google\Model
   /**
    * The group ID associated with the activity. A group ID identifies user
    * events that are associated with the same user and resource. For example, if
-   * a user rates a video and marks the same video as a favorite, the entries
-   * for those events would have the same group ID in the user's activity feed.
-   * In your user interface, you can avoid repetition by grouping events with
-   * the same groupId value.
+   * a user uploads a video and watches the same video, the entries for those
+   * events would have the same group ID in the user's activity feed. In your
+   * user interface, you can avoid repetition by grouping events with the same
+   * `groupId` value.
    *
    * @var string
    */
@@ -118,7 +115,6 @@ class ActivitySnippet extends \Google\Model
   }
   /**
    * The description of the resource primarily associated with the activity.
-   * @mutable youtube.activities.insert
    *
    * @param string $description
    */
@@ -136,10 +132,10 @@ class ActivitySnippet extends \Google\Model
   /**
    * The group ID associated with the activity. A group ID identifies user
    * events that are associated with the same user and resource. For example, if
-   * a user rates a video and marks the same video as a favorite, the entries
-   * for those events would have the same group ID in the user's activity feed.
-   * In your user interface, you can avoid repetition by grouping events with
-   * the same groupId value.
+   * a user uploads a video and watches the same video, the entries for those
+   * events would have the same group ID in the user's activity feed. In your
+   * user interface, you can avoid repetition by grouping events with the same
+   * `groupId` value.
    *
    * @param string $groupId
    */
@@ -208,9 +204,8 @@ class ActivitySnippet extends \Google\Model
   /**
    * The type of activity that the resource describes.
    *
-   * Accepted values: typeUnspecified, upload, like, favorite, comment,
-   * subscription, playlistItem, recommendation, bulletin, social, channelItem,
-   * promotedItem
+   * Accepted values: typeUnspecified, upload, comment, subscription,
+   * playlistItem, recommendation, bulletin, social, channelItem, promotedItem
    *
    * @param self::TYPE_* $type
    */

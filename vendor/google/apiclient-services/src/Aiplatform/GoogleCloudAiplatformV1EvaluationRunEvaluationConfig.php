@@ -20,10 +20,35 @@ namespace Google\Service\Aiplatform;
 class GoogleCloudAiplatformV1EvaluationRunEvaluationConfig extends \Google\Collection
 {
   protected $collection_key = 'rubricConfigs';
+  /**
+   * Optional. Allows judge models to be called outside the data residency
+   * jurisdiction of the run location (for example, on the `global` endpoint). A
+   * jurisdiction is the boundary ML processing is guaranteed to stay in, such
+   * as the US for `us-central1`. The service picks where to call each judge
+   * model as follows: 1. Fully-qualified model name (`projects/{project}/locati
+   * ons/{location}/publishers/{publisher}/models/{model}` or
+   * `projects/{project}/locations/{location}/endpoints/{endpoint}`): called in
+   * `{location}`. If `{location}` is outside the run location's jurisdiction,
+   * this flag must be true or the request fails. 2. Gemini model given by ID,
+   * or chosen by the service (for example, for predefined metrics): called in
+   * the run location. If the model isn't served there, it's called on the
+   * jurisdiction's multi-region endpoint (`us` for `us-*` regions). If it isn't
+   * served in the jurisdiction either, it's called on the `global` endpoint
+   * when this flag is true; otherwise the request fails. 3. Partner model given
+   * by ID: called in the model's default region. If that region is outside the
+   * run location's jurisdiction, this flag must be true or the request fails.
+   *
+   * @var bool
+   */
+  public $allowCrossRegionModel;
   protected $autoraterConfigType = GoogleCloudAiplatformV1EvaluationRunEvaluationConfigAutoraterConfig::class;
   protected $autoraterConfigDataType = '';
+  protected $cloudLoggingConfigType = GoogleCloudAiplatformV1CloudLoggingConfig::class;
+  protected $cloudLoggingConfigDataType = '';
   protected $datasetCustomMetricsType = GoogleCloudAiplatformV1DatasetCustomMetric::class;
   protected $datasetCustomMetricsDataType = 'array';
+  protected $lossAnalysisConfigType = GoogleCloudAiplatformV1LossAnalysisConfig::class;
+  protected $lossAnalysisConfigDataType = 'array';
   protected $metricsType = GoogleCloudAiplatformV1EvaluationRunMetric::class;
   protected $metricsDataType = 'array';
   protected $outputConfigType = GoogleCloudAiplatformV1EvaluationRunEvaluationConfigOutputConfig::class;
@@ -33,6 +58,37 @@ class GoogleCloudAiplatformV1EvaluationRunEvaluationConfig extends \Google\Colle
   protected $rubricConfigsType = GoogleCloudAiplatformV1EvaluationRubricConfig::class;
   protected $rubricConfigsDataType = 'array';
 
+  /**
+   * Optional. Allows judge models to be called outside the data residency
+   * jurisdiction of the run location (for example, on the `global` endpoint). A
+   * jurisdiction is the boundary ML processing is guaranteed to stay in, such
+   * as the US for `us-central1`. The service picks where to call each judge
+   * model as follows: 1. Fully-qualified model name (`projects/{project}/locati
+   * ons/{location}/publishers/{publisher}/models/{model}` or
+   * `projects/{project}/locations/{location}/endpoints/{endpoint}`): called in
+   * `{location}`. If `{location}` is outside the run location's jurisdiction,
+   * this flag must be true or the request fails. 2. Gemini model given by ID,
+   * or chosen by the service (for example, for predefined metrics): called in
+   * the run location. If the model isn't served there, it's called on the
+   * jurisdiction's multi-region endpoint (`us` for `us-*` regions). If it isn't
+   * served in the jurisdiction either, it's called on the `global` endpoint
+   * when this flag is true; otherwise the request fails. 3. Partner model given
+   * by ID: called in the model's default region. If that region is outside the
+   * run location's jurisdiction, this flag must be true or the request fails.
+   *
+   * @param bool $allowCrossRegionModel
+   */
+  public function setAllowCrossRegionModel($allowCrossRegionModel)
+  {
+    $this->allowCrossRegionModel = $allowCrossRegionModel;
+  }
+  /**
+   * @return bool
+   */
+  public function getAllowCrossRegionModel()
+  {
+    return $this->allowCrossRegionModel;
+  }
   /**
    * Optional. The autorater config for the evaluation run.
    *
@@ -50,6 +106,22 @@ class GoogleCloudAiplatformV1EvaluationRunEvaluationConfig extends \Google\Colle
     return $this->autoraterConfig;
   }
   /**
+   * Optional. Configuration for exporting evaluation results to Cloud Logging.
+   *
+   * @param GoogleCloudAiplatformV1CloudLoggingConfig $cloudLoggingConfig
+   */
+  public function setCloudLoggingConfig(GoogleCloudAiplatformV1CloudLoggingConfig $cloudLoggingConfig)
+  {
+    $this->cloudLoggingConfig = $cloudLoggingConfig;
+  }
+  /**
+   * @return GoogleCloudAiplatformV1CloudLoggingConfig
+   */
+  public function getCloudLoggingConfig()
+  {
+    return $this->cloudLoggingConfig;
+  }
+  /**
    * Optional. Specifications for custom dataset-level aggregations.
    *
    * @param GoogleCloudAiplatformV1DatasetCustomMetric[] $datasetCustomMetrics
@@ -64,6 +136,23 @@ class GoogleCloudAiplatformV1EvaluationRunEvaluationConfig extends \Google\Colle
   public function getDatasetCustomMetrics()
   {
     return $this->datasetCustomMetrics;
+  }
+  /**
+   * Optional. Specifications for loss analysis. Each config can be specified
+   * for one metric.
+   *
+   * @param GoogleCloudAiplatformV1LossAnalysisConfig[] $lossAnalysisConfig
+   */
+  public function setLossAnalysisConfig($lossAnalysisConfig)
+  {
+    $this->lossAnalysisConfig = $lossAnalysisConfig;
+  }
+  /**
+   * @return GoogleCloudAiplatformV1LossAnalysisConfig[]
+   */
+  public function getLossAnalysisConfig()
+  {
+    return $this->lossAnalysisConfig;
   }
   /**
    * Optional. The metrics to be calculated in the evaluation run. Required when

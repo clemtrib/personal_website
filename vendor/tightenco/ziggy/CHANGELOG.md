@@ -8,6 +8,49 @@ Breaking changes are marked with ⚠️.
 
 ## [Unreleased]
 
+## [v2.7.0] - 2026-11-14
+
+**Added**
+
+* fix: allow dynamic location and config in Router and ZiggyVue by @helmipradita in https://github.com/tighten/ziggy/pull/902
+
+**Fixed**
+
+* Generate the types file when --types is passed as a boolean by @lazerg in https://github.com/tighten/ziggy/pull/896
+* Don't block packages with Composer security advisories by @bakerkretzmar in https://github.com/tighten/ziggy/pull/903
+* Honor absolute paths passed to ziggy:generate by @lazerg in https://github.com/tighten/ziggy/pull/895
+* Handle malformed URIs when matching routes by @Jussi-Mannisto in https://github.com/tighten/ziggy/pull/899
+
+## [v2.6.5] - 2026-10-10
+
+**Fixed**
+
+* Resolve route key names from inherited attributes by @bakerkretzmar in https://github.com/tighten/ziggy/pull/897
+
+**Changed**
+
+* Microbundle to tsdown migration by @abetwothree in https://github.com/tighten/ziggy/pull/886
+
+## [v2.6.4] - 2026-08-18
+
+**Fixed**
+
+* Fix intellisense/completions for partial route parameter objects by @bakerkretzmar in https://github.com/tighten/ziggy/pull/880
+* Check if model has table or route key attribute to determine bindings by @bram-pkg in https://github.com/tighten/ziggy/pull/894
+
+## [v2.6.3] - 2026-06-23
+
+**Fixed**
+
+* Fix TypeError when optional params omitted from array (fixes #736) by @pataar in https://github.com/tighten/ziggy/pull/878
+* Docs: Update PHP_CodeSniffer repository link by @rodrigoprimo in https://github.com/tighten/ziggy/pull/881
+* Create the directory for a custom types path if it doesn't exist by @lazerg in https://github.com/tighten/ziggy/pull/888
+
+**Changed**
+
+* Brand RouteUrl type to distinguish it from plain strings by @pataar in https://github.com/tighten/ziggy/pull/877
+* Test on Laravel 13 by @bakerkretzmar in https://github.com/tighten/ziggy/pull/874
+
 ## [v2.6.2] - 2026-03-05
 
 **Fixed**
@@ -517,7 +560,11 @@ See [UPGRADING](UPGRADING.md#upgrading-from-1x-to-2x) for detailed upgrade instr
 
 For previous changes see the [Releases](https://github.com/tighten/ziggy/releases) page.
 
-[Unreleased]: https://github.com/tighten/ziggy/compare/v2.6.2...HEAD
+[Unreleased]: https://github.com/tighten/ziggy/compare/v2.7.0...HEAD
+[v2.7.0]: https://github.com/tighten/ziggy/compare/v2.6.5...v2.7.0
+[v2.6.5]: https://github.com/tighten/ziggy/compare/v2.6.4...v2.6.5
+[v2.6.4]: https://github.com/tighten/ziggy/compare/v2.6.3...v2.6.4
+[v2.6.3]: https://github.com/tighten/ziggy/compare/v2.6.2...v2.6.3
 [v2.6.2]: https://github.com/tighten/ziggy/compare/v2.6.1...v2.6.2
 [v2.6.1]: https://github.com/tighten/ziggy/compare/v2.6.0...v2.6.1
 [v2.6.0]: https://github.com/tighten/ziggy/compare/v2.5.3...v2.6.0

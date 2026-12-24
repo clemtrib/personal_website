@@ -21,6 +21,7 @@ use Google\Service\SQLAdmin\Operation;
 use Google\Service\SQLAdmin\PerformDiskShrinkContext;
 use Google\Service\SQLAdmin\SqlInstancesGetDiskShrinkConfigResponse;
 use Google\Service\SQLAdmin\SqlInstancesGetLatestRecoveryTimeResponse;
+use Google\Service\SQLAdmin\SqlInstancesReconcileNetworkingRequest;
 use Google\Service\SQLAdmin\SqlInstancesRescheduleMaintenanceRequestBody;
 use Google\Service\SQLAdmin\SqlInstancesResetReplicaSizeRequest;
 use Google\Service\SQLAdmin\SqlInstancesStartExternalSyncRequest;
@@ -44,6 +45,8 @@ class ProjectsInstances extends \Google\Service\Resource
    * @param string $instance Cloud SQL instance ID. This does not include the
    * project ID.
    * @param array $optParams Optional parameters.
+   *
+   * @opt_param string location Optional. Region of the Cloud SQL instance.
    * @return SqlInstancesGetDiskShrinkConfigResponse
    * @throws \Google\Service\Exception
    */
@@ -62,6 +65,7 @@ class ProjectsInstances extends \Google\Service\Resource
    * project ID.
    * @param array $optParams Optional parameters.
    *
+   * @opt_param string location Optional. Region of the Cloud SQL instance.
    * @opt_param string sourceInstanceDeletionTime The timestamp used to identify
    * the time when the source instance is deleted. If this instance is deleted,
    * then you must set the timestamp.
@@ -82,6 +86,8 @@ class ProjectsInstances extends \Google\Service\Resource
    * project ID.
    * @param PerformDiskShrinkContext $postBody
    * @param array $optParams Optional parameters.
+   *
+   * @opt_param string location Optional. Region of the Cloud SQL instance.
    * @return Operation
    * @throws \Google\Service\Exception
    */
@@ -92,6 +98,26 @@ class ProjectsInstances extends \Google\Service\Resource
     return $this->call('performDiskShrink', [$params], Operation::class);
   }
   /**
+   * Repairs and recreates networking resources for a Cloud SQL instance. For
+   * Private Service Connect (PSC), this operation recreates PSC DNS write
+   * endpoints on specified VPC networks and reconciles Private Service Connect
+   * connectivity infrastructure for the instance. (instances.reconcileNetworking)
+   *
+   * @param string $project Required. Project ID of the project that contains the
+   * instance.
+   * @param string $instance Required. Cloud SQL instance ID.
+   * @param SqlInstancesReconcileNetworkingRequest $postBody
+   * @param array $optParams Optional parameters.
+   * @return Operation
+   * @throws \Google\Service\Exception
+   */
+  public function reconcileNetworking($project, $instance, SqlInstancesReconcileNetworkingRequest $postBody, $optParams = [])
+  {
+    $params = ['project' => $project, 'instance' => $instance, 'postBody' => $postBody];
+    $params = array_merge($params, $optParams);
+    return $this->call('reconcileNetworking', [$params], Operation::class);
+  }
+  /**
    * Reschedules the maintenance on the given instance.
    * (instances.rescheduleMaintenance)
    *
@@ -100,6 +126,8 @@ class ProjectsInstances extends \Google\Service\Resource
    * project ID.
    * @param SqlInstancesRescheduleMaintenanceRequestBody $postBody
    * @param array $optParams Optional parameters.
+   *
+   * @opt_param string location Optional. Region of the Cloud SQL instance.
    * @return Operation
    * @throws \Google\Service\Exception
    */

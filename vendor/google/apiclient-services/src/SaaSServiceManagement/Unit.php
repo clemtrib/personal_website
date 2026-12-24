@@ -19,6 +19,9 @@ namespace Google\Service\SaaSServiceManagement;
 
 class Unit extends \Google\Collection
 {
+  /**
+   * Unspecified management mode.
+   */
   public const MANAGEMENT_MODE_MANAGEMENT_MODE_UNSPECIFIED = 'MANAGEMENT_MODE_UNSPECIFIED';
   /**
    * Unit's lifecycle is managed by the user.
@@ -60,6 +63,9 @@ class Unit extends \Google\Collection
    * Unit has error, when it is not ready and some error operation
    */
   public const STATE_UNIT_STATE_ERROR = 'UNIT_STATE_ERROR';
+  /**
+   * Unspecified system managed state.
+   */
   public const SYSTEM_MANAGED_STATE_SYSTEM_MANAGED_STATE_UNSPECIFIED = 'SYSTEM_MANAGED_STATE_UNSPECIFIED';
   /**
    * Unit has dependents attached.
@@ -83,6 +89,14 @@ class Unit extends \Google\Collection
    * @var string[]
    */
   public $annotations;
+  /**
+   * Optional. Reference to the AppHub Application this unit belongs to. All
+   * resources deployed in this Unit will be associated with the specified
+   * Application.
+   *
+   * @var string
+   */
+  public $application;
   protected $conditionsType = UnitCondition::class;
   protected $conditionsDataType = 'array';
   /**
@@ -103,12 +117,6 @@ class Unit extends \Google\Collection
    * @var string
    */
   public $etag;
-  /**
-   * Optional. Output only. Flag revisions used by this Unit.
-   *
-   * @var string[]
-   */
-  public $flagRevisions;
   protected $inputVariablesType = UnitVariable::class;
   protected $inputVariablesDataType = 'array';
   /**
@@ -215,12 +223,6 @@ class Unit extends \Google\Collection
    */
   public $uid;
   /**
-   * Optional. Output only. Reference to the UnitGroup this unit belongs to.
-   *
-   * @var string
-   */
-  public $unitGroup;
-  /**
    * Optional. Reference to the UnitKind this Unit belongs to. Immutable once
    * set.
    *
@@ -254,6 +256,24 @@ class Unit extends \Google\Collection
   public function getAnnotations()
   {
     return $this->annotations;
+  }
+  /**
+   * Optional. Reference to the AppHub Application this unit belongs to. All
+   * resources deployed in this Unit will be associated with the specified
+   * Application.
+   *
+   * @param string $application
+   */
+  public function setApplication($application)
+  {
+    $this->application = $application;
+  }
+  /**
+   * @return string
+   */
+  public function getApplication()
+  {
+    return $this->application;
   }
   /**
    * Optional. Output only. A set of conditions which indicate the various
@@ -338,22 +358,6 @@ class Unit extends \Google\Collection
   public function getEtag()
   {
     return $this->etag;
-  }
-  /**
-   * Optional. Output only. Flag revisions used by this Unit.
-   *
-   * @param string[] $flagRevisions
-   */
-  public function setFlagRevisions($flagRevisions)
-  {
-    $this->flagRevisions = $flagRevisions;
-  }
-  /**
-   * @return string[]
-   */
-  public function getFlagRevisions()
-  {
-    return $this->flagRevisions;
   }
   /**
    * Optional. Output only. Indicates the current input variables deployed by
@@ -466,8 +470,8 @@ class Unit extends \Google\Collection
   /**
    * Optional. Output only. Set of key/value pairs corresponding to output
    * variables from execution of actuation templates. The variables are declared
-   * in actuation configs (e.g in helm chart or terraform) and the values are
-   * fetched and returned by the actuation engine upon completion of execution.
+   * in actuation configs (in Terraform for example) and the values are fetched
+   * and returned by the actuation engine upon completion of execution.
    *
    * @param UnitVariable[] $outputVariables
    */
@@ -659,22 +663,6 @@ class Unit extends \Google\Collection
   public function getUid()
   {
     return $this->uid;
-  }
-  /**
-   * Optional. Output only. Reference to the UnitGroup this unit belongs to.
-   *
-   * @param string $unitGroup
-   */
-  public function setUnitGroup($unitGroup)
-  {
-    $this->unitGroup = $unitGroup;
-  }
-  /**
-   * @return string
-   */
-  public function getUnitGroup()
-  {
-    return $this->unitGroup;
   }
   /**
    * Optional. Reference to the UnitKind this Unit belongs to. Immutable once

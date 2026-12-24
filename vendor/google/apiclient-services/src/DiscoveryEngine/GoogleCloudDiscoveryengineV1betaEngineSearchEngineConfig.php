@@ -78,6 +78,15 @@ class GoogleCloudDiscoveryengineV1betaEngineSearchEngineConfig extends \Google\C
    */
   public const REQUIRED_SUBSCRIPTION_TIER_SUBSCRIPTION_TIER_FRONTLINE_STARTER = 'SUBSCRIPTION_TIER_FRONTLINE_STARTER';
   /**
+   * Represents the Gemini Enterprise Consumption-only tier: $0 subscription
+   * billed purely on usage (PAYG).
+   */
+  public const REQUIRED_SUBSCRIPTION_TIER_SUBSCRIPTION_TIER_CONSUMPTION_ONLY = 'SUBSCRIPTION_TIER_CONSUMPTION_ONLY';
+  /**
+   * Gemini Enterprise EDU tier for government in emerging markets.
+   */
+  public const REQUIRED_SUBSCRIPTION_TIER_SUBSCRIPTION_TIER_EDU_GOV_EMERGING = 'SUBSCRIPTION_TIER_EDU_GOV_EMERGING';
+  /**
    * Default value when the enum is unspecified. This is invalid to use.
    */
   public const SEARCH_TIER_SEARCH_TIER_UNSPECIFIED = 'SEARCH_TIER_UNSPECIFIED';
@@ -91,10 +100,11 @@ class GoogleCloudDiscoveryengineV1betaEngineSearchEngineConfig extends \Google\C
   public const SEARCH_TIER_SEARCH_TIER_ENTERPRISE = 'SEARCH_TIER_ENTERPRISE';
   protected $collection_key = 'searchAddOns';
   /**
-   * Optional. The required subscription tier of this engine. They cannot be
-   * modified after engine creation. If the required subscription tier is
-   * search, user with higher license tier like assist can still access the
-   * standalone app associated with this engine.
+   * Optional. The required subscription tier of this engine. If the required
+   * subscription tier is search, user with higher license tier like assist can
+   * still access the standalone app associated with this engine. Web grounding
+   * feature is only available on the app if it is set as
+   * SubscriptionTier.SUBSCRIPTION_TIER_SEARCH_AND_ASSISTANT.
    *
    * @var string
    */
@@ -115,10 +125,11 @@ class GoogleCloudDiscoveryengineV1betaEngineSearchEngineConfig extends \Google\C
   public $searchTier;
 
   /**
-   * Optional. The required subscription tier of this engine. They cannot be
-   * modified after engine creation. If the required subscription tier is
-   * search, user with higher license tier like assist can still access the
-   * standalone app associated with this engine.
+   * Optional. The required subscription tier of this engine. If the required
+   * subscription tier is search, user with higher license tier like assist can
+   * still access the standalone app associated with this engine. Web grounding
+   * feature is only available on the app if it is set as
+   * SubscriptionTier.SUBSCRIPTION_TIER_SEARCH_AND_ASSISTANT.
    *
    * Accepted values: SUBSCRIPTION_TIER_UNSPECIFIED, SUBSCRIPTION_TIER_SEARCH,
    * SUBSCRIPTION_TIER_SEARCH_AND_ASSISTANT, SUBSCRIPTION_TIER_NOTEBOOK_LM,
@@ -126,7 +137,8 @@ class GoogleCloudDiscoveryengineV1betaEngineSearchEngineConfig extends \Google\C
    * SUBSCRIPTION_TIER_AGENTSPACE_BUSINESS, SUBSCRIPTION_TIER_ENTERPRISE,
    * SUBSCRIPTION_TIER_ENTERPRISE_EMERGING, SUBSCRIPTION_TIER_EDU,
    * SUBSCRIPTION_TIER_EDU_PRO, SUBSCRIPTION_TIER_EDU_EMERGING,
-   * SUBSCRIPTION_TIER_EDU_PRO_EMERGING, SUBSCRIPTION_TIER_FRONTLINE_STARTER
+   * SUBSCRIPTION_TIER_EDU_PRO_EMERGING, SUBSCRIPTION_TIER_FRONTLINE_STARTER,
+   * SUBSCRIPTION_TIER_CONSUMPTION_ONLY, SUBSCRIPTION_TIER_EDU_GOV_EMERGING
    *
    * @param self::REQUIRED_SUBSCRIPTION_TIER_* $requiredSubscriptionTier
    */

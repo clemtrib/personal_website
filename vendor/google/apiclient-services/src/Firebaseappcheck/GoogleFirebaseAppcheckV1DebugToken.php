@@ -26,10 +26,10 @@ class GoogleFirebaseAppcheckV1DebugToken extends \Google\Model
    */
   public $displayName;
   /**
-   * Optional. This checksum is computed by the server based on the value of
-   * other fields, and may be sent on update and delete requests to ensure the
-   * client has an up-to-date value before proceeding. This etag is strongly
-   * validated as defined by RFC 7232.
+   * This checksum is computed by the server based on the value of other fields,
+   * and may be sent on update and delete requests to ensure the client has an
+   * up-to-date value before proceeding. This etag is strongly validated as
+   * defined by RFC 7232.
    *
    * @var string
    */
@@ -44,7 +44,7 @@ class GoogleFirebaseAppcheckV1DebugToken extends \Google\Model
   /**
    * Required. Input only. Immutable. The secret token itself. Must be provided
    * during creation, and must be a UUID4, case insensitive. This field is
-   * immutable once set, and cannot be provided during an UpdateDebugToken
+   * immutable once set, and cannot be provided during a UpdateDebugToken
    * request. You can, however, delete this debug token using DeleteDebugToken
    * to revoke it. For security reasons, this field will never be populated in
    * any response.
@@ -76,10 +76,10 @@ class GoogleFirebaseAppcheckV1DebugToken extends \Google\Model
     return $this->displayName;
   }
   /**
-   * Optional. This checksum is computed by the server based on the value of
-   * other fields, and may be sent on update and delete requests to ensure the
-   * client has an up-to-date value before proceeding. This etag is strongly
-   * validated as defined by RFC 7232.
+   * This checksum is computed by the server based on the value of other fields,
+   * and may be sent on update and delete requests to ensure the client has an
+   * up-to-date value before proceeding. This etag is strongly validated as
+   * defined by RFC 7232.
    *
    * @param string $etag
    */
@@ -114,7 +114,7 @@ class GoogleFirebaseAppcheckV1DebugToken extends \Google\Model
   /**
    * Required. Input only. Immutable. The secret token itself. Must be provided
    * during creation, and must be a UUID4, case insensitive. This field is
-   * immutable once set, and cannot be provided during an UpdateDebugToken
+   * immutable once set, and cannot be provided during a UpdateDebugToken
    * request. You can, however, delete this debug token using DeleteDebugToken
    * to revoke it. For security reasons, this field will never be populated in
    * any response.

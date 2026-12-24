@@ -19,6 +19,7 @@ namespace Google\Service\CloudKMS\Resource;
 
 use Google\Service\CloudKMS\AutokeyConfig;
 use Google\Service\CloudKMS\KeyAccessJustificationsPolicyConfig;
+use Google\Service\CloudKMS\ShowEffectiveAutokeyConfigResponse;
 
 /**
  * The "folders" collection of methods.
@@ -49,7 +50,9 @@ class Folders extends \Google\Service\Resource
   }
   /**
    * Gets the KeyAccessJustificationsPolicyConfig for a given organization,
-   * folder, or project. (folders.getKajPolicyConfig)
+   * folder, or project. # IAM Permissions Authorization requires the following
+   * IAM permission on the specified resource `name`: -
+   * `cloudkms.kajPolicyConfigs.get` (folders.getKajPolicyConfig)
    *
    * @param string $name Required. Specifies the name of the
    * KeyAccessJustificationsPolicyConfig to get.
@@ -62,6 +65,28 @@ class Folders extends \Google\Service\Resource
     $params = ['name' => $name];
     $params = array_merge($params, $optParams);
     return $this->call('getKajPolicyConfig', [$params], KeyAccessJustificationsPolicyConfig::class);
+  }
+  /**
+   * Returns the effective Cloud KMS Autokey configuration for a given project or
+   * folder. Note on permissions: - If called on a project (`projects/{project}`),
+   * requires `cloudkms.projects.showEffectiveAutokeyConfig`. - If called on a
+   * folder (`folders/{folder}`), requires
+   * `cloudkms.folders.showEffectiveAutokeyConfig`.
+   * (folders.showEffectiveAutokeyConfig)
+   *
+   * @param string $parent Required. Name of the resource project or folder to
+   * show the effective Cloud KMS Autokey configuration for. This may be helpful
+   * for evaluating the effect of nested folder configurations on a given resource
+   * project. Format: * projects/{project} * folders/{folder}
+   * @param array $optParams Optional parameters.
+   * @return ShowEffectiveAutokeyConfigResponse
+   * @throws \Google\Service\Exception
+   */
+  public function showEffectiveAutokeyConfig($parent, $optParams = [])
+  {
+    $params = ['parent' => $parent];
+    $params = array_merge($params, $optParams);
+    return $this->call('showEffectiveAutokeyConfig', [$params], ShowEffectiveAutokeyConfigResponse::class);
   }
   /**
    * Updates the AutokeyConfig for a folder or a project. The caller must have
@@ -91,7 +116,10 @@ class Folders extends \Google\Service\Resource
   }
   /**
    * Updates the KeyAccessJustificationsPolicyConfig for a given organization,
-   * folder, or project. (folders.updateKajPolicyConfig)
+   * folder, or project. # IAM Permissions Authorization requires the following
+   * IAM permission on the specified resource
+   * `key_access_justifications_policy_config.name`: -
+   * `cloudkms.kajPolicyConfigs.update` (folders.updateKajPolicyConfig)
    *
    * @param string $name Identifier. Represents the resource name for this
    * KeyAccessJustificationsPolicyConfig in the format of

@@ -20,12 +20,80 @@ namespace Google\Service\HomeGraphService;
 class TraitData extends \Google\Model
 {
   /**
+   * Other metadata for the trait. The time the client update was committed in
+   * the server.
+   *
+   * @var string
+   */
+  public $commitTime;
+  protected $jsonTraitType = JsonTrait::class;
+  protected $jsonTraitDataType = '';
+  /**
+   * The custom timestamp supplied by the provider during a
+   * ReportStateAndNotification update (if provided). This field is returned as
+   * part of the `QueryResponse`.
+   *
+   * @var string
+   */
+  public $providerUpdateTime;
+  /**
    * The Provider Home API trait payload.
    *
    * @var array[]
    */
   public $trait;
 
+  /**
+   * Other metadata for the trait. The time the client update was committed in
+   * the server.
+   *
+   * @param string $commitTime
+   */
+  public function setCommitTime($commitTime)
+  {
+    $this->commitTime = $commitTime;
+  }
+  /**
+   * @return string
+   */
+  public function getCommitTime()
+  {
+    return $this->commitTime;
+  }
+  /**
+   * Contains the dynamic JSON trait payload.
+   *
+   * @param JsonTrait $jsonTrait
+   */
+  public function setJsonTrait(JsonTrait $jsonTrait)
+  {
+    $this->jsonTrait = $jsonTrait;
+  }
+  /**
+   * @return JsonTrait
+   */
+  public function getJsonTrait()
+  {
+    return $this->jsonTrait;
+  }
+  /**
+   * The custom timestamp supplied by the provider during a
+   * ReportStateAndNotification update (if provided). This field is returned as
+   * part of the `QueryResponse`.
+   *
+   * @param string $providerUpdateTime
+   */
+  public function setProviderUpdateTime($providerUpdateTime)
+  {
+    $this->providerUpdateTime = $providerUpdateTime;
+  }
+  /**
+   * @return string
+   */
+  public function getProviderUpdateTime()
+  {
+    return $this->providerUpdateTime;
+  }
   /**
    * The Provider Home API trait payload.
    *

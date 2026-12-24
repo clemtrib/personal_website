@@ -21,72 +21,102 @@ class VideoPerformanceAd extends \Google\Collection
 {
   protected $collection_key = 'videos';
   /**
-   * The list of text assets shown on the call-to-action button.
+   * Optional. The list of text assets shown on the call-to-action button. Must
+   * be set if headlines is set.
    *
    * @var string[]
    */
   public $actionButtonLabels;
+  /**
+   * Optional. The business name shown on the ad. This setting is required
+   * unless defaultBusinessName is set for the parent advertiser. If this field
+   * is unset, the advertiser's default business name is used.
+   *
+   * @var string
+   */
+  public $businessName;
   protected $companionBannersType = ImageAsset::class;
   protected $companionBannersDataType = 'array';
   /**
-   * The custom parameters and accompanying values to add to the tracking URL.
+   * Optional. The custom parameters and accompanying values to add to the
+   * tracking URL.
    *
    * @var string[]
    */
   public $customParameters;
   /**
-   * The list of descriptions shown on the call-to-action banner.
+   * Optional. The list of descriptions shown on the call-to-action banner. Must
+   * be set unless the parent line item's lineItemType is
+   * `LINE_ITEM_TYPE_YOUTUBE_AND_PARTNERS_NON_SKIPPABLE`, in which case this
+   * field cannot be set.
    *
    * @var string[]
    */
   public $descriptions;
   /**
-   * The first piece after the domain in the display URL.
+   * Optional. The first piece after the domain in the display URL.
    *
    * @var string
    */
   public $displayUrlBreadcrumb1;
   /**
-   * The second piece after the domain in the display URL.
+   * Optional. The second piece after the domain in the display URL. Can only be
+   * set if displayUrlBreadcrumb1 is also set.
    *
    * @var string
    */
   public $displayUrlBreadcrumb2;
   /**
-   * The domain of the display URL.
+   * Output only. The domain of the display URL.
    *
    * @var string
    */
   public $domain;
   /**
-   * The URL address of the webpage that people reach after they click the ad.
+   * Required. The URL address of the webpage that people reach after they click
+   * the ad.
    *
    * @var string
    */
   public $finalUrl;
   /**
-   * The list of headlines shown on the call-to-action banner.
+   * Optional. The list of headlines shown on the call-to-action banner.
    *
    * @var string[]
    */
   public $headlines;
+  protected $logoType = ImageAsset::class;
+  protected $logoDataType = '';
   /**
-   * The list of long headlines shown on the call-to-action banner.
+   * Optional. The list of long headlines shown on the call-to-action banner.
+   * Must be set unless the parent line item's lineItemType is
+   * `LINE_ITEM_TYPE_YOUTUBE_AND_PARTNERS_NON_SKIPPABLE`, in which case this
+   * field cannot be set.
    *
    * @var string[]
    */
   public $longHeadlines;
   /**
-   * The URL address loaded in the background for tracking purposes.
+   * Output only. The URL address loaded in the background for tracking
+   * purposes. In v4 and earlier, this field represents the tracking URL
+   * specified by the user manually. This can be found at
+   * userSpecifiedTrackingUrl in v5.
    *
    * @var string
    */
   public $trackingUrl;
+  /**
+   * Optional. The tracking URL specified by the user manually.
+   *
+   * @var string
+   */
+  public $userSpecifiedTrackingUrl;
   protected $videosType = YoutubeVideoDetails::class;
   protected $videosDataType = 'array';
 
   /**
-   * The list of text assets shown on the call-to-action button.
+   * Optional. The list of text assets shown on the call-to-action button. Must
+   * be set if headlines is set.
    *
    * @param string[] $actionButtonLabels
    */
@@ -102,7 +132,25 @@ class VideoPerformanceAd extends \Google\Collection
     return $this->actionButtonLabels;
   }
   /**
-   * The list of companion banners used by this ad.
+   * Optional. The business name shown on the ad. This setting is required
+   * unless defaultBusinessName is set for the parent advertiser. If this field
+   * is unset, the advertiser's default business name is used.
+   *
+   * @param string $businessName
+   */
+  public function setBusinessName($businessName)
+  {
+    $this->businessName = $businessName;
+  }
+  /**
+   * @return string
+   */
+  public function getBusinessName()
+  {
+    return $this->businessName;
+  }
+  /**
+   * Optional. The list of companion banners used by this ad.
    *
    * @param ImageAsset[] $companionBanners
    */
@@ -118,7 +166,8 @@ class VideoPerformanceAd extends \Google\Collection
     return $this->companionBanners;
   }
   /**
-   * The custom parameters and accompanying values to add to the tracking URL.
+   * Optional. The custom parameters and accompanying values to add to the
+   * tracking URL.
    *
    * @param string[] $customParameters
    */
@@ -134,7 +183,10 @@ class VideoPerformanceAd extends \Google\Collection
     return $this->customParameters;
   }
   /**
-   * The list of descriptions shown on the call-to-action banner.
+   * Optional. The list of descriptions shown on the call-to-action banner. Must
+   * be set unless the parent line item's lineItemType is
+   * `LINE_ITEM_TYPE_YOUTUBE_AND_PARTNERS_NON_SKIPPABLE`, in which case this
+   * field cannot be set.
    *
    * @param string[] $descriptions
    */
@@ -150,7 +202,7 @@ class VideoPerformanceAd extends \Google\Collection
     return $this->descriptions;
   }
   /**
-   * The first piece after the domain in the display URL.
+   * Optional. The first piece after the domain in the display URL.
    *
    * @param string $displayUrlBreadcrumb1
    */
@@ -166,7 +218,8 @@ class VideoPerformanceAd extends \Google\Collection
     return $this->displayUrlBreadcrumb1;
   }
   /**
-   * The second piece after the domain in the display URL.
+   * Optional. The second piece after the domain in the display URL. Can only be
+   * set if displayUrlBreadcrumb1 is also set.
    *
    * @param string $displayUrlBreadcrumb2
    */
@@ -182,7 +235,7 @@ class VideoPerformanceAd extends \Google\Collection
     return $this->displayUrlBreadcrumb2;
   }
   /**
-   * The domain of the display URL.
+   * Output only. The domain of the display URL.
    *
    * @param string $domain
    */
@@ -198,7 +251,8 @@ class VideoPerformanceAd extends \Google\Collection
     return $this->domain;
   }
   /**
-   * The URL address of the webpage that people reach after they click the ad.
+   * Required. The URL address of the webpage that people reach after they click
+   * the ad.
    *
    * @param string $finalUrl
    */
@@ -214,7 +268,7 @@ class VideoPerformanceAd extends \Google\Collection
     return $this->finalUrl;
   }
   /**
-   * The list of headlines shown on the call-to-action banner.
+   * Optional. The list of headlines shown on the call-to-action banner.
    *
    * @param string[] $headlines
    */
@@ -230,7 +284,28 @@ class VideoPerformanceAd extends \Google\Collection
     return $this->headlines;
   }
   /**
-   * The list of long headlines shown on the call-to-action banner.
+   * Optional. The logo image used by this ad. This setting is required unless
+   * defaultLogoAssetId is set for the parent advertiser. If this field is
+   * unset, the advertiser's default logo asset is used.
+   *
+   * @param ImageAsset $logo
+   */
+  public function setLogo(ImageAsset $logo)
+  {
+    $this->logo = $logo;
+  }
+  /**
+   * @return ImageAsset
+   */
+  public function getLogo()
+  {
+    return $this->logo;
+  }
+  /**
+   * Optional. The list of long headlines shown on the call-to-action banner.
+   * Must be set unless the parent line item's lineItemType is
+   * `LINE_ITEM_TYPE_YOUTUBE_AND_PARTNERS_NON_SKIPPABLE`, in which case this
+   * field cannot be set.
    *
    * @param string[] $longHeadlines
    */
@@ -246,7 +321,10 @@ class VideoPerformanceAd extends \Google\Collection
     return $this->longHeadlines;
   }
   /**
-   * The URL address loaded in the background for tracking purposes.
+   * Output only. The URL address loaded in the background for tracking
+   * purposes. In v4 and earlier, this field represents the tracking URL
+   * specified by the user manually. This can be found at
+   * userSpecifiedTrackingUrl in v5.
    *
    * @param string $trackingUrl
    */
@@ -262,7 +340,23 @@ class VideoPerformanceAd extends \Google\Collection
     return $this->trackingUrl;
   }
   /**
-   * The list of YouTube video assets used by this ad.
+   * Optional. The tracking URL specified by the user manually.
+   *
+   * @param string $userSpecifiedTrackingUrl
+   */
+  public function setUserSpecifiedTrackingUrl($userSpecifiedTrackingUrl)
+  {
+    $this->userSpecifiedTrackingUrl = $userSpecifiedTrackingUrl;
+  }
+  /**
+   * @return string
+   */
+  public function getUserSpecifiedTrackingUrl()
+  {
+    return $this->userSpecifiedTrackingUrl;
+  }
+  /**
+   * Required. The list of YouTube video assets used by this ad.
    *
    * @param YoutubeVideoDetails[] $videos
    */

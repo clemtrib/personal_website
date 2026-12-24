@@ -30,10 +30,10 @@ class SlurmNodeSet extends \Google\Collection
   protected $computeInstanceType = ComputeInstanceSlurmNodeSet::class;
   protected $computeInstanceDataType = '';
   /**
-   * Required. Identifier for the nodeset, which allows it to be referenced by
-   * partitions. Must conform to
-   * [RFC-1034](https://datatracker.ietf.org/doc/html/rfc1034) (lower-case,
-   * alphanumeric, and at most 63 characters).
+   * Required. The ID for the nodeset, which allows it to be referenced by
+   * cluster partitions. The nodeset ID must start with a lowercase letter
+   * (`a`-`z`), use only lowercase letters or numbers, and contain up to 15
+   * characters. For example, specify `nodeset001`.
    *
    * @var string
    */
@@ -48,6 +48,8 @@ class SlurmNodeSet extends \Google\Collection
    * @var string
    */
   public $maxDynamicNodeCount;
+  protected $serviceAccountType = ServiceAccount::class;
+  protected $serviceAccountDataType = '';
   /**
    * Optional. Number of nodes to be statically created for this nodeset. The
    * cluster will attempt to ensure that at least this many nodes exist at all
@@ -94,10 +96,10 @@ class SlurmNodeSet extends \Google\Collection
     return $this->computeInstance;
   }
   /**
-   * Required. Identifier for the nodeset, which allows it to be referenced by
-   * partitions. Must conform to
-   * [RFC-1034](https://datatracker.ietf.org/doc/html/rfc1034) (lower-case,
-   * alphanumeric, and at most 63 characters).
+   * Required. The ID for the nodeset, which allows it to be referenced by
+   * cluster partitions. The nodeset ID must start with a lowercase letter
+   * (`a`-`z`), use only lowercase letters or numbers, and contain up to 15
+   * characters. For example, specify `nodeset001`.
    *
    * @param string $id
    */
@@ -131,6 +133,23 @@ class SlurmNodeSet extends \Google\Collection
   public function getMaxDynamicNodeCount()
   {
     return $this->maxDynamicNodeCount;
+  }
+  /**
+   * Optional. Immutable. Service account to be used by instances in the
+   * nodeset.
+   *
+   * @param ServiceAccount $serviceAccount
+   */
+  public function setServiceAccount(ServiceAccount $serviceAccount)
+  {
+    $this->serviceAccount = $serviceAccount;
+  }
+  /**
+   * @return ServiceAccount
+   */
+  public function getServiceAccount()
+  {
+    return $this->serviceAccount;
   }
   /**
    * Optional. Number of nodes to be statically created for this nodeset. The

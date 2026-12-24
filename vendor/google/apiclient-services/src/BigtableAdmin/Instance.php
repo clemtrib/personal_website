@@ -89,6 +89,13 @@ class Instance extends \Google\Model
    */
   public $edition;
   /**
+   * Output only. The region where Knowledge Catalog data is synced to and
+   * stored, including user-created aspects.
+   *
+   * @var string
+   */
+  public $knowledgeCatalogRegion;
+  /**
    * Labels are a flexible and lightweight mechanism for organizing cloud
    * resources into groups that reflect a customer's organizational needs and
    * deployment strategies. They can be used to filter resources and aggregate
@@ -97,7 +104,10 @@ class Instance extends \Google\Model
    * must be between 0 and 63 characters long and must conform to the regular
    * expression: `[\p{Ll}\p{Lo}\p{N}_-]{0,63}`. * No more than 64 labels can be
    * associated with a given resource. * Keys and values must both be under 128
-   * bytes.
+   * bytes. Labels and Tags (below) are both used to bind metadata to resources,
+   * with different use-cases. See https://cloud.google.com/resource-
+   * manager/docs/tags/tags-overview for an in-depth overview on the difference
+   * between tags and labels.
    *
    * @var string[]
    */
@@ -200,6 +210,23 @@ class Instance extends \Google\Model
     return $this->edition;
   }
   /**
+   * Output only. The region where Knowledge Catalog data is synced to and
+   * stored, including user-created aspects.
+   *
+   * @param string $knowledgeCatalogRegion
+   */
+  public function setKnowledgeCatalogRegion($knowledgeCatalogRegion)
+  {
+    $this->knowledgeCatalogRegion = $knowledgeCatalogRegion;
+  }
+  /**
+   * @return string
+   */
+  public function getKnowledgeCatalogRegion()
+  {
+    return $this->knowledgeCatalogRegion;
+  }
+  /**
    * Labels are a flexible and lightweight mechanism for organizing cloud
    * resources into groups that reflect a customer's organizational needs and
    * deployment strategies. They can be used to filter resources and aggregate
@@ -208,7 +235,10 @@ class Instance extends \Google\Model
    * must be between 0 and 63 characters long and must conform to the regular
    * expression: `[\p{Ll}\p{Lo}\p{N}_-]{0,63}`. * No more than 64 labels can be
    * associated with a given resource. * Keys and values must both be under 128
-   * bytes.
+   * bytes. Labels and Tags (below) are both used to bind metadata to resources,
+   * with different use-cases. See https://cloud.google.com/resource-
+   * manager/docs/tags/tags-overview for an in-depth overview on the difference
+   * between tags and labels.
    *
    * @param string[] $labels
    */

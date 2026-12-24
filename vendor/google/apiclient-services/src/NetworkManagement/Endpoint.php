@@ -137,6 +137,24 @@ class Endpoint extends \Google\Model
    */
   public $cloudSqlInstance;
   /**
+   * A [Datastream Private Connection](https://docs.cloud.google.com/datastream/
+   * docs/reference/rest/v1/projects.locations.privateConnections) name format:
+   * projects/{project}/locations/{location}/privateConnections/{privateConnecti
+   * on}.
+   *
+   * @var string
+   */
+  public $datastreamPrivateConnection;
+  /**
+   * A [DMS Private Connection](https://docs.cloud.google.com/database-
+   * migration/docs/reference/rest/v1/projects.locations.privateConnections)
+   * name format: projects/{project}/locations/{location}/privateConnections/{pr
+   * ivateConnection}.
+   *
+   * @var string
+   */
+  public $dmsPrivateConnection;
+  /**
    * A forwarding rule and its corresponding IP address represent the frontend
    * configuration of a Google Cloud load balancer. Forwarding rules are also
    * used for protocol forwarding, Private Service Connect and other network
@@ -306,8 +324,9 @@ class Endpoint extends \Google\Model
   }
   /**
    * A [Cloud Run](https://cloud.google.com/run) [revision](https://cloud.google
-   * .com/run/docs/reference/rest/v1/namespaces.revisions/get) Applicable only
-   * to source endpoint.
+   * .com/run/docs/reference/rest/v1/namespaces.revisions/get). Applicable to
+   * source endpoints for Cloud Run service and worker pool revisions, and to
+   * destination endpoints for Cloud Run worker pool revisions.
    *
    * @param CloudRunRevisionEndpoint $cloudRunRevision
    */
@@ -337,6 +356,44 @@ class Endpoint extends \Google\Model
   public function getCloudSqlInstance()
   {
     return $this->cloudSqlInstance;
+  }
+  /**
+   * A [Datastream Private Connection](https://docs.cloud.google.com/datastream/
+   * docs/reference/rest/v1/projects.locations.privateConnections) name format:
+   * projects/{project}/locations/{location}/privateConnections/{privateConnecti
+   * on}.
+   *
+   * @param string $datastreamPrivateConnection
+   */
+  public function setDatastreamPrivateConnection($datastreamPrivateConnection)
+  {
+    $this->datastreamPrivateConnection = $datastreamPrivateConnection;
+  }
+  /**
+   * @return string
+   */
+  public function getDatastreamPrivateConnection()
+  {
+    return $this->datastreamPrivateConnection;
+  }
+  /**
+   * A [DMS Private Connection](https://docs.cloud.google.com/database-
+   * migration/docs/reference/rest/v1/projects.locations.privateConnections)
+   * name format: projects/{project}/locations/{location}/privateConnections/{pr
+   * ivateConnection}.
+   *
+   * @param string $dmsPrivateConnection
+   */
+  public function setDmsPrivateConnection($dmsPrivateConnection)
+  {
+    $this->dmsPrivateConnection = $dmsPrivateConnection;
+  }
+  /**
+   * @return string
+   */
+  public function getDmsPrivateConnection()
+  {
+    return $this->dmsPrivateConnection;
   }
   /**
    * A forwarding rule and its corresponding IP address represent the frontend

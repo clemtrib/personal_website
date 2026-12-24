@@ -40,8 +40,7 @@ class GiftCardClass extends \Google\Collection
    * An object can only be saved by one user on a single device. Intended for
    * use by select partners in limited circumstances. An example use case is a
    * transit ticket that should be "device pinned", meaning it can be saved,
-   * viewed and used only by a single user on a single device. Contact support
-   * for additional information.
+   * viewed and used only by a single user on a single device.
    */
   public const MULTIPLE_DEVICES_AND_HOLDERS_ALLOWED_STATUS_ONE_USER_ONE_DEVICE = 'ONE_USER_ONE_DEVICE';
   /**
@@ -195,7 +194,10 @@ class GiftCardClass extends \Google\Collection
   protected $infoModuleDataDataType = '';
   /**
    * Required. The issuer name. Recommended maximum length is 20 characters to
-   * ensure full string is displayed on smaller screens.
+   * ensure full string is displayed on smaller screens. Ignored if
+   * `localizedIssuerName` is set, including when a patch request sets only this
+   * field. To change the issuer name of a class that has `localizedIssuerName`,
+   * update `localizedIssuerName` instead.
    *
    * @var string
    */
@@ -580,7 +582,10 @@ class GiftCardClass extends \Google\Collection
   }
   /**
    * Required. The issuer name. Recommended maximum length is 20 characters to
-   * ensure full string is displayed on smaller screens.
+   * ensure full string is displayed on smaller screens. Ignored if
+   * `localizedIssuerName` is set, including when a patch request sets only this
+   * field. To change the issuer name of a class that has `localizedIssuerName`,
+   * update `localizedIssuerName` instead.
    *
    * @param string $issuerName
    */
@@ -665,7 +670,8 @@ class GiftCardClass extends \Google\Collection
   }
   /**
    * Translated strings for the issuer_name. Recommended maximum length is 20
-   * characters to ensure full string is displayed on smaller screens.
+   * characters to ensure full string is displayed on smaller screens. If set,
+   * this field takes precedence over `issuerName`.
    *
    * @param LocalizedString $localizedIssuerName
    */

@@ -529,6 +529,18 @@ class DatabaseResourceRecommendationSignalData extends \Google\Model
    */
   public const SIGNAL_TYPE_SIGNAL_TYPE_VERSION_NEARING_END_OF_LIFE = 'SIGNAL_TYPE_VERSION_NEARING_END_OF_LIFE';
   /**
+   * Indicates a high risk of maintenance downtime.
+   */
+  public const SIGNAL_TYPE_SIGNAL_TYPE_HIGH_MAINTENANCE_DOWNTIME_RISK = 'SIGNAL_TYPE_HIGH_MAINTENANCE_DOWNTIME_RISK';
+  /**
+   * Indicates both a low cache hit rate and a risk of maintenance downtime.
+   */
+  public const SIGNAL_TYPE_SIGNAL_TYPE_LOW_CACHE_HIT_AND_MAINTENANCE_DOWNTIME = 'SIGNAL_TYPE_LOW_CACHE_HIT_AND_MAINTENANCE_DOWNTIME';
+  /**
+   * Indicates that the resource is missing enhanced protection.
+   */
+  public const SIGNAL_TYPE_SIGNAL_TYPE_MISSING_ENHANCED_PROTECTION = 'SIGNAL_TYPE_MISSING_ENHANCED_PROTECTION';
+  /**
    * Optional. Any other additional metadata specific to recommendation
    *
    * @var array[]
@@ -795,7 +807,11 @@ class DatabaseResourceRecommendationSignalData extends \Google\Model
    * SIGNAL_TYPE_OUTDATED_VERSION, SIGNAL_TYPE_OUTDATED_CLIENT,
    * SIGNAL_TYPE_DATABOOST_DISABLED,
    * SIGNAL_TYPE_RECOMMENDED_MAINTENANCE_POLICIES, SIGNAL_TYPE_EXTENDED_SUPPORT,
-   * SIGNAL_TYPE_PERFORMANCE_KPI_CHANGE, SIGNAL_TYPE_VERSION_NEARING_END_OF_LIFE
+   * SIGNAL_TYPE_PERFORMANCE_KPI_CHANGE,
+   * SIGNAL_TYPE_VERSION_NEARING_END_OF_LIFE,
+   * SIGNAL_TYPE_HIGH_MAINTENANCE_DOWNTIME_RISK,
+   * SIGNAL_TYPE_LOW_CACHE_HIT_AND_MAINTENANCE_DOWNTIME,
+   * SIGNAL_TYPE_MISSING_ENHANCED_PROTECTION
    *
    * @param self::SIGNAL_TYPE_* $signalType
    */

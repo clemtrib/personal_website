@@ -48,8 +48,14 @@ class Finding extends \Google\Collection
   protected $accessDataType = '';
   protected $affectedResourcesType = AffectedResources::class;
   protected $affectedResourcesDataType = '';
+  protected $agentType = Agent::class;
+  protected $agentDataType = '';
+  protected $agentAnomalyType = AgentAnomaly::class;
+  protected $agentAnomalyDataType = '';
   protected $agentDataAccessEventsType = AgentDataAccessEvent::class;
   protected $agentDataAccessEventsDataType = 'array';
+  protected $agentSessionsType = AgentSession::class;
+  protected $agentSessionsDataType = 'array';
   protected $aiModelType = AiModel::class;
   protected $aiModelDataType = '';
   protected $applicationType = Application::class;
@@ -76,6 +82,8 @@ class Finding extends \Google\Collection
   protected $cloudDlpDataProfileDataType = '';
   protected $cloudDlpInspectionType = CloudDlpInspection::class;
   protected $cloudDlpInspectionDataType = '';
+  protected $cloudRunType = CloudRun::class;
+  protected $cloudRunDataType = '';
   protected $complianceDetailsType = ComplianceDetails::class;
   protected $complianceDetailsDataType = '';
   protected $compliancesType = Compliance::class;
@@ -98,6 +106,8 @@ class Finding extends \Google\Collection
   protected $dataRetentionDeletionEventsDataType = 'array';
   protected $databaseType = Database::class;
   protected $databaseDataType = '';
+  protected $dataprocType = Dataproc::class;
+  protected $dataprocDataType = '';
   /**
    * @var string
    */
@@ -130,6 +140,8 @@ class Finding extends \Google\Collection
   protected $groupMembershipsDataType = 'array';
   protected $iamBindingsType = IamBinding::class;
   protected $iamBindingsDataType = 'array';
+  protected $iamDetailsType = GoogleCloudSecuritycenterV1IamDetails::class;
+  protected $iamDetailsDataType = '';
   protected $indicatorType = Indicator::class;
   protected $indicatorDataType = '';
   protected $ipRulesType = IpRules::class;
@@ -248,6 +260,34 @@ class Finding extends \Google\Collection
     return $this->affectedResources;
   }
   /**
+   * @param Agent $agent
+   */
+  public function setAgent(Agent $agent)
+  {
+    $this->agent = $agent;
+  }
+  /**
+   * @return Agent
+   */
+  public function getAgent()
+  {
+    return $this->agent;
+  }
+  /**
+   * @param AgentAnomaly $agentAnomaly
+   */
+  public function setAgentAnomaly(AgentAnomaly $agentAnomaly)
+  {
+    $this->agentAnomaly = $agentAnomaly;
+  }
+  /**
+   * @return AgentAnomaly
+   */
+  public function getAgentAnomaly()
+  {
+    return $this->agentAnomaly;
+  }
+  /**
    * @param AgentDataAccessEvent[] $agentDataAccessEvents
    */
   public function setAgentDataAccessEvents($agentDataAccessEvents)
@@ -260,6 +300,20 @@ class Finding extends \Google\Collection
   public function getAgentDataAccessEvents()
   {
     return $this->agentDataAccessEvents;
+  }
+  /**
+   * @param AgentSession[] $agentSessions
+   */
+  public function setAgentSessions($agentSessions)
+  {
+    $this->agentSessions = $agentSessions;
+  }
+  /**
+   * @return AgentSession[]
+   */
+  public function getAgentSessions()
+  {
+    return $this->agentSessions;
   }
   /**
    * @param AiModel $aiModel
@@ -416,6 +470,20 @@ class Finding extends \Google\Collection
     return $this->cloudDlpInspection;
   }
   /**
+   * @param CloudRun $cloudRun
+   */
+  public function setCloudRun(CloudRun $cloudRun)
+  {
+    $this->cloudRun = $cloudRun;
+  }
+  /**
+   * @return CloudRun
+   */
+  public function getCloudRun()
+  {
+    return $this->cloudRun;
+  }
+  /**
    * @param ComplianceDetails $complianceDetails
    */
   public function setComplianceDetails(ComplianceDetails $complianceDetails)
@@ -554,6 +622,20 @@ class Finding extends \Google\Collection
   public function getDatabase()
   {
     return $this->database;
+  }
+  /**
+   * @param Dataproc $dataproc
+   */
+  public function setDataproc(Dataproc $dataproc)
+  {
+    $this->dataproc = $dataproc;
+  }
+  /**
+   * @return Dataproc
+   */
+  public function getDataproc()
+  {
+    return $this->dataproc;
   }
   /**
    * @param string $description
@@ -722,6 +804,20 @@ class Finding extends \Google\Collection
   public function getIamBindings()
   {
     return $this->iamBindings;
+  }
+  /**
+   * @param GoogleCloudSecuritycenterV1IamDetails $iamDetails
+   */
+  public function setIamDetails(GoogleCloudSecuritycenterV1IamDetails $iamDetails)
+  {
+    $this->iamDetails = $iamDetails;
+  }
+  /**
+   * @return GoogleCloudSecuritycenterV1IamDetails
+   */
+  public function getIamDetails()
+  {
+    return $this->iamDetails;
   }
   /**
    * @param Indicator $indicator

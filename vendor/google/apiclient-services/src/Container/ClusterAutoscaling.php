@@ -61,6 +61,8 @@ class ClusterAutoscaling extends \Google\Collection
   public $autoprovisioningLocations;
   protected $autoprovisioningNodePoolDefaultsType = AutoprovisioningNodePoolDefaults::class;
   protected $autoprovisioningNodePoolDefaultsDataType = '';
+  protected $autoprovisioningRestrictionConfigType = AutoprovisioningRestrictionConfig::class;
+  protected $autoprovisioningRestrictionConfigDataType = '';
   /**
    * Defines autoscaling behaviour.
    *
@@ -77,6 +79,8 @@ class ClusterAutoscaling extends \Google\Collection
   public $enableNodeAutoprovisioning;
   protected $resourceLimitsType = ResourceLimit::class;
   protected $resourceLimitsDataType = 'array';
+  protected $scaleToZeroConfigType = ScaleToZeroConfig::class;
+  protected $scaleToZeroConfigDataType = '';
 
   /**
    * Autopilot general profile for the cluster, which defines the configuration
@@ -132,6 +136,22 @@ class ClusterAutoscaling extends \Google\Collection
   public function getAutoprovisioningNodePoolDefaults()
   {
     return $this->autoprovisioningNodePoolDefaults;
+  }
+  /**
+   * Optional. Configures restrictions related to autoprovisioning settings.
+   *
+   * @param AutoprovisioningRestrictionConfig $autoprovisioningRestrictionConfig
+   */
+  public function setAutoprovisioningRestrictionConfig(AutoprovisioningRestrictionConfig $autoprovisioningRestrictionConfig)
+  {
+    $this->autoprovisioningRestrictionConfig = $autoprovisioningRestrictionConfig;
+  }
+  /**
+   * @return AutoprovisioningRestrictionConfig
+   */
+  public function getAutoprovisioningRestrictionConfig()
+  {
+    return $this->autoprovisioningRestrictionConfig;
   }
   /**
    * Defines autoscaling behaviour.
@@ -199,6 +219,22 @@ class ClusterAutoscaling extends \Google\Collection
   public function getResourceLimits()
   {
     return $this->resourceLimits;
+  }
+  /**
+   * Optional. Configuration for scale-to-zero.
+   *
+   * @param ScaleToZeroConfig $scaleToZeroConfig
+   */
+  public function setScaleToZeroConfig(ScaleToZeroConfig $scaleToZeroConfig)
+  {
+    $this->scaleToZeroConfig = $scaleToZeroConfig;
+  }
+  /**
+   * @return ScaleToZeroConfig
+   */
+  public function getScaleToZeroConfig()
+  {
+    return $this->scaleToZeroConfig;
   }
 }
 

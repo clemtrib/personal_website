@@ -45,7 +45,13 @@ class ProjectsLocationsUserStoresUserLicenses extends \Google\Service\Resource
    * attempted login but no license assigned. * `license_assignment_state !=
    * NO_LICENSE_ATTEMPTED_LOGIN` to filter out users who attempted login but no
    * license assigned. * `user_principal = user1@example.com` to list user license
-   * for `user1@example.com`.
+   * for `user1@example.com`. * `containsCaseInsensitive(user_principal, "ann")`
+   * to list user licenses whose `user_principal` contains `ann`, ignoring case.
+   * The text must be a double-quoted string of 1 to 256 bytes in UTF-8. In it, a
+   * backslash escapes a double quote or a backslash, and no other character. The
+   * function is supported only for `user_principal`. Combine terms with a comma;
+   * every term must match. For example: `license_assignment_state = ASSIGNED,
+   * containsCaseInsensitive(user_principal, "ann")`.
    * @opt_param string orderBy Optional. The order in which the UserLicenses are
    * listed. The value must be a comma-separated list of fields. Default sorting
    * order is ascending. To specify descending order for a field, append a " desc"
@@ -55,9 +61,9 @@ class ProjectsLocationsUserStoresUserLicenses extends \Google\Service\Resource
    * `user_principal` to order by `user_principal` in ascending order. *
    * `user_principal desc` to order by `user_principal` in descending order.
    * @opt_param int pageSize Optional. Requested page size. Server may return
-   * fewer items than requested. If unspecified, defaults to 10. The maximum value
-   * is 50; values above 50 will be coerced to 50. If this field is negative, an
-   * INVALID_ARGUMENT error is returned.
+   * fewer items than requested. If unspecified, defaults to 100. The maximum
+   * value is 1000; values above 1000 will be coerced to 1000. If this field is
+   * negative, an INVALID_ARGUMENT error is returned.
    * @opt_param string pageToken Optional. A page token, received from a previous
    * `ListUserLicenses` call. Provide this to retrieve the subsequent page. When
    * paginating, all other parameters provided to `ListUserLicenses` must match

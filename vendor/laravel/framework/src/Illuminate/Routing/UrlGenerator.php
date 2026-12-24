@@ -14,6 +14,7 @@ use Illuminate\Support\InteractsWithTime;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Macroable;
 use InvalidArgumentException;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 
 class UrlGenerator implements UrlGeneratorContract
@@ -150,7 +151,7 @@ class UrlGenerator implements UrlGeneratorContract
      */
     public function current()
     {
-        return $this->to($this->request->getPathInfo());
+        return $this->to('/'.ltrim($this->request->getPathInfo(), '/'));
     }
 
     /**
@@ -451,7 +452,9 @@ class UrlGenerator implements UrlGeneratorContract
      */
     public function hasCorrectSignature(Request $request, $absolute = true, Closure|array $ignoreQuery = [])
     {
-        $url = $absolute ? $request->url() : '/'.$request->path();
+        $url = $absolute
+            ? rtrim($request->getSchemeAndHttpHost().$request->getBaseUrl().$request->getPathInfo(), '/')
+            : '/'.$request->path();
 
         $queryString = (new Collection(explode('&', (string) $request->server->get('QUERY_STRING'))))
             ->reject(function ($parameter) use ($ignoreQuery) {
@@ -502,6 +505,25 @@ class UrlGenerator implements UrlGeneratorContract
     public function signatureHasNotExpired(Request $request)
     {
         $expires = $request->query('expires');
+
+        if (is_null($expires)) {
+            $queryString = match (true) {
+                $request->server->has('VAPOR_RAW_QUERY_STRING') => $request->server->get('VAPOR_RAW_QUERY_STRING'),
+                default => (string) $request->server->get('QUERY_STRING'),
+            };
+
+            foreach (explode('&', (string) $queryString) as $parameter) {
+                $query = HeaderUtils::parseQuery($parameter);
+
+                if (array_key_exists('expires', $query)) {
+                    $expires = $query['expires'];
+                }
+            }
+        }
+
+        if ($expires !== null && ! is_string($expires)) {
+            return false;
+        }
 
         return ! ($expires && Carbon::now()->getTimestamp() > $expires);
     }

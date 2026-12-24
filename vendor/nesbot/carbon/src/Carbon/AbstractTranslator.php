@@ -178,7 +178,7 @@ abstract class AbstractTranslator extends SymfonyTranslator
 
         foreach ($this->getDirectories() as $directory) {
             $file = \sprintf('%s/%s.php', rtrim($directory, '\\/'), $locale);
-            $data = ($this->fileCache[$file] ??= @include $file);
+            $data = ($this->fileCache[$file] ??= self::loadFile($file));
 
             if ($data !== false) {
                 $this->messages[$locale] = $data;
@@ -418,7 +418,16 @@ abstract class AbstractTranslator extends SymfonyTranslator
         $this->initializing = false;
     }
 
-    private static function compareChunkLists($referenceChunks, $chunks)
+    private static function loadFile(string $file): array|false
+    {
+        // Including a file compiles it again unless OPcache is on, and PHP keeps memory for every closure it
+        // compiles until the request ends. Locale files hold closures, so each file is included once per process.
+        static $files = [];
+
+        return $files[$file] ??= (file_exists($file) ? (include $file) : false);
+    }
+
+    private static function compareChunkLists(array $referenceChunks, array $chunks): int
     {
         $score = 0;
 

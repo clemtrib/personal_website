@@ -553,11 +553,19 @@ class CloudSearch extends \Google\Service
                   'location' => 'query',
                   'type' => 'string',
                 ],
+                'requestOptions.countryCode' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
                 'requestOptions.debugOptions.enableDebugging' => [
                   'location' => 'query',
                   'type' => 'boolean',
                 ],
                 'requestOptions.languageCode' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+                'requestOptions.queryLanguageCode' => [
                   'location' => 'query',
                   'type' => 'string',
                 ],

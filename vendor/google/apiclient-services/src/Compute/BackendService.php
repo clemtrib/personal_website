@@ -68,6 +68,11 @@ class BackendService extends \Google\Collection
    */
   public const LOAD_BALANCING_SCHEME_EXTERNAL_MANAGED = 'EXTERNAL_MANAGED';
   /**
+   * Signifies that this will be used for global external passthrough Network
+   * Load Balancers.
+   */
+  public const LOAD_BALANCING_SCHEME_EXTERNAL_PASSTHROUGH = 'EXTERNAL_PASSTHROUGH';
+  /**
    * Signifies that this will be used for internal passthrough Network Load
    * Balancers.
    */
@@ -294,6 +299,8 @@ class BackendService extends \Google\Collection
    * @var string
    */
   public $description;
+  protected $dynamicForwardingType = BackendServiceDynamicForwarding::class;
+  protected $dynamicForwardingDataType = '';
   /**
    * [Output Only] The resource URL for the edge security policy associated with
    * this backend service.
@@ -419,8 +426,8 @@ class BackendService extends \Google\Collection
   public $kind;
   /**
    * Specifies the load balancer type. A backend service created for one type of
-   * load balancer cannot be used with another. For more information, refer
-   * toChoosing a load balancer.
+   * load balancer cannot be used with another. For more information, refer to
+   * Backend services product and scheme table.
    *
    * @var string
    */
@@ -449,19 +456,32 @@ class BackendService extends \Google\Collection
    * Backend reported Custom Metrics.    If set, the Backend Service responses
    * are expected to contain non-standard    HTTP response header field
    * Endpoint-Load-Metrics. The reported    metrics to use for computing the
-   * weights are specified via thecustomMetrics field.        This field is
-   * applicable to either:       - A regional backend service with the service
-   * protocol set to HTTP,       HTTPS, HTTP2 or H2C, and load_balancing_scheme
-   * set to       INTERNAL_MANAGED.        - A global backend service with the
-   * load_balancing_scheme set to INTERNAL_SELF_MANAGED, INTERNAL_MANAGED, or
-   * EXTERNAL_MANAGED.            If sessionAffinity is not configured—that is,
-   * if session    affinity remains at the default value of NONE—then the
-   * default value for localityLbPolicy    is ROUND_ROBIN. If session affinity
-   * is set to a value other    than NONE,    then the default value for
-   * localityLbPolicy isMAGLEV.        Only ROUND_ROBIN and RING_HASH are
-   * supported    when the backend service is referenced by a URL map that is
-   * bound to    target gRPC proxy that has validateForProxyless field set to
-   * true.        localityLbPolicy cannot be specified with haPolicy.
+   * weights are specified via thecustomMetrics field.    - WEIGHTED_MAGLEV:
+   * Per-endpoint weighted load balancing via    health check reported weights.
+   * If set, the backend service must configure    an HTTP-based Health Check,
+   * and health check replies are expected to    contain the non-standard HTTP
+   * response header fieldX-Load-Balancing-Endpoint-Weight to specify the per-
+   * endpoint    weights. If set, load balancing is weighted based on the per-
+   * endpoint    weights reported in the last processed health check replies, as
+   * long as    every instance either reported a valid weight or had
+   * UNAVAILABLE_WEIGHT.    Otherwise, load balancing remains equal-weight.
+   *
+   * This field is applicable to either:        - A regional backend service
+   * with the service protocol set to HTTP,    HTTPS, HTTP2 or H2C, and
+   * load_balancing_scheme set to    INTERNAL_MANAGED.     - A global backend
+   * service with the    load_balancing_scheme set to INTERNAL_SELF_MANAGED,
+   * INTERNAL_MANAGED, or    EXTERNAL_MANAGED.
+   *
+   * If sessionAffinity is not configured—that is, if session affinity remains
+   * at the default value of NONE—then the default value for localityLbPolicy is
+   * ROUND_ROBIN. If session affinity is set to a value other than NONE, then
+   * the default value for localityLbPolicy isMAGLEV.
+   *
+   * Only ROUND_ROBIN and RING_HASH are supported when the backend service is
+   * referenced by a URL map that is bound to target gRPC proxy that has
+   * validateForProxyless field set to true.
+   *
+   * localityLbPolicy cannot be specified with haPolicy.
    *
    * @var string
    */
@@ -534,10 +554,9 @@ class BackendService extends \Google\Collection
   /**
    * The protocol this BackendService uses to communicate with backends.
    *
-   * Possible values are HTTP, HTTPS, HTTP2, H2C, TCP, SSL, UDP or GRPC.
-   * depending on the chosen load balancer or Traffic Director configuration.
-   * Refer to the documentation for the load balancers or for Traffic Director
-   * for more information.
+   * Possible values are HTTP, HTTPS, HTTP2, H2C, TCP, SSL, UDP, GRPC, or
+   * UNSPECIFIED, depending on the chosen load balancer or Traffic Director
+   * configuration. Refer to  Load balancing features for more information.
    *
    * Must be set to GRPC when the backend service is referenced by a URL map
    * that is bound to target gRPC proxy.
@@ -582,7 +601,11 @@ class BackendService extends \Google\Collection
    * URL to networkservices.ServiceLbPolicy resource.
    *
    * Can only be set if load balancing scheme is EXTERNAL_MANAGED,
-   * INTERNAL_MANAGED or INTERNAL_SELF_MANAGED and the scope is global.
+   * INTERNAL_MANAGED or INTERNAL_SELF_MANAGED for a global backend service, and
+   * EXTERNAL_MANAGED or INTERNAL_MANAGED for a regional backend service. For a
+   * global backend service, the service lb policy must be global. For a
+   * regional backend service, the service lb policy must be regional and in the
+   * same region.
    *
    * @var string
    */
@@ -868,6 +891,24 @@ class BackendService extends \Google\Collection
     return $this->description;
   }
   /**
+   * Dynamic forwarding configuration. This field is used to configure the
+   * backend service with dynamic forwarding feature which together with Service
+   * Extension allows customized and complex routing logic.
+   *
+   * @param BackendServiceDynamicForwarding $dynamicForwarding
+   */
+  public function setDynamicForwarding(BackendServiceDynamicForwarding $dynamicForwarding)
+  {
+    $this->dynamicForwarding = $dynamicForwarding;
+  }
+  /**
+   * @return BackendServiceDynamicForwarding
+   */
+  public function getDynamicForwarding()
+  {
+    return $this->dynamicForwarding;
+  }
+  /**
    * [Output Only] The resource URL for the edge security policy associated with
    * this backend service.
    *
@@ -965,9 +1006,9 @@ class BackendService extends \Google\Collection
    * Balancers](https://cloud.google.com/load-balancing/docs/internal/failover-
    * overview) and [external passthrough Network Load
    * Balancers](https://cloud.google.com/load-balancing/docs/network/networklb-
-   * failover-overview).
-   *
-   * failoverPolicy cannot be specified with haPolicy.
+   * failover-overview). failoverPolicy cannot be specified with
+   * haPolicy.failoverPolicy cannot be used by global external Passthrough
+   * Network Load Balancers.
    *
    * @param BackendServiceFailoverPolicy $failoverPolicy
    */
@@ -1030,10 +1071,10 @@ class BackendService extends \Google\Collection
    *
    * haPolicy requires customers to be responsible for tracking backend endpoint
    * health and electing a leader among the healthy endpoints. Therefore,
-   * haPolicy cannot be specified with healthChecks.
-   *
-   * haPolicy can only be specified for External Passthrough Network Load
-   * Balancers and Internal Passthrough Network Load Balancers.
+   * haPolicy cannot be specified with healthChecks. haPolicy can only be
+   * specified for External Passthrough Network Load Balancers and Internal
+   * Passthrough Network Load Balancers.haPolicy cannot be used by global
+   * external Passthrough Network Load Balancers.
    *
    * @param BackendServiceHAPolicy $haPolicy
    */
@@ -1166,11 +1207,12 @@ class BackendService extends \Google\Collection
   }
   /**
    * Specifies the load balancer type. A backend service created for one type of
-   * load balancer cannot be used with another. For more information, refer
-   * toChoosing a load balancer.
+   * load balancer cannot be used with another. For more information, refer to
+   * Backend services product and scheme table.
    *
-   * Accepted values: EXTERNAL, EXTERNAL_MANAGED, INTERNAL, INTERNAL_MANAGED,
-   * INTERNAL_SELF_MANAGED, INVALID_LOAD_BALANCING_SCHEME
+   * Accepted values: EXTERNAL, EXTERNAL_MANAGED, EXTERNAL_PASSTHROUGH,
+   * INTERNAL, INTERNAL_MANAGED, INTERNAL_SELF_MANAGED,
+   * INVALID_LOAD_BALANCING_SCHEME
    *
    * @param self::LOAD_BALANCING_SCHEME_* $loadBalancingScheme
    */
@@ -1234,19 +1276,32 @@ class BackendService extends \Google\Collection
    * Backend reported Custom Metrics.    If set, the Backend Service responses
    * are expected to contain non-standard    HTTP response header field
    * Endpoint-Load-Metrics. The reported    metrics to use for computing the
-   * weights are specified via thecustomMetrics field.        This field is
-   * applicable to either:       - A regional backend service with the service
-   * protocol set to HTTP,       HTTPS, HTTP2 or H2C, and load_balancing_scheme
-   * set to       INTERNAL_MANAGED.        - A global backend service with the
-   * load_balancing_scheme set to INTERNAL_SELF_MANAGED, INTERNAL_MANAGED, or
-   * EXTERNAL_MANAGED.            If sessionAffinity is not configured—that is,
-   * if session    affinity remains at the default value of NONE—then the
-   * default value for localityLbPolicy    is ROUND_ROBIN. If session affinity
-   * is set to a value other    than NONE,    then the default value for
-   * localityLbPolicy isMAGLEV.        Only ROUND_ROBIN and RING_HASH are
-   * supported    when the backend service is referenced by a URL map that is
-   * bound to    target gRPC proxy that has validateForProxyless field set to
-   * true.        localityLbPolicy cannot be specified with haPolicy.
+   * weights are specified via thecustomMetrics field.    - WEIGHTED_MAGLEV:
+   * Per-endpoint weighted load balancing via    health check reported weights.
+   * If set, the backend service must configure    an HTTP-based Health Check,
+   * and health check replies are expected to    contain the non-standard HTTP
+   * response header fieldX-Load-Balancing-Endpoint-Weight to specify the per-
+   * endpoint    weights. If set, load balancing is weighted based on the per-
+   * endpoint    weights reported in the last processed health check replies, as
+   * long as    every instance either reported a valid weight or had
+   * UNAVAILABLE_WEIGHT.    Otherwise, load balancing remains equal-weight.
+   *
+   * This field is applicable to either:        - A regional backend service
+   * with the service protocol set to HTTP,    HTTPS, HTTP2 or H2C, and
+   * load_balancing_scheme set to    INTERNAL_MANAGED.     - A global backend
+   * service with the    load_balancing_scheme set to INTERNAL_SELF_MANAGED,
+   * INTERNAL_MANAGED, or    EXTERNAL_MANAGED.
+   *
+   * If sessionAffinity is not configured—that is, if session affinity remains
+   * at the default value of NONE—then the default value for localityLbPolicy is
+   * ROUND_ROBIN. If session affinity is set to a value other than NONE, then
+   * the default value for localityLbPolicy isMAGLEV.
+   *
+   * Only ROUND_ROBIN and RING_HASH are supported when the backend service is
+   * referenced by a URL map that is bound to target gRPC proxy that has
+   * validateForProxyless field set to true.
+   *
+   * localityLbPolicy cannot be specified with haPolicy.
    *
    * Accepted values: INVALID_LB_POLICY, LEAST_REQUEST, MAGLEV,
    * ORIGINAL_DESTINATION, RANDOM, RING_HASH, ROUND_ROBIN,
@@ -1516,10 +1571,9 @@ class BackendService extends \Google\Collection
   /**
    * The protocol this BackendService uses to communicate with backends.
    *
-   * Possible values are HTTP, HTTPS, HTTP2, H2C, TCP, SSL, UDP or GRPC.
-   * depending on the chosen load balancer or Traffic Director configuration.
-   * Refer to the documentation for the load balancers or for Traffic Director
-   * for more information.
+   * Possible values are HTTP, HTTPS, HTTP2, H2C, TCP, SSL, UDP, GRPC, or
+   * UNSPECIFIED, depending on the chosen load balancer or Traffic Director
+   * configuration. Refer to  Load balancing features for more information.
    *
    * Must be set to GRPC when the backend service is referenced by a URL map
    * that is bound to target gRPC proxy.
@@ -1632,7 +1686,11 @@ class BackendService extends \Google\Collection
    * URL to networkservices.ServiceLbPolicy resource.
    *
    * Can only be set if load balancing scheme is EXTERNAL_MANAGED,
-   * INTERNAL_MANAGED or INTERNAL_SELF_MANAGED and the scope is global.
+   * INTERNAL_MANAGED or INTERNAL_SELF_MANAGED for a global backend service, and
+   * EXTERNAL_MANAGED or INTERNAL_MANAGED for a regional backend service. For a
+   * global backend service, the service lb policy must be global. For a
+   * regional backend service, the service lb policy must be regional and in the
+   * same region.
    *
    * @param string $serviceLbPolicy
    */

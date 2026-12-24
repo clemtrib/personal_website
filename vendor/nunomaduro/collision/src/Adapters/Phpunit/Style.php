@@ -246,7 +246,7 @@ final class Style
 
         $pending = ResultReflection::numberOfTests($result) - $result->numberOfTestsRun();
         if ($pending > 0) {
-            $tests[] = "\e[2m$pending pending\e[22m";
+            $tests[] = $this->output->isDecorated() ? "\e[2m$pending pending\e[22m" : "$pending pending";
         }
 
         $timeElapsed = number_format($telemetry->durationSinceStart()->asFloat(), 2, '.', '');
@@ -361,6 +361,7 @@ final class Style
             '/vendor\/brianium\/paratest/',
             '/vendor\/pestphp\/pest/',
             '/vendor\/pestphp\/pest-plugin-arch/',
+            '/vendor\/pestphp\/pest-plugin-evals/',
             '/vendor\/pestphp\/pest-plugin-browser/',
             '/vendor\/phpspec\/prophecy-phpunit/',
             '/vendor\/phpspec\/prophecy/',

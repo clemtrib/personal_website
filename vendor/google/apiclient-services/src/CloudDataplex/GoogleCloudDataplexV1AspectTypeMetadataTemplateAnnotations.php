@@ -46,11 +46,14 @@ class GoogleCloudDataplexV1AspectTypeMetadataTemplateAnnotations extends \Google
    * @var int
    */
   public $displayOrder;
+  protected $searchType = GoogleCloudDataplexV1AspectTypeMetadataTemplateAnnotationsSearch::class;
+  protected $searchDataType = '';
   /**
    * Optional. You can use String Type annotations to specify special meaning to
    * string fields. The following values are supported: richText: The field must
-   * be interpreted as a rich text field. url: A fully qualified URL link.
-   * resource: A service qualified resource reference.
+   * be interpreted as a rich text field. markdown: The field must be
+   * interpreted as a markdown field. url: A fully qualified URL link. resource:
+   * A service qualified resource reference.
    *
    * @var string
    */
@@ -130,10 +133,28 @@ class GoogleCloudDataplexV1AspectTypeMetadataTemplateAnnotations extends \Google
     return $this->displayOrder;
   }
   /**
+   * Optional. The Search annotation defines how a field is indexed and
+   * retrieved in search.
+   *
+   * @param GoogleCloudDataplexV1AspectTypeMetadataTemplateAnnotationsSearch $search
+   */
+  public function setSearch(GoogleCloudDataplexV1AspectTypeMetadataTemplateAnnotationsSearch $search)
+  {
+    $this->search = $search;
+  }
+  /**
+   * @return GoogleCloudDataplexV1AspectTypeMetadataTemplateAnnotationsSearch
+   */
+  public function getSearch()
+  {
+    return $this->search;
+  }
+  /**
    * Optional. You can use String Type annotations to specify special meaning to
    * string fields. The following values are supported: richText: The field must
-   * be interpreted as a rich text field. url: A fully qualified URL link.
-   * resource: A service qualified resource reference.
+   * be interpreted as a rich text field. markdown: The field must be
+   * interpreted as a markdown field. url: A fully qualified URL link. resource:
+   * A service qualified resource reference.
    *
    * @param string $stringType
    */

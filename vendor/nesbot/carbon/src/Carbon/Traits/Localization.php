@@ -269,7 +269,17 @@ trait Localization
                 );
             }
 
+            $processList = static fn (array $list): array => $list;
+
             if ($key === 'from') {
+                $processList = static fn (array $list): array => array_map(
+                    static fn (string $words): string => implode('|', array_map(
+                        static fn (string $word): string => preg_quote($word, '/'),
+                        explode('|', $words),
+                    )),
+                    $list,
+                );
+
                 foreach (['months', 'weekdays'] as $variable) {
                     $list = $messages[$variable.'_standalone'] ?? null;
 
@@ -281,11 +291,23 @@ trait Localization
                 }
             }
 
+            $monthTranslations = array_merge(
+                $mode & CarbonInterface::TRANSLATE_MONTHS
+                    ? $processList(self::getTranslationArray($months, static::MONTHS_PER_YEAR, $timeString))
+                    : [],
+                $mode & CarbonInterface::TRANSLATE_MONTHS
+                    ? $processList(self::getTranslationArray($messages['months_short'] ?? [], static::MONTHS_PER_YEAR, $timeString))
+                    : [],
+            );
+
             $$translationKey = array_merge(
-                $mode & CarbonInterface::TRANSLATE_MONTHS ? self::getTranslationArray($months, static::MONTHS_PER_YEAR, $timeString) : [],
-                $mode & CarbonInterface::TRANSLATE_MONTHS ? self::getTranslationArray($messages['months_short'] ?? [], static::MONTHS_PER_YEAR, $timeString) : [],
-                $mode & CarbonInterface::TRANSLATE_DAYS ? self::getTranslationArray($weekdays, static::DAYS_PER_WEEK, $timeString) : [],
-                $mode & CarbonInterface::TRANSLATE_DAYS ? self::getTranslationArray($messages['weekdays_short'] ?? [], static::DAYS_PER_WEEK, $timeString) : [],
+                $monthTranslations,
+                $mode & CarbonInterface::TRANSLATE_DAYS
+                    ? $processList(self::getTranslationArray($weekdays, static::DAYS_PER_WEEK, $timeString))
+                    : [],
+                $mode & CarbonInterface::TRANSLATE_DAYS
+                    ? $processList(self::getTranslationArray($messages['weekdays_short'] ?? [], static::DAYS_PER_WEEK, $timeString))
+                    : [],
                 $mode & CarbonInterface::TRANSLATE_DIFF ? self::translateWordsByKeys([
                     'diff_now',
                     'diff_today',
@@ -303,27 +325,89 @@ trait Localization
                     'minute',
                     'second',
                 ], $messages, $key) : [],
-                $mode & CarbonInterface::TRANSLATE_MERIDIEM ? array_map(function ($hour) use ($meridiem) {
+                $mode & CarbonInterface::TRANSLATE_MERIDIEM ? $processList(array_map(function ($hour) use ($meridiem) {
                     if (\is_array($meridiem)) {
                         return $meridiem[$hour < static::HOURS_PER_DAY / 2 ? 0 : 1];
                     }
 
                     return $meridiem($hour, 0, false);
-                }, range(0, 23)) : [],
+                }, range(0, 23))) : [],
             );
         }
 
-        return substr(preg_replace_callback('/(?<=[\d\s+.\/,_-])('.implode('|', $fromTranslations).')(?=[\d\s+.\/,_-])/iu', function ($match) use ($fromTranslations, $toTranslations) {
-            [$chunk] = $match;
+        // Make all dots optional
+        $fromTranslations = array_map(
+            static fn (string $word): string => strtr($word, [
+                '\\.' => '\\.?',
+                '’' => "'",
+            ]),
+            $fromTranslations,
+        );
+        $monthNameCount = \count($monthTranslations);
+        $dayNameCount = $mode & CarbonInterface::TRANSLATE_DAYS ? 2 * static::DAYS_PER_WEEK : 0;
+        // Try the longest names first, so a name is not read as a shorter one it starts with
+        $names = \array_slice($fromTranslations, 0, $monthNameCount + $dayNameCount);
+        $length = static fn (string $name): int => \strlen(str_replace('\\.?', '', $name));
+        usort($names, static fn (string $left, string $right): int => $length($right) <=> $length($left));
+        $words = array_merge($names, \array_slice($fromTranslations, \count($names)));
+        $subject = " $timeString ";
 
-            foreach ($fromTranslations as $index => $word) {
-                if (preg_match("/^$word\$/iu", $chunk)) {
+        return substr(preg_replace_callback(
+            '/(?<=[\d\s+.\/,_-])('.implode('|', $words).')(?=[\d\s+.\/,_-])/iu',
+            function ($match) use ($fromTranslations, $toTranslations, $monthNameCount, $dayNameCount, $subject) {
+                /**
+                 * @var non-empty-string $chunk
+                 * @var int<0, max>      $offset
+                 */
+                [[$chunk, $offset]] = $match; // @phpstan-ignore offsetAccess.nonArray
+
+                $indexes = self::getMatchingWordIndexes($fromTranslations, $chunk);
+
+                // Right after a number, a word is not a day name: 15日 is the 15th in Japanese, and 日 is also Sunday
+                if ($indexes !== [] && ctype_digit($subject[$offset - 1])) {
+                    $indexes = array_values(array_filter(
+                        $indexes,
+                        static fn ($index) => $index < $monthNameCount || $index >= $monthNameCount + $dayNameCount,
+                    ));
+
+                    if ($indexes === []) {
+                        return $chunk;
+                    }
+                }
+
+                if ($indexes !== []) {
+                    // A name is a month if it follows the day of the month, otherwise prefer day names over month names
+                    $isMonthName = preg_match('/(?<![\w:.\/-])\d{1,2}(?:[\s.,\/-]+|\s+(?:of|de)\s+)$/i', substr($subject, 0, $offset));
+                    $bestIndexes = \count($indexes) > 1 && !$isMonthName
+                        ? array_values(array_filter($indexes, static fn ($index) => $index >= $monthNameCount))
+                        : [];
+                    $index = $bestIndexes[0] ?? $indexes[0];
+
                     return $toTranslations[$index] ?? '';
                 }
-            }
 
-            return $chunk; // @codeCoverageIgnore
-        }, " $timeString "), 1, -1);
+                return $chunk; // @codeCoverageIgnore
+            },
+            $subject,
+            flags: PREG_OFFSET_CAPTURE,
+        ), 1, -1);
+    }
+
+    private static function getMatchingWordIndexes(array $fromTranslations, string $search): array
+    {
+        $indexes = array_keys($fromTranslations, $search, true);
+
+        if ($indexes !== []) {
+            return $indexes;
+        }
+
+        foreach ($fromTranslations as $index => $word) {
+            if (preg_match("/^$word\$/iu", $search)) {
+                $indexes[] = $index;
+            }
+        }
+
+        return $indexes;
     }
 
     /**
@@ -474,7 +558,7 @@ trait Localization
         static::setLocale($locale);
         $newLocale = static::getLocale();
         $result = $func(
-            $newLocale === 'en' && strtolower(substr((string) $locale, 0, 2)) !== 'en'
+            $newLocale === 'en' && strtolower(substr($locale, 0, 2)) !== 'en'
                 ? false
                 : $newLocale,
             static::getTranslator(),
@@ -495,12 +579,12 @@ trait Localization
     public static function localeHasShortUnits(string $locale): bool
     {
         return static::executeWithLocale($locale, function ($newLocale, TranslatorInterface $translator) {
-            return ($newLocale && (($y = static::translateWith($translator, 'y')) !== 'y' && $y !== static::translateWith($translator, 'year'))) || (
-                ($y = static::translateWith($translator, 'd')) !== 'd' &&
-                    $y !== static::translateWith($translator, 'day')
+            return ($newLocale && (($year = static::translateWith($translator, 'y')) !== 'y' && $year !== static::translateWith($translator, 'year'))) || (
+                ($year = static::translateWith($translator, 'd')) !== 'd' &&
+                    $year !== static::translateWith($translator, 'day')
             ) || (
-                ($y = static::translateWith($translator, 'h')) !== 'h' &&
-                    $y !== static::translateWith($translator, 'hour')
+                ($year = static::translateWith($translator, 'h')) !== 'h' &&
+                    $year !== static::translateWith($translator, 'hour')
             );
         });
     }
@@ -681,7 +765,7 @@ trait Localization
      */
     private static function cleanWordFromTranslationString($word)
     {
-        $word = str_replace([':count', '%count', ':time'], '', $word);
+        $word = str_replace([':count', '%count', ':time', ':optional-space'], '', $word);
         $word = strtr($word, ['’' => "'"]);
         $word = preg_replace(
             '/\{(?:-?\d+(?:\.\d+)?|-?Inf)(?:,(?:-?\d+|-?Inf))?}|[\[\]](?:-?\d+(?:\.\d+)?|-?Inf)(?:,(?:-?\d+|-?Inf))?[\[\]]/',
@@ -703,7 +787,7 @@ trait Localization
      */
     private static function translateWordsByKeys($keys, $messages, $key): array
     {
-        return array_map(function ($wordKey) use ($messages, $key) {
+        return array_map(static function ($wordKey) use ($messages, $key) {
             $message = $key === 'from' && isset($messages[$wordKey.'_regexp'])
                 ? $messages[$wordKey.'_regexp']
                 : ($messages[$wordKey] ?? null);
@@ -714,7 +798,7 @@ trait Localization
 
             $parts = explode('|', $message);
 
-            return $key === 'to'
+            return $key === 'to' || \count($parts) === 1
                 ? self::cleanWordFromTranslationString(end($parts))
                 : '(?:'.implode('|', array_map(static::cleanWordFromTranslationString(...), $parts)).')';
         }, $keys);
@@ -749,8 +833,10 @@ trait Localization
 
     private static function replaceOrdinalWords(string $timeString, array $ordinalWords): string
     {
-        return preg_replace_callback('/(?<![a-z])[a-z]+(?![a-z])/i', function (array $match) use ($ordinalWords) {
-            return $ordinalWords[mb_strtolower($match[0])] ?? $match[0];
-        }, $timeString);
+        return preg_replace_callback(
+            '/(?<![\p{L}]|[\p{L}]-)\p{L}+(?!-?[\p{L}])/u',
+            static fn (array $match) => $ordinalWords[mb_strtolower($match[0])] ?? $match[0],
+            $timeString,
+        );
     }
 }

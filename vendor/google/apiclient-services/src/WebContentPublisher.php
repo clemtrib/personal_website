@@ -34,11 +34,17 @@ use Google\Client;
  */
 class WebContentPublisher extends \Google\Service
 {
-  /** See and review your subscription information. */
-  const SUBSCRIBEWITHGOOGLE_PUBLICATIONS_ENTITLEMENTS_READONLY =
-      "https://www.googleapis.com/auth/subscribewithgoogle.publications.entitlements.readonly";
+  /** Private Service: https://www.googleapis.com/auth/webcontentpublisher.publications.entitlements.readonly.system. */
+  const WEBCONTENTPUBLISHER_PUBLICATIONS_ENTITLEMENTS_READONLY_SYSTEM =
+      "https://www.googleapis.com/auth/webcontentpublisher.publications.entitlements.readonly.system";
+  /** Private Service: https://www.googleapis.com/auth/webcontentpublisher.publications.manage.system. */
+  const WEBCONTENTPUBLISHER_PUBLICATIONS_MANAGE_SYSTEM =
+      "https://www.googleapis.com/auth/webcontentpublisher.publications.manage.system";
 
+  public $organizations_publications;
+  public $organizations_publications_ctas;
   public $publications;
+  public $users;
   public $rootUrlTemplate;
 
   /**
@@ -58,6 +64,156 @@ class WebContentPublisher extends \Google\Service
     $this->version = 'v1';
     $this->serviceName = 'webcontentpublisher';
 
+    $this->organizations_publications = new WebContentPublisher\Resource\OrganizationsPublications(
+        $this,
+        $this->serviceName,
+        'publications',
+        [
+          'methods' => [
+            'create' => [
+              'path' => 'v1/{+parent}/publications',
+              'httpMethod' => 'POST',
+              'parameters' => [
+                'parent' => [
+                  'location' => 'path',
+                  'type' => 'string',
+                  'required' => true,
+                ],
+                'publicationId' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+              ],
+            ],'get' => [
+              'path' => 'v1/{+name}',
+              'httpMethod' => 'GET',
+              'parameters' => [
+                'name' => [
+                  'location' => 'path',
+                  'type' => 'string',
+                  'required' => true,
+                ],
+              ],
+            ],'getSurveyQuestionCatalog' => [
+              'path' => 'v1/{+name}',
+              'httpMethod' => 'GET',
+              'parameters' => [
+                'name' => [
+                  'location' => 'path',
+                  'type' => 'string',
+                  'required' => true,
+                ],
+                'languageCode' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+              ],
+            ],'list' => [
+              'path' => 'v1/{+parent}/publications',
+              'httpMethod' => 'GET',
+              'parameters' => [
+                'parent' => [
+                  'location' => 'path',
+                  'type' => 'string',
+                  'required' => true,
+                ],
+                'filter' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+                'pageSize' => [
+                  'location' => 'query',
+                  'type' => 'integer',
+                ],
+                'pageToken' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+              ],
+            ],'patch' => [
+              'path' => 'v1/{+name}',
+              'httpMethod' => 'PATCH',
+              'parameters' => [
+                'name' => [
+                  'location' => 'path',
+                  'type' => 'string',
+                  'required' => true,
+                ],
+                'updateMask' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+              ],
+            ],
+          ]
+        ]
+    );
+    $this->organizations_publications_ctas = new WebContentPublisher\Resource\OrganizationsPublicationsCtas(
+        $this,
+        $this->serviceName,
+        'ctas',
+        [
+          'methods' => [
+            'create' => [
+              'path' => 'v1/{+parent}/ctas',
+              'httpMethod' => 'POST',
+              'parameters' => [
+                'parent' => [
+                  'location' => 'path',
+                  'type' => 'string',
+                  'required' => true,
+                ],
+                'ctaId' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+              ],
+            ],'get' => [
+              'path' => 'v1/{+name}',
+              'httpMethod' => 'GET',
+              'parameters' => [
+                'name' => [
+                  'location' => 'path',
+                  'type' => 'string',
+                  'required' => true,
+                ],
+              ],
+            ],'list' => [
+              'path' => 'v1/{+parent}/ctas',
+              'httpMethod' => 'GET',
+              'parameters' => [
+                'parent' => [
+                  'location' => 'path',
+                  'type' => 'string',
+                  'required' => true,
+                ],
+                'pageSize' => [
+                  'location' => 'query',
+                  'type' => 'integer',
+                ],
+                'pageToken' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+              ],
+            ],'patch' => [
+              'path' => 'v1/{+name}',
+              'httpMethod' => 'PATCH',
+              'parameters' => [
+                'name' => [
+                  'location' => 'path',
+                  'type' => 'string',
+                  'required' => true,
+                ],
+                'updateMask' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+              ],
+            ],
+          ]
+        ]
+    );
     $this->publications = new WebContentPublisher\Resource\Publications(
         $this,
         $this->serviceName,
@@ -80,6 +236,48 @@ class WebContentPublisher extends \Google\Service
                 'uri' => [
                   'location' => 'query',
                   'type' => 'string',
+                ],
+              ],
+            ],'checkProgramAccess' => [
+              'path' => 'v1/{+name}:checkProgramAccess',
+              'httpMethod' => 'GET',
+              'parameters' => [
+                'name' => [
+                  'location' => 'path',
+                  'type' => 'string',
+                  'required' => true,
+                ],
+                'canonicalUrl' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+                'productId' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+                'swgUserToken' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+              ],
+            ],
+          ]
+        ]
+    );
+    $this->users = new WebContentPublisher\Resource\Users(
+        $this,
+        $this->serviceName,
+        'users',
+        [
+          'methods' => [
+            'generatePlatformSiteTokens' => [
+              'path' => 'v1/{+name}:generatePlatformSiteTokens',
+              'httpMethod' => 'POST',
+              'parameters' => [
+                'name' => [
+                  'location' => 'path',
+                  'type' => 'string',
+                  'required' => true,
                 ],
               ],
             ],

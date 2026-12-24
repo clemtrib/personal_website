@@ -19,6 +19,7 @@ namespace Google\Service\CloudKMS\Resource;
 
 use Google\Service\CloudKMS\KeyRing;
 use Google\Service\CloudKMS\ListKeyRingsResponse;
+use Google\Service\CloudKMS\Operation;
 use Google\Service\CloudKMS\Policy;
 use Google\Service\CloudKMS\SetIamPolicyRequest;
 use Google\Service\CloudKMS\TestIamPermissionsRequest;
@@ -54,6 +55,24 @@ class ProjectsLocationsKeyRings extends \Google\Service\Resource
     return $this->call('create', [$params], KeyRing::class);
   }
   /**
+   * Permanently deletes the given KeyRing. All child resources of the KeyRing
+   * must have been previously deleted using their corresponding Delete
+   * operations. The specified key ring will be immediately and permanently
+   * deleted upon calling this method. This action cannot be undone.
+   * (keyRings.delete)
+   *
+   * @param string $name Required. The name of the KeyRing to delete.
+   * @param array $optParams Optional parameters.
+   * @return Operation
+   * @throws \Google\Service\Exception
+   */
+  public function delete($name, $optParams = [])
+  {
+    $params = ['name' => $name];
+    $params = array_merge($params, $optParams);
+    return $this->call('delete', [$params], Operation::class);
+  }
+  /**
    * Returns metadata for a given KeyRing. (keyRings.get)
    *
    * @param string $name Required. The name of the KeyRing to get.
@@ -69,7 +88,15 @@ class ProjectsLocationsKeyRings extends \Google\Service\Resource
   }
   /**
    * Gets the access control policy for a resource. Returns an empty policy if the
-   * resource exists and does not have a policy set. (keyRings.getIamPolicy)
+   * resource exists and does not have a policy set. # IAM Permissions
+   * Authorization requires the following IAM permission on the specified
+   * `resource`, depending on the resource type: -
+   * `cloudkms.keyRings.getIamPolicy` (for a `KeyRing`) -
+   * `cloudkms.cryptoKeys.getIamPolicy` (for a `CryptoKey`) -
+   * `cloudkms.importJobs.getIamPolicy` (for an `ImportJob`) -
+   * `cloudkms.ekmConfigs.getIamPolicy` (for an `EkmConfig`) -
+   * `cloudkms.ekmConnections.getIamPolicy` (for an `EkmConnection`)
+   * (keyRings.getIamPolicy)
    *
    * @param string $resource REQUIRED: The resource for which the policy is being
    * requested. See [Resource
@@ -130,7 +157,14 @@ class ProjectsLocationsKeyRings extends \Google\Service\Resource
   /**
    * Sets the access control policy on the specified resource. Replaces any
    * existing policy. Can return `NOT_FOUND`, `INVALID_ARGUMENT`, and
-   * `PERMISSION_DENIED` errors. (keyRings.setIamPolicy)
+   * `PERMISSION_DENIED` errors. # IAM Permissions Authorization requires the
+   * following IAM permission on the specified `resource`, depending on the
+   * resource type: - `cloudkms.keyRings.setIamPolicy` (for a `KeyRing`) -
+   * `cloudkms.cryptoKeys.setIamPolicy` (for a `CryptoKey`) -
+   * `cloudkms.importJobs.setIamPolicy` (for an `ImportJob`) -
+   * `cloudkms.ekmConfigs.setIamPolicy` (for an `EkmConfig`) -
+   * `cloudkms.ekmConnections.setIamPolicy` (for an `EkmConnection`)
+   * (keyRings.setIamPolicy)
    *
    * @param string $resource REQUIRED: The resource for which the policy is being
    * specified. See [Resource
@@ -152,7 +186,10 @@ class ProjectsLocationsKeyRings extends \Google\Service\Resource
    * resource does not exist, this will return an empty set of permissions, not a
    * `NOT_FOUND` error. Note: This operation is designed to be used for building
    * permission-aware UIs and command-line tools, not for authorization checking.
-   * This operation may "fail open" without warning. (keyRings.testIamPermissions)
+   * This operation may "fail open" without warning. # IAM Permissions Calling
+   * this method does not require any IAM permissions on `resource`. The response
+   * returns the subset of the requested `permissions` that the caller has on
+   * `resource`. (keyRings.testIamPermissions)
    *
    * @param string $resource REQUIRED: The resource for which the policy detail is
    * being requested. See [Resource

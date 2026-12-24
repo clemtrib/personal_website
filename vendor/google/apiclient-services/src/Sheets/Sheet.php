@@ -28,12 +28,18 @@ class Sheet extends \Google\Collection
   protected $chartsDataType = 'array';
   protected $columnGroupsType = DimensionGroup::class;
   protected $columnGroupsDataType = 'array';
+  protected $commentAnchorsType = CommentAnchor::class;
+  protected $commentAnchorsDataType = 'array';
   protected $conditionalFormatsType = ConditionalFormatRule::class;
   protected $conditionalFormatsDataType = 'array';
   protected $dataType = GridData::class;
   protected $dataDataType = 'array';
   protected $developerMetadataType = DeveloperMetadata::class;
   protected $developerMetadataDataType = 'array';
+  protected $drawingsType = Drawing::class;
+  protected $drawingsDataType = 'array';
+  protected $embeddedImagesType = EmbeddedImage::class;
+  protected $embeddedImagesDataType = 'array';
   protected $filterViewsType = FilterView::class;
   protected $filterViewsDataType = 'array';
   protected $mergesType = GridRange::class;
@@ -115,6 +121,22 @@ class Sheet extends \Google\Collection
     return $this->columnGroups;
   }
   /**
+   * The comment anchors on this sheet.
+   *
+   * @param CommentAnchor[] $commentAnchors
+   */
+  public function setCommentAnchors($commentAnchors)
+  {
+    $this->commentAnchors = $commentAnchors;
+  }
+  /**
+   * @return CommentAnchor[]
+   */
+  public function getCommentAnchors()
+  {
+    return $this->commentAnchors;
+  }
+  /**
    * The conditional format rules in this sheet.
    *
    * @param ConditionalFormatRule[] $conditionalFormats
@@ -168,6 +190,38 @@ class Sheet extends \Google\Collection
   public function getDeveloperMetadata()
   {
     return $this->developerMetadata;
+  }
+  /**
+   * The drawings on this sheet. This field is read-only.
+   *
+   * @param Drawing[] $drawings
+   */
+  public function setDrawings($drawings)
+  {
+    $this->drawings = $drawings;
+  }
+  /**
+   * @return Drawing[]
+   */
+  public function getDrawings()
+  {
+    return $this->drawings;
+  }
+  /**
+   * The embedded images on this sheet. This field is read-only.
+   *
+   * @param EmbeddedImage[] $embeddedImages
+   */
+  public function setEmbeddedImages($embeddedImages)
+  {
+    $this->embeddedImages = $embeddedImages;
+  }
+  /**
+   * @return EmbeddedImage[]
+   */
+  public function getEmbeddedImages()
+  {
+    return $this->embeddedImages;
   }
   /**
    * The filter views in this sheet.

@@ -86,7 +86,12 @@ class ProjectsLocations extends \Google\Service\Resource
     return $this->call('list', [$params], GoogleCloudLocationListLocationsResponse::class);
   }
   /**
-   * Looks up LLM Context for the specified resources. (locations.lookupContext)
+   * Looks up LLM Context for the specified resources.Note: For each resource,
+   * LookupContext retrieves up to 10 linked Business Glossary terms (definition
+   * entry links) and includes up to 25 top-level schema fields by default (when
+   * all_schema_fields is false, subject to context_budget). On wide tables with
+   * many column-level glossary terms, some linked terms may not be returned.
+   * (locations.lookupContext)
    *
    * @param string $name Required. The project to which the request should be
    * attributed in the following form: projects/{project}/locations/{location}.
@@ -187,6 +192,9 @@ class ProjectsLocations extends \Google\Service\Resource
    * attributed in the following form: projects/{project}/locations/global.
    * @param array $optParams Optional parameters.
    *
+   * @opt_param string contexts Optional. Specifies the scope of the context in
+   * which the search will be performed. This scope will also be used to perform
+   * IAM checks, which if passing, will return all resources in the scope.
    * @opt_param string orderBy Optional. Specifies the ordering of results.
    * Supported values are: relevance last_modified_timestamp
    * last_modified_timestamp asc

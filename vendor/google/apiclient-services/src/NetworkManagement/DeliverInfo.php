@@ -53,6 +53,11 @@ class DeliverInfo extends \Google\Model
    */
   public const GOOGLE_SERVICE_TYPE_SERVERLESS_VPC_ACCESS = 'SERVERLESS_VPC_ACCESS';
   /**
+   * Chrome Enterprise Premium secure gateway.
+   * https://cloud.google.com/vpc/docs/routes#cep-secure-gateway
+   */
+  public const GOOGLE_SERVICE_TYPE_CHROME_ENTERPRISE_PREMIUM = 'CHROME_ENTERPRISE_PREMIUM';
+  /**
    * Target not specified.
    */
   public const TARGET_TARGET_UNSPECIFIED = 'TARGET_UNSPECIFIED';
@@ -115,7 +120,7 @@ class DeliverInfo extends \Google\Model
    */
   public const TARGET_APP_ENGINE_VERSION = 'APP_ENGINE_VERSION';
   /**
-   * Target is a Cloud Run revision. Used only for return traces.
+   * Target is a Cloud Run revision.
    */
   public const TARGET_CLOUD_RUN_REVISION = 'CLOUD_RUN_REVISION';
   /**
@@ -166,7 +171,9 @@ class DeliverInfo extends \Google\Model
    */
   public $pscGoogleApiTarget;
   /**
-   * URI of the resource that the packet is delivered to.
+   * URI of the resource that the packet is delivered to. For example: *
+   * `"projects/{project}/zones/{zone}/instances/{instance}"` * `"projects/{proj
+   * ect}/regions/{region}/networkEndpointGroups/{network_endpoint_group}"`
    *
    * @var string
    */
@@ -191,7 +198,7 @@ class DeliverInfo extends \Google\Model
    *
    * Accepted values: GOOGLE_SERVICE_TYPE_UNSPECIFIED, IAP,
    * GFE_PROXY_OR_HEALTH_CHECK_PROBER, CLOUD_DNS, PRIVATE_GOOGLE_ACCESS,
-   * SERVERLESS_VPC_ACCESS
+   * SERVERLESS_VPC_ACCESS, CHROME_ENTERPRISE_PREMIUM
    *
    * @param self::GOOGLE_SERVICE_TYPE_* $googleServiceType
    */
@@ -239,7 +246,9 @@ class DeliverInfo extends \Google\Model
     return $this->pscGoogleApiTarget;
   }
   /**
-   * URI of the resource that the packet is delivered to.
+   * URI of the resource that the packet is delivered to. For example: *
+   * `"projects/{project}/zones/{zone}/instances/{instance}"` * `"projects/{proj
+   * ect}/regions/{region}/networkEndpointGroups/{network_endpoint_group}"`
    *
    * @param string $resourceUri
    */

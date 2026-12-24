@@ -102,6 +102,14 @@ class Cluster extends \Google\Collection
    */
   public $createTime;
   /**
+   * Output only. The current emulated version of the master endpoint. The
+   * version is in minor version format, e.g. 1.30. No value or empty string
+   * means the cluster has no emulated version.
+   *
+   * @var string
+   */
+  public $currentEmulatedVersion;
+  /**
    * Output only. The current software version of the master endpoint.
    *
    * @var string
@@ -217,8 +225,11 @@ class Cluster extends \Google\Collection
    * firewall and routes quota. For requests, this field should only be used in
    * lieu of a "node_pool" object, since this configuration (along with the
    * "node_config") will be used to create a "NodePool" object with an auto-
-   * generated name. Do not use this and a node_pool at the same time. This
-   * field is deprecated, use node_pool.initial_node_count instead.
+   * generated name. Do not use this and a node_pool at the same time. If this
+   * field is unset or 0 and no "node_pool" is specified, the cluster is created
+   * without any node pool on GKE versions that support it. On earlier versions,
+   * the request is rejected with an INVALID_ARGUMENT error. This field is
+   * deprecated, use node_pool.initial_node_count instead.
    *
    * @deprecated
    * @var int
@@ -369,6 +380,8 @@ class Cluster extends \Google\Collection
   public $resourceLabels;
   protected $resourceUsageExportConfigType = ResourceUsageExportConfig::class;
   protected $resourceUsageExportConfigDataType = '';
+  protected $rollbackSafeUpgradeType = RollbackSafeUpgrade::class;
+  protected $rollbackSafeUpgradeDataType = '';
   /**
    * Output only. Reserved for future use.
    *
@@ -675,7 +688,7 @@ class Cluster extends \Google\Collection
     return $this->controlPlaneEndpointsConfig;
   }
   /**
-   * Configuration for the fine-grained cost management feature.
+   * Configuration for the fine-grained cost allocation feature.
    *
    * @param CostManagementConfig $costManagementConfig
    */
@@ -706,6 +719,24 @@ class Cluster extends \Google\Collection
   public function getCreateTime()
   {
     return $this->createTime;
+  }
+  /**
+   * Output only. The current emulated version of the master endpoint. The
+   * version is in minor version format, e.g. 1.30. No value or empty string
+   * means the cluster has no emulated version.
+   *
+   * @param string $currentEmulatedVersion
+   */
+  public function setCurrentEmulatedVersion($currentEmulatedVersion)
+  {
+    $this->currentEmulatedVersion = $currentEmulatedVersion;
+  }
+  /**
+   * @return string
+   */
+  public function getCurrentEmulatedVersion()
+  {
+    return $this->currentEmulatedVersion;
   }
   /**
    * Output only. The current software version of the master endpoint.
@@ -1039,8 +1070,11 @@ class Cluster extends \Google\Collection
    * firewall and routes quota. For requests, this field should only be used in
    * lieu of a "node_pool" object, since this configuration (along with the
    * "node_config") will be used to create a "NodePool" object with an auto-
-   * generated name. Do not use this and a node_pool at the same time. This
-   * field is deprecated, use node_pool.initial_node_count instead.
+   * generated name. Do not use this and a node_pool at the same time. If this
+   * field is unset or 0 and no "node_pool" is specified, the cluster is created
+   * without any node pool on GKE versions that support it. On earlier versions,
+   * the request is rejected with an INVALID_ARGUMENT error. This field is
+   * deprecated, use node_pool.initial_node_count instead.
    *
    * @deprecated
    * @param int $initialNodeCount
@@ -1425,10 +1459,12 @@ class Cluster extends \Google\Collection
    * should only be used in lieu of a "node_pool" object, since this
    * configuration (along with the "initial_node_count") will be used to create
    * a "NodePool" object with an auto-generated name. Do not use this and a
-   * node_pool at the same time. For responses, this field will be populated
-   * with the node configuration of the first node pool. (For configuration of
-   * each node pool, see `node_pool.config`) If unspecified, the defaults are
-   * used. This field is deprecated, use node_pool.config instead.
+   * node_pool at the same time. If no node pool is created (see
+   * "initial_node_count"), this field is ignored. For responses, this field
+   * will be populated with the node configuration of the first node pool, and
+   * is unset if the cluster has no node pools. (For configuration of each node
+   * pool, see `node_pool.config`) If unspecified, the defaults are used. This
+   * field is deprecated, use node_pool.config instead.
    *
    * @deprecated
    * @param NodeConfig $nodeConfig
@@ -1516,7 +1552,9 @@ class Cluster extends \Google\Collection
   }
   /**
    * The node pools associated with this cluster. This field should not be set
-   * if "node_config" or "initial_node_count" are specified.
+   * if "node_config" or "initial_node_count" are specified. This list can be
+   * empty, for example for a cluster created without a node pool (see
+   * "initial_node_count").
    *
    * @param NodePool[] $nodePools
    */
@@ -1668,6 +1706,23 @@ class Cluster extends \Google\Collection
   public function getResourceUsageExportConfig()
   {
     return $this->resourceUsageExportConfig;
+  }
+  /**
+   * Optional. The rollback safe upgrade information of the cluster. This field
+   * is used when user manually triggers a rollback safe upgrade.
+   *
+   * @param RollbackSafeUpgrade $rollbackSafeUpgrade
+   */
+  public function setRollbackSafeUpgrade(RollbackSafeUpgrade $rollbackSafeUpgrade)
+  {
+    $this->rollbackSafeUpgrade = $rollbackSafeUpgrade;
+  }
+  /**
+   * @return RollbackSafeUpgrade
+   */
+  public function getRollbackSafeUpgrade()
+  {
+    return $this->rollbackSafeUpgrade;
   }
   /**
    * Output only. Reserved for future use.

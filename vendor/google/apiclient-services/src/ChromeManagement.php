@@ -39,6 +39,18 @@ class ChromeManagement extends \Google\Service
   /** See detailed information about apps installed on Chrome browsers and devices managed by your organization. */
   const CHROME_MANAGEMENT_APPDETAILS_READONLY =
       "https://www.googleapis.com/auth/chrome.management.appdetails.readonly";
+  /** See, edit, delete, and take other necessary actions on Chrome browsers managed by your organization. */
+  const CHROME_MANAGEMENT_BROWSERS =
+      "https://www.googleapis.com/auth/chrome.management.browsers";
+  /** See Chrome browsers managed by your organization. */
+  const CHROME_MANAGEMENT_BROWSERS_READONLY =
+      "https://www.googleapis.com/auth/chrome.management.browsers.readonly";
+  /** See, edit, revoke, and take other necessary actions on Chrome enrollment tokens managed by your organization. */
+  const CHROME_MANAGEMENT_ENROLLMENTTOKENS =
+      "https://www.googleapis.com/auth/chrome.management.enrollmenttokens";
+  /** See Chrome enrollment tokens managed by your organization. */
+  const CHROME_MANAGEMENT_ENROLLMENTTOKENS_READONLY =
+      "https://www.googleapis.com/auth/chrome.management.enrollmenttokens.readonly";
   /** See, edit, delete, and take other necessary actions on Chrome browser profiles managed by your organization. */
   const CHROME_MANAGEMENT_PROFILES =
       "https://www.googleapis.com/auth/chrome.management.profiles";
@@ -58,13 +70,16 @@ class ChromeManagement extends \Google\Service
   const CHROME_MANAGEMENT_TELEMETRY_READONLY =
       "https://www.googleapis.com/auth/chrome.management.telemetry.readonly";
 
+  public $customers;
   public $customers_apps;
   public $customers_apps_android;
   public $customers_apps_chrome;
   public $customers_apps_web;
   public $customers_certificateProvisioningProcesses;
   public $customers_certificateProvisioningProcesses_operations;
+  public $customers_chromeBrowsers;
   public $customers_connectorConfigs;
+  public $customers_enrollmentTokens;
   public $customers_enterprise_securityInsights;
   public $customers_profiles;
   public $customers_profiles_commands;
@@ -94,6 +109,26 @@ class ChromeManagement extends \Google\Service
     $this->version = 'v1';
     $this->serviceName = 'chromemanagement';
 
+    $this->customers = new ChromeManagement\Resource\Customers(
+        $this,
+        $this->serviceName,
+        'customers',
+        [
+          'methods' => [
+            'getSubscriptionInfo' => [
+              'path' => 'v1/{+name}',
+              'httpMethod' => 'GET',
+              'parameters' => [
+                'name' => [
+                  'location' => 'path',
+                  'type' => 'string',
+                  'required' => true,
+                ],
+              ],
+            ],
+          ]
+        ]
+    );
     $this->customers_apps = new ChromeManagement\Resource\CustomersApps(
         $this,
         $this->serviceName,
@@ -322,6 +357,86 @@ class ChromeManagement extends \Google\Service
           ]
         ]
     );
+    $this->customers_chromeBrowsers = new ChromeManagement\Resource\CustomersChromeBrowsers(
+        $this,
+        $this->serviceName,
+        'chromeBrowsers',
+        [
+          'methods' => [
+            'delete' => [
+              'path' => 'v1/{+name}',
+              'httpMethod' => 'DELETE',
+              'parameters' => [
+                'name' => [
+                  'location' => 'path',
+                  'type' => 'string',
+                  'required' => true,
+                ],
+              ],
+            ],'get' => [
+              'path' => 'v1/{+name}',
+              'httpMethod' => 'GET',
+              'parameters' => [
+                'name' => [
+                  'location' => 'path',
+                  'type' => 'string',
+                  'required' => true,
+                ],
+              ],
+            ],'list' => [
+              'path' => 'v1/{+parent}/chromeBrowsers',
+              'httpMethod' => 'GET',
+              'parameters' => [
+                'parent' => [
+                  'location' => 'path',
+                  'type' => 'string',
+                  'required' => true,
+                ],
+                'filter' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+                'orderBy' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+                'pageSize' => [
+                  'location' => 'query',
+                  'type' => 'integer',
+                ],
+                'pageToken' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+              ],
+            ],'move' => [
+              'path' => 'v1/{+parent}/chromeBrowsers:move',
+              'httpMethod' => 'POST',
+              'parameters' => [
+                'parent' => [
+                  'location' => 'path',
+                  'type' => 'string',
+                  'required' => true,
+                ],
+              ],
+            ],'patch' => [
+              'path' => 'v1/{+name}',
+              'httpMethod' => 'PATCH',
+              'parameters' => [
+                'name' => [
+                  'location' => 'path',
+                  'type' => 'string',
+                  'required' => true,
+                ],
+                'updateMask' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+              ],
+            ],
+          ]
+        ]
+    );
     $this->customers_connectorConfigs = new ChromeManagement\Resource\CustomersConnectorConfigs(
         $this,
         $this->serviceName,
@@ -392,6 +507,72 @@ class ChromeManagement extends \Google\Service
                 'updateMask' => [
                   'location' => 'query',
                   'type' => 'string',
+                ],
+              ],
+            ],
+          ]
+        ]
+    );
+    $this->customers_enrollmentTokens = new ChromeManagement\Resource\CustomersEnrollmentTokens(
+        $this,
+        $this->serviceName,
+        'enrollmentTokens',
+        [
+          'methods' => [
+            'create' => [
+              'path' => 'v1/{+parent}/enrollmentTokens',
+              'httpMethod' => 'POST',
+              'parameters' => [
+                'parent' => [
+                  'location' => 'path',
+                  'type' => 'string',
+                  'required' => true,
+                ],
+                'enrollmentTokenId' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+              ],
+            ],'get' => [
+              'path' => 'v1/{+name}',
+              'httpMethod' => 'GET',
+              'parameters' => [
+                'name' => [
+                  'location' => 'path',
+                  'type' => 'string',
+                  'required' => true,
+                ],
+              ],
+            ],'list' => [
+              'path' => 'v1/{+parent}/enrollmentTokens',
+              'httpMethod' => 'GET',
+              'parameters' => [
+                'parent' => [
+                  'location' => 'path',
+                  'type' => 'string',
+                  'required' => true,
+                ],
+                'filter' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+                'pageSize' => [
+                  'location' => 'query',
+                  'type' => 'integer',
+                ],
+                'pageToken' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+              ],
+            ],'revoke' => [
+              'path' => 'v1/{+name}:revoke',
+              'httpMethod' => 'POST',
+              'parameters' => [
+                'name' => [
+                  'location' => 'path',
+                  'type' => 'string',
+                  'required' => true,
                 ],
               ],
             ],
@@ -1040,6 +1221,92 @@ class ChromeManagement extends \Google\Service
                   'type' => 'string',
                 ],
                 'orgUnitId' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+                'pageSize' => [
+                  'location' => 'query',
+                  'type' => 'integer',
+                ],
+                'pageToken' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+              ],
+            ],'findSaasUsage' => [
+              'path' => 'v1/{+customer}/reports:findSaasUsage',
+              'httpMethod' => 'GET',
+              'parameters' => [
+                'customer' => [
+                  'location' => 'path',
+                  'type' => 'string',
+                  'required' => true,
+                ],
+                'filter' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+                'orderBy' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+                'pageSize' => [
+                  'location' => 'query',
+                  'type' => 'integer',
+                ],
+                'pageToken' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+              ],
+            ],'findSaasUsageBrowsers' => [
+              'path' => 'v1/{+customer}/reports:findSaasUsageBrowsers',
+              'httpMethod' => 'GET',
+              'parameters' => [
+                'customer' => [
+                  'location' => 'path',
+                  'type' => 'string',
+                  'required' => true,
+                ],
+                'app' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+                'filter' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+                'orderBy' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+                'pageSize' => [
+                  'location' => 'query',
+                  'type' => 'integer',
+                ],
+                'pageToken' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+              ],
+            ],'findSaasUsageProfiles' => [
+              'path' => 'v1/{+customer}/reports:findSaasUsageProfiles',
+              'httpMethod' => 'GET',
+              'parameters' => [
+                'customer' => [
+                  'location' => 'path',
+                  'type' => 'string',
+                  'required' => true,
+                ],
+                'app' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+                'filter' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+                'orderBy' => [
                   'location' => 'query',
                   'type' => 'string',
                 ],

@@ -105,6 +105,10 @@ class AutonomousDatabaseProperties extends \Google\Collection
    */
   public const DB_WORKLOAD_APEX = 'APEX';
   /**
+   * Autonomous Database with the Lakehouse workload type.
+   */
+  public const DB_WORKLOAD_LH = 'LH';
+  /**
    * Unspecified
    */
   public const LICENSE_TYPE_LICENSE_TYPE_UNSPECIFIED = 'LICENSE_TYPE_UNSPECIFIED';
@@ -676,6 +680,14 @@ class AutonomousDatabaseProperties extends \Google\Collection
    */
   public $privateEndpointLabel;
   /**
+   * Optional. Indicates if the Autonomous Database is a refreshable clone. This
+   * field is used in update flow to connect / disconnect a refreshable clone
+   * from its source database.
+   *
+   * @var bool
+   */
+  public $refreshableClone;
+  /**
    * Output only. The refresh mode of the cloned Autonomous Database.
    *
    * @var string
@@ -1101,7 +1113,7 @@ class AutonomousDatabaseProperties extends \Google\Collection
   /**
    * Required. Immutable. The workload type of the Autonomous Database.
    *
-   * Accepted values: DB_WORKLOAD_UNSPECIFIED, OLTP, DW, AJD, APEX
+   * Accepted values: DB_WORKLOAD_UNSPECIFIED, OLTP, DW, AJD, APEX, LH
    *
    * @param self::DB_WORKLOAD_* $dbWorkload
    */
@@ -1657,6 +1669,24 @@ class AutonomousDatabaseProperties extends \Google\Collection
   public function getPrivateEndpointLabel()
   {
     return $this->privateEndpointLabel;
+  }
+  /**
+   * Optional. Indicates if the Autonomous Database is a refreshable clone. This
+   * field is used in update flow to connect / disconnect a refreshable clone
+   * from its source database.
+   *
+   * @param bool $refreshableClone
+   */
+  public function setRefreshableClone($refreshableClone)
+  {
+    $this->refreshableClone = $refreshableClone;
+  }
+  /**
+   * @return bool
+   */
+  public function getRefreshableClone()
+  {
+    return $this->refreshableClone;
   }
   /**
    * Output only. The refresh mode of the cloned Autonomous Database.

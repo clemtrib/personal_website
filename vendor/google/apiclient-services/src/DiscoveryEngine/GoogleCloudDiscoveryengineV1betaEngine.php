@@ -37,6 +37,29 @@ class GoogleCloudDiscoveryengineV1betaEngine extends \Google\Collection
    */
   public const CONFIGURABLE_BILLING_APPROACH_CONFIGURABLE_BILLING_APPROACH_ENABLED = 'CONFIGURABLE_BILLING_APPROACH_ENABLED';
   /**
+   * Unspecified feature toggle state. Treated as `GENERAL`.
+   */
+  public const GLOBAL_FEATURE_TOGGLE_STATE_GLOBAL_FEATURE_TOGGLE_STATE_UNSPECIFIED = 'GLOBAL_FEATURE_TOGGLE_STATE_UNSPECIFIED';
+  /**
+   * Gets features and models 4 weeks post GA. Features will be ON at the 4
+   * weeks mark post GA.
+   */
+  public const GLOBAL_FEATURE_TOGGLE_STATE_DELAYED = 'DELAYED';
+  /**
+   * Gets features and models 2 weeks post GA. Features will be ON at the 2
+   * weeks mark post GA.
+   */
+  public const GLOBAL_FEATURE_TOGGLE_STATE_SCHEDULED = 'SCHEDULED';
+  /**
+   * Gets features and models at GA. Features will be ON at GA.
+   */
+  public const GLOBAL_FEATURE_TOGGLE_STATE_GENERAL = 'GENERAL';
+  /**
+   * Gets features and models at EAP (if in EAP). Features will only be ON if
+   * the project is allowlisted.
+   */
+  public const GLOBAL_FEATURE_TOGGLE_STATE_EARLY = 'EARLY';
+  /**
    * Value used when unset.
    */
   public const INDUSTRY_VERTICAL_INDUSTRY_VERTICAL_UNSPECIFIED = 'INDUSTRY_VERTICAL_UNSPECIFIED';
@@ -115,6 +138,14 @@ class GoogleCloudDiscoveryengineV1betaEngine extends \Google\Collection
    * @var string
    */
   public $appType;
+  /**
+   * Output only. The Agent registry containing the agents, MCP servers and
+   * tools associated with this engine. Derived server-side from the linked
+   * Agent Gateway's registry.
+   *
+   * @var string
+   */
+  public $associatedAgentRegistry;
   protected $chatEngineConfigType = GoogleCloudDiscoveryengineV1betaEngineChatEngineConfig::class;
   protected $chatEngineConfigDataType = '';
   protected $chatEngineMetadataType = GoogleCloudDiscoveryengineV1betaEngineChatEngineMetadata::class;
@@ -156,6 +187,13 @@ class GoogleCloudDiscoveryengineV1betaEngine extends \Google\Collection
    */
   public $dataStoreIds;
   /**
+   * Output only. Whether the project is allowed to set
+   * `global_feature_toggle_state` to `DELAYED`.
+   *
+   * @var bool
+   */
+  public $delayedGlobalFeatureToggleStateAllowed;
+  /**
    * Optional. Whether to disable analytics for searches performed on this
    * engine.
    *
@@ -170,23 +208,46 @@ class GoogleCloudDiscoveryengineV1betaEngine extends \Google\Collection
    */
   public $displayName;
   /**
+   * Output only. The complete, server-resolved state of every known feature
+   * toggle. Unlike `features`, which stores only explicit admin overrides, this
+   * map always contains an entry for every toggle. Clients should read toggle
+   * state from this field.
+   *
+   * @var string[]
+   */
+  public $effectiveFeatures;
+  protected $featurePoliciesType = GoogleCloudDiscoveryengineV1betaEngineFeaturePolicy::class;
+  protected $featurePoliciesDataType = 'map';
+  /**
    * Optional. Feature config for the engine to opt in or opt out of features.
    * Supported keys: * `*`: all features, if it's present, all other feature
    * state settings are ignored. * `agent-gallery` * `no-code-agent-builder` *
    * `prompt-gallery` * `model-selector` * `notebook-lm` * `people-search` *
-   * `people-search-org-chart` * `bi-directional-audio` * `feedback` * `session-
-   * sharing` * `personalization-memory` * `personalization-suggested-
-   * highlights` * `disable-mobile-app-access` * `disable-agent-sharing` *
-   * `disable-image-generation` * `disable-video-generation` * `disable-
-   * onedrive-upload` * `disable-talk-to-content` * `disable-google-drive-
-   * upload` * `disable-welcome-emails` * `disable-canvas` * `disable-canvas-
-   * workspace` * `disable-skills` * `enable-end-user-sharing-with-groups` *
-   * `single-agent-orchestration` * `multi-agent-orchestration` * `cross-
-   * product-intelligence`
+   * `people-search-org-chart` * `bi-directional-audio` * `speech-to-text` *
+   * `feedback` * `session-sharing` * `personalization-memory` *
+   * `personalization-memory-inferred` * `personalization-memory-user-defined` *
+   * `personalization-suggested-highlights` * `mobile-app-access` * `disable-
+   * agent-sharing` * `disable-image-generation` * `disable-video-generation` *
+   * `music-generation` * `speech-generation` * `disable-onedrive-upload` *
+   * `disable-talk-to-content` * `disable-google-drive-upload` * `disable-
+   * welcome-emails` * `disable-canvas` * `canvas-workspace` * `canvas-app-
+   * builder` * `skills` * `skill-sharing` * `skill-sharing-without-admin-
+   * approval` * `skill-security-scan` * `skill-upload` * `disable-projects` *
+   * `sobi` * `enable-end-user-sharing-with-groups` * `single-agent-
+   * orchestration` * `multi-agent-orchestration` * `cross-product-intelligence`
+   * * `workflow-agents` * `in-app-notifications` * `code-extraction` * `remote-
+   * vm` * `license-tier-badge` * `canvas-app-sharing` * `agent-marketplace` *
+   * `agent-scheduling` * `preview-agents` * `plugins` * `mcp-apps`
    *
    * @var string[]
    */
   public $features;
+  /**
+   * Optional. Controls the global feature toggle state for the engine.
+   *
+   * @var string
+   */
+  public $globalFeatureToggleState;
   /**
    * Optional. The industry vertical that the engine registers. The restriction
    * of the Engine industry vertical is based on DataStore: Vertical on Engine
@@ -237,6 +298,8 @@ class GoogleCloudDiscoveryengineV1betaEngine extends \Google\Collection
   public $procurementContactEmails;
   protected $searchEngineConfigType = GoogleCloudDiscoveryengineV1betaEngineSearchEngineConfig::class;
   protected $searchEngineConfigDataType = '';
+  protected $sessionConfigType = GoogleCloudDiscoveryengineV1betaSessionConfig::class;
+  protected $sessionConfigDataType = '';
   /**
    * Required. The solutions of the engine.
    *
@@ -285,6 +348,24 @@ class GoogleCloudDiscoveryengineV1betaEngine extends \Google\Collection
   public function getAppType()
   {
     return $this->appType;
+  }
+  /**
+   * Output only. The Agent registry containing the agents, MCP servers and
+   * tools associated with this engine. Derived server-side from the linked
+   * Agent Gateway's registry.
+   *
+   * @param string $associatedAgentRegistry
+   */
+  public function setAssociatedAgentRegistry($associatedAgentRegistry)
+  {
+    $this->associatedAgentRegistry = $associatedAgentRegistry;
+  }
+  /**
+   * @return string
+   */
+  public function getAssociatedAgentRegistry()
+  {
+    return $this->associatedAgentRegistry;
   }
   /**
    * Configurations for the Chat Engine. Only applicable if solution_type is
@@ -428,6 +509,23 @@ class GoogleCloudDiscoveryengineV1betaEngine extends \Google\Collection
     return $this->dataStoreIds;
   }
   /**
+   * Output only. Whether the project is allowed to set
+   * `global_feature_toggle_state` to `DELAYED`.
+   *
+   * @param bool $delayedGlobalFeatureToggleStateAllowed
+   */
+  public function setDelayedGlobalFeatureToggleStateAllowed($delayedGlobalFeatureToggleStateAllowed)
+  {
+    $this->delayedGlobalFeatureToggleStateAllowed = $delayedGlobalFeatureToggleStateAllowed;
+  }
+  /**
+   * @return bool
+   */
+  public function getDelayedGlobalFeatureToggleStateAllowed()
+  {
+    return $this->delayedGlobalFeatureToggleStateAllowed;
+  }
+  /**
    * Optional. Whether to disable analytics for searches performed on this
    * engine.
    *
@@ -462,19 +560,62 @@ class GoogleCloudDiscoveryengineV1betaEngine extends \Google\Collection
     return $this->displayName;
   }
   /**
+   * Output only. The complete, server-resolved state of every known feature
+   * toggle. Unlike `features`, which stores only explicit admin overrides, this
+   * map always contains an entry for every toggle. Clients should read toggle
+   * state from this field.
+   *
+   * @param string[] $effectiveFeatures
+   */
+  public function setEffectiveFeatures($effectiveFeatures)
+  {
+    $this->effectiveFeatures = $effectiveFeatures;
+  }
+  /**
+   * @return string[]
+   */
+  public function getEffectiveFeatures()
+  {
+    return $this->effectiveFeatures;
+  }
+  /**
+   * Optional. Per-feature access policies, keyed by feature toggle name (see
+   * `features`). A feature with no entry is available to every user when it is
+   * on. Only features that support access policies are accepted.
+   *
+   * @param GoogleCloudDiscoveryengineV1betaEngineFeaturePolicy[] $featurePolicies
+   */
+  public function setFeaturePolicies($featurePolicies)
+  {
+    $this->featurePolicies = $featurePolicies;
+  }
+  /**
+   * @return GoogleCloudDiscoveryengineV1betaEngineFeaturePolicy[]
+   */
+  public function getFeaturePolicies()
+  {
+    return $this->featurePolicies;
+  }
+  /**
    * Optional. Feature config for the engine to opt in or opt out of features.
    * Supported keys: * `*`: all features, if it's present, all other feature
    * state settings are ignored. * `agent-gallery` * `no-code-agent-builder` *
    * `prompt-gallery` * `model-selector` * `notebook-lm` * `people-search` *
-   * `people-search-org-chart` * `bi-directional-audio` * `feedback` * `session-
-   * sharing` * `personalization-memory` * `personalization-suggested-
-   * highlights` * `disable-mobile-app-access` * `disable-agent-sharing` *
-   * `disable-image-generation` * `disable-video-generation` * `disable-
-   * onedrive-upload` * `disable-talk-to-content` * `disable-google-drive-
-   * upload` * `disable-welcome-emails` * `disable-canvas` * `disable-canvas-
-   * workspace` * `disable-skills` * `enable-end-user-sharing-with-groups` *
-   * `single-agent-orchestration` * `multi-agent-orchestration` * `cross-
-   * product-intelligence`
+   * `people-search-org-chart` * `bi-directional-audio` * `speech-to-text` *
+   * `feedback` * `session-sharing` * `personalization-memory` *
+   * `personalization-memory-inferred` * `personalization-memory-user-defined` *
+   * `personalization-suggested-highlights` * `mobile-app-access` * `disable-
+   * agent-sharing` * `disable-image-generation` * `disable-video-generation` *
+   * `music-generation` * `speech-generation` * `disable-onedrive-upload` *
+   * `disable-talk-to-content` * `disable-google-drive-upload` * `disable-
+   * welcome-emails` * `disable-canvas` * `canvas-workspace` * `canvas-app-
+   * builder` * `skills` * `skill-sharing` * `skill-sharing-without-admin-
+   * approval` * `skill-security-scan` * `skill-upload` * `disable-projects` *
+   * `sobi` * `enable-end-user-sharing-with-groups` * `single-agent-
+   * orchestration` * `multi-agent-orchestration` * `cross-product-intelligence`
+   * * `workflow-agents` * `in-app-notifications` * `code-extraction` * `remote-
+   * vm` * `license-tier-badge` * `canvas-app-sharing` * `agent-marketplace` *
+   * `agent-scheduling` * `preview-agents` * `plugins` * `mcp-apps`
    *
    * @param string[] $features
    */
@@ -488,6 +629,25 @@ class GoogleCloudDiscoveryengineV1betaEngine extends \Google\Collection
   public function getFeatures()
   {
     return $this->features;
+  }
+  /**
+   * Optional. Controls the global feature toggle state for the engine.
+   *
+   * Accepted values: GLOBAL_FEATURE_TOGGLE_STATE_UNSPECIFIED, DELAYED,
+   * SCHEDULED, GENERAL, EARLY
+   *
+   * @param self::GLOBAL_FEATURE_TOGGLE_STATE_* $globalFeatureToggleState
+   */
+  public function setGlobalFeatureToggleState($globalFeatureToggleState)
+  {
+    $this->globalFeatureToggleState = $globalFeatureToggleState;
+  }
+  /**
+   * @return self::GLOBAL_FEATURE_TOGGLE_STATE_*
+   */
+  public function getGlobalFeatureToggleState()
+  {
+    return $this->globalFeatureToggleState;
   }
   /**
    * Optional. The industry vertical that the engine registers. The restriction
@@ -655,6 +815,22 @@ class GoogleCloudDiscoveryengineV1betaEngine extends \Google\Collection
   public function getSearchEngineConfig()
   {
     return $this->searchEngineConfig;
+  }
+  /**
+   * Optional. Non-empty default. Session config for the engine.
+   *
+   * @param GoogleCloudDiscoveryengineV1betaSessionConfig $sessionConfig
+   */
+  public function setSessionConfig(GoogleCloudDiscoveryengineV1betaSessionConfig $sessionConfig)
+  {
+    $this->sessionConfig = $sessionConfig;
+  }
+  /**
+   * @return GoogleCloudDiscoveryengineV1betaSessionConfig
+   */
+  public function getSessionConfig()
+  {
+    return $this->sessionConfig;
   }
   /**
    * Required. The solutions of the engine.

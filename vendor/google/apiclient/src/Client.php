@@ -25,7 +25,6 @@ use Google\Auth\ApplicationDefaultCredentials;
 use Google\Auth\Cache\MemoryCacheItemPool;
 use Google\Auth\Credentials\ServiceAccountCredentials;
 use Google\Auth\Credentials\UserRefreshCredentials;
-use Google\Auth\CredentialsLoader;
 use Google\Auth\FetchAuthTokenCache;
 use Google\Auth\FetchAuthTokenInterface;
 use Google\Auth\GetUniverseDomainInterface;
@@ -35,7 +34,6 @@ use Google\AuthHandler\AuthHandlerFactory;
 use Google\Http\REST;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\ClientInterface;
-use GuzzleHttp\Ring\Client\StreamHandler;
 use InvalidArgumentException;
 use LogicException;
 use Monolog\Handler\StreamHandler as MonologStreamHandler;
@@ -55,7 +53,7 @@ class Client
 {
     // Release Please updates the VERSION constant. This workaround ensures the LIBVER constant
     // will be updated for each release as well.
-    private const VERSION = '2.19.1';
+    private const VERSION = '2.20.3';
     const LIBVER = self::VERSION;
 
     const USER_AGENT_SUFFIX = "google-api-php-client/";
@@ -63,6 +61,7 @@ class Client
     const OAUTH2_TOKEN_URI = 'https://oauth2.googleapis.com/token';
     const OAUTH2_AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
     const API_BASE_PATH = 'https://www.googleapis.com';
+    private const API_BASE_PATH_TEMPLATE = 'https://www.UNIVERSE_DOMAIN';
 
     /**
      * @var ?OAuth2 $auth
@@ -184,7 +183,7 @@ class Client
     {
         $this->config = array_merge([
             'application_name' => '',
-            'base_path' => self::API_BASE_PATH,
+            'base_path' => self::API_BASE_PATH_TEMPLATE,
             'client_id' => '',
             'client_secret' => '',
             'credentials' => null,
@@ -194,6 +193,7 @@ class Client
             'state' => null,
             'developer_key' => '',
             'use_application_default_credentials' => false,
+            'auth_config' => null,
             'signing_key' => null,
             'signing_algorithm' => null,
             'subject' => null,
@@ -344,6 +344,7 @@ class Client
         );
 
         $credentials = $this->createApplicationDefaultCredentials();
+        $this->checkUniverseDomain($credentials);
 
         $httpHandler = HttpHandlerFactory::build($authHttp);
         $creds = $credentials->fetchAuthToken($httpHandler);
@@ -1009,7 +1010,15 @@ class Client
 
     public function getConfig($name, $default = null)
     {
-        return isset($this->config[$name]) ? $this->config[$name] : $default;
+        if (!isset($this->config[$name])) {
+            return $default;
+        }
+        if ($name === 'base_path' && is_string($this->config[$name])) {
+            $universeDomain = $this->getUniverseDomain()
+                ?: GetUniverseDomainInterface::DEFAULT_UNIVERSE_DOMAIN;
+            return str_replace('UNIVERSE_DOMAIN', $universeDomain, $this->config[$name]);
+        }
+        return $this->config[$name];
     }
 
     /**
@@ -1047,6 +1056,7 @@ class Client
             }
         }
 
+        $this->config['auth_config'] = null;
         $key = isset($config['installed']) ? 'installed' : 'web';
         if (isset($config['type']) && $config['type'] == 'service_account') {
             // @TODO(v3): Remove this, as it isn't accurate. ADC applies only to determining
@@ -1055,6 +1065,7 @@ class Client
 
             // set the information from the config
             $this->setClientId($config['client_id']);
+            $this->config['auth_config'] = $config;
             $this->config['client_email'] = $config['client_email'];
             $this->config['signing_key'] = $config['private_key'];
             $this->config['signing_algorithm'] = 'HS256';
@@ -1239,34 +1250,10 @@ class Client
 
     protected function createDefaultHttpClient()
     {
-        $guzzleVersion = null;
-        if (defined('\GuzzleHttp\ClientInterface::MAJOR_VERSION')) {
-            $guzzleVersion = ClientInterface::MAJOR_VERSION;
-        } elseif (defined('\GuzzleHttp\ClientInterface::VERSION')) {
-            $guzzleVersion = (int)substr(ClientInterface::VERSION, 0, 1);
-        }
-
-        if (5 === $guzzleVersion) {
-            $options = [
-                'base_url' => $this->config['base_path'],
-                'defaults' => ['exceptions' => false],
-            ];
-            if ($this->isAppEngine()) {
-                if (class_exists(StreamHandler::class)) {
-                    // set StreamHandler on AppEngine by default
-                    $options['handler'] = new StreamHandler();
-                    $options['defaults']['verify'] = '/etc/ca-certificates.crt';
-                }
-            }
-        } elseif (6 === $guzzleVersion || 7 === $guzzleVersion) {
-            // guzzle 6 or 7
-            $options = [
-                'base_uri' => $this->config['base_path'],
-                'http_errors' => false,
-            ];
-        } else {
-            throw new LogicException('Could not find supported version of Guzzle.');
-        }
+        $options = [
+            'base_uri' => $this->getConfig('base_path'),
+            'http_errors' => false,
+        ];
 
         return new GuzzleClient($options);
     }
@@ -1278,18 +1265,21 @@ class Client
     {
         $scopes = $this->prepareScopes();
         $sub = $this->config['subject'];
+        $authConfig = $this->config['auth_config'];
         $signingKey = $this->config['signing_key'];
 
         // create credentials using values supplied in setAuthConfig
-        if ($signingKey) {
-            $serviceAccountCredentials = [
+        if ($authConfig || $signingKey) {
+            $serviceAccountCredentials = $authConfig ?? [
                 'client_id' => $this->config['client_id'],
                 'client_email' => $this->config['client_email'],
                 'private_key' => $signingKey,
                 'type' => 'service_account',
-                'quota_project_id' => $this->config['quota_project'],
             ];
-            $credentials = CredentialsLoader::makeCredentials(
+            if (null !== $this->config['quota_project']) {
+                $serviceAccountCredentials['quota_project_id'] = $this->config['quota_project'];
+            }
+            $credentials = new ServiceAccountCredentials(
                 $scopes,
                 $serviceAccountCredentials
             );

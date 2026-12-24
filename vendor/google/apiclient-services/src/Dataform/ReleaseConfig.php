@@ -46,8 +46,7 @@ class ReleaseConfig extends \Google\Collection
   /**
    * Output only. All the metadata information that is used internally to serve
    * the resource. For example: timestamps, flags, status fields, etc. The
-   * format of this field is a JSON string. LINT.ThenChange(//depot/google3/goog
-   * le/cloud/dataform/v2main/data_pipelines.proto:ReleaseConfig)
+   * format of this field is a JSON string.
    *
    * @var string
    */
@@ -74,9 +73,9 @@ class ReleaseConfig extends \Google\Collection
   public $releaseCompilationResult;
   /**
    * Optional. Specifies the time zone to be used when interpreting
-   * cron_schedule. Must be a time zone name from the time zone database
-   * (https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). If left
-   * unspecified, the default is UTC.
+   * cron_schedule. Must be a time zone name from the [time zone
+   * database](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). If
+   * left unspecified, the default is `UTC`.
    *
    * @var string
    */
@@ -153,8 +152,7 @@ class ReleaseConfig extends \Google\Collection
   /**
    * Output only. All the metadata information that is used internally to serve
    * the resource. For example: timestamps, flags, status fields, etc. The
-   * format of this field is a JSON string. LINT.ThenChange(//depot/google3/goog
-   * le/cloud/dataform/v2main/data_pipelines.proto:ReleaseConfig)
+   * format of this field is a JSON string.
    *
    * @param string $internalMetadata
    */
@@ -227,9 +225,9 @@ class ReleaseConfig extends \Google\Collection
   }
   /**
    * Optional. Specifies the time zone to be used when interpreting
-   * cron_schedule. Must be a time zone name from the time zone database
-   * (https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). If left
-   * unspecified, the default is UTC.
+   * cron_schedule. Must be a time zone name from the [time zone
+   * database](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones). If
+   * left unspecified, the default is `UTC`.
    *
    * @param string $timeZone
    */

@@ -20,12 +20,22 @@ class UdpSocket
 
     protected string $ip;
     protected int $port;
+    protected int $maxLength;
     protected ?Socket $socket = null;
 
-    public function __construct(string $ip, int $port = 514)
+    /**
+     * @param ?int $maxLength Maximum size in bytes of a single UDP datagram sent to $ip:$port.
+     *                        Defaults to the largest a UDP payload can theoretically be, but
+     *                        messages that size get fragmented at the IP level, and many routers
+     *                        and firewalls drop fragmented UDP packets, which silently truncates
+     *                        or loses the log entry on the receiving end. Passing a value that
+     *                        fits within the path MTU (eg. 1024) avoids that.
+     */
+    public function __construct(string $ip, int $port = 514, ?int $maxLength = null)
     {
         $this->ip = $ip;
         $this->port = $port;
+        $this->maxLength = $maxLength ?? self::DATAGRAM_MAX_LENGTH;
     }
 
     public function write(string $line, string $header = ""): void
@@ -47,7 +57,8 @@ class UdpSocket
             return $this->socket;
         }
 
-        $domain = AF_INET;
+        // Only an IPv6 address contains a colon, hostnames and IPv4 addresses do not.
+        $domain = str_contains($this->ip, ':') ? AF_INET6 : AF_INET;
         $protocol = SOL_UDP;
         // Check if we are using unix sockets.
         if ($this->port === 0) {
@@ -65,12 +76,12 @@ class UdpSocket
 
     protected function send(string $chunk): void
     {
-        socket_sendto($this->getSocket(), $chunk, \strlen($chunk), $flags = 0, $this->ip, $this->port);
+        socket_sendto($this->getSocket(), $chunk, \strlen($chunk), 0, $this->ip, $this->port);
     }
 
     protected function assembleMessage(string $line, string $header): string
     {
-        $chunkSize = static::DATAGRAM_MAX_LENGTH - \strlen($header);
+        $chunkSize = $this->maxLength - \strlen($header);
 
         return $header . Utils::substr($line, 0, $chunkSize);
     }

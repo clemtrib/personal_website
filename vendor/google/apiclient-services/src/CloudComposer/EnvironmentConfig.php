@@ -40,6 +40,10 @@ class EnvironmentConfig extends \Google\Model
    */
   public const ENVIRONMENT_SIZE_ENVIRONMENT_SIZE_EXTRA_LARGE = 'ENVIRONMENT_SIZE_EXTRA_LARGE';
   /**
+   * The environment size is double extra large.
+   */
+  public const ENVIRONMENT_SIZE_ENVIRONMENT_SIZE_X_EXTRA_LARGE = 'ENVIRONMENT_SIZE_X_EXTRA_LARGE';
+  /**
    * Default mode doesn't change environment parameters.
    */
   public const RESILIENCE_MODE_RESILIENCE_MODE_UNSPECIFIED = 'RESILIENCE_MODE_UNSPECIFIED';
@@ -121,8 +125,12 @@ class EnvironmentConfig extends \Google\Model
    * @var string
    */
   public $resilienceMode;
+  protected $scheduledHibernationConfigType = ScheduledHibernationConfig::class;
+  protected $scheduledHibernationConfigDataType = '';
   protected $softwareConfigType = SoftwareConfig::class;
   protected $softwareConfigDataType = '';
+  protected $userWorkloadsConfigType = UserWorkloadsConfig::class;
+  protected $userWorkloadsConfigDataType = '';
   protected $webServerConfigType = WebServerConfig::class;
   protected $webServerConfigDataType = '';
   protected $webServerNetworkAccessControlType = WebServerNetworkAccessControl::class;
@@ -246,7 +254,7 @@ class EnvironmentConfig extends \Google\Model
    *
    * Accepted values: ENVIRONMENT_SIZE_UNSPECIFIED, ENVIRONMENT_SIZE_SMALL,
    * ENVIRONMENT_SIZE_MEDIUM, ENVIRONMENT_SIZE_LARGE,
-   * ENVIRONMENT_SIZE_EXTRA_LARGE
+   * ENVIRONMENT_SIZE_EXTRA_LARGE, ENVIRONMENT_SIZE_X_EXTRA_LARGE
    *
    * @param self::ENVIRONMENT_SIZE_* $environmentSize
    */
@@ -411,6 +419,24 @@ class EnvironmentConfig extends \Google\Model
     return $this->resilienceMode;
   }
   /**
+   * Optional. The configuration for hibernating and resuming the environment on
+   * a schedule. Supported for environments that have `mode` set to
+   * `DEVELOPMENT`.
+   *
+   * @param ScheduledHibernationConfig $scheduledHibernationConfig
+   */
+  public function setScheduledHibernationConfig(ScheduledHibernationConfig $scheduledHibernationConfig)
+  {
+    $this->scheduledHibernationConfig = $scheduledHibernationConfig;
+  }
+  /**
+   * @return ScheduledHibernationConfig
+   */
+  public function getScheduledHibernationConfig()
+  {
+    return $this->scheduledHibernationConfig;
+  }
+  /**
    * Optional. The configuration settings for software inside the environment.
    *
    * @param SoftwareConfig $softwareConfig
@@ -425,6 +451,25 @@ class EnvironmentConfig extends \Google\Model
   public function getSoftwareConfig()
   {
     return $this->softwareConfig;
+  }
+  /**
+   * Optional. The configuration for the user workloads (Kubernetes pods started
+   * using KubernetesPodOperator) running in the composer-user-workloads
+   * namespace. This field is supported for Cloud Composer environments in
+   * versions `composer-3-airflow-*.*.*` and newer.
+   *
+   * @param UserWorkloadsConfig $userWorkloadsConfig
+   */
+  public function setUserWorkloadsConfig(UserWorkloadsConfig $userWorkloadsConfig)
+  {
+    $this->userWorkloadsConfig = $userWorkloadsConfig;
+  }
+  /**
+   * @return UserWorkloadsConfig
+   */
+  public function getUserWorkloadsConfig()
+  {
+    return $this->userWorkloadsConfig;
   }
   /**
    * Optional. The configuration settings for the Airflow web server App Engine

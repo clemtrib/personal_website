@@ -22,6 +22,7 @@ use Google\Service\BigtableAdmin\Cluster;
 use Google\Service\BigtableAdmin\ListClustersResponse;
 use Google\Service\BigtableAdmin\MemoryLayer;
 use Google\Service\BigtableAdmin\Operation;
+use Google\Service\BigtableAdmin\UpdateNodeScalingFactorRequest;
 
 /**
  * The "clusters" collection of methods.
@@ -156,9 +157,11 @@ class ProjectsInstancesClusters extends \Google\Service\Resource
     return $this->call('partialUpdateCluster', [$params], Operation::class);
   }
   /**
-   * Updates a cluster within an instance. Note that UpdateCluster does not
-   * support updating cluster_config.cluster_autoscaling_config. In order to
-   * update it, you must use PartialUpdateCluster. (clusters.update)
+   * Updates a cluster within an instance. This method updates only the
+   * serve_nodes for a Cluster, and can only be used on manually scaled clusters.
+   * To update autoscaled clusters or enable autoscaling via
+   * cluster_config.cluster_autoscaling_config, use PartialUpdateCluster.
+   * (clusters.update)
    *
    * @param string $name The unique name of the cluster. Values are of the form
    * `projects/{project}/instances/{instance}/clusters/a-z*`.
@@ -172,6 +175,58 @@ class ProjectsInstancesClusters extends \Google\Service\Resource
     $params = ['name' => $name, 'postBody' => $postBody];
     $params = array_merge($params, $optParams);
     return $this->call('update', [$params], Operation::class);
+  }
+  /**
+   * Updates the memory layer of a cluster. To enable the memory layer, set the
+   * memory_config. To disable the memory layer, unset the memory_config.
+   * (clusters.updateMemoryLayer)
+   *
+   * @param string $name Identifier. Name of the memory layer. This is always:
+   * "projects/{project}/instances/{instance}/clusters/{cluster}/memoryLayer".
+   * @param MemoryLayer $postBody
+   * @param array $optParams Optional parameters.
+   *
+   * @opt_param string updateMask Optional. The list of fields to update.
+   * @return Operation
+   * @throws \Google\Service\Exception
+   */
+  public function updateMemoryLayer($name, MemoryLayer $postBody, $optParams = [])
+  {
+    $params = ['name' => $name, 'postBody' => $postBody];
+    $params = array_merge($params, $optParams);
+    return $this->call('updateMemoryLayer', [$params], Operation::class);
+  }
+  /**
+   * Update a cluster's node scaling factor. This updates the cluster's
+   * `node_scaling_factor` to the requested value. Changing the node scaling
+   * factor adjusts the node count granularity requirements (e.g. node counts must
+   * be multiples of the target node scaling factor) when manually scaling or
+   * configuring autoscaling. See
+   * https://docs.cloud.google.com/bigtable/docs/scaling#node-scaling To qualify
+   * for a node scaling factor update: * For manually scaled clusters,
+   * `serve_nodes` must be a multiple of the target node scaling factor (e.g., an
+   * even node count when updating to `NODE_SCALING_FACTOR_2X`). * For autoscaled
+   * clusters, `min_serve_nodes` and `max_serve_nodes` in
+   * `cluster_config.cluster_autoscaling_config.autoscaling_limits` must be
+   * multiples of the target node scaling factor. If the current `serve_nodes` is
+   * not a multiple of the target node scaling factor, it is rounded up to the
+   * nearest multiple during the update. Note that node scaling factor updates are
+   * only supported for SSD clusters, and downgrading the node scaling factor is
+   * not supported. (clusters.updateNodeScalingFactor)
+   *
+   * @param string $name Required. The unique name of the cluster to update.
+   * Values are of the form
+   * `projects/{project}/instances/{instance}/clusters/{cluster}`.
+   * @param UpdateNodeScalingFactorRequest $postBody
+   * @param array $optParams Optional parameters.
+   * @return Operation
+   * @throws \Google\Service\Exception
+   */
+  public function updateNodeScalingFactor($name, UpdateNodeScalingFactorRequest $postBody, $optParams = [])
+  {
+    $params = ['name' => $name, 'postBody' => $postBody];
+    $params = array_merge($params, $optParams);
+    return $this->call('updateNodeScalingFactor', [$params], Operation::class);
   }
 }
 

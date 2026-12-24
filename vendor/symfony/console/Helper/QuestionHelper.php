@@ -211,7 +211,7 @@ class QuestionHelper extends Helper
         foreach ($choices as $key => $value) {
             $padding = str_repeat(' ', $maxWidth - self::width($key));
 
-            $messages[] = \sprintf("  [<$tag>%s$padding</$tag>] %s", $key, $value);
+            $messages[] = \sprintf("  [<$tag>%s$padding</$tag>] %s", OutputFormatter::escapeTrailingBackslash($key), $value);
         }
 
         return $messages;
@@ -225,7 +225,7 @@ class QuestionHelper extends Helper
         if (null !== $this->getHelperSet() && $this->getHelperSet()->has('formatter')) {
             $message = $this->getHelperSet()->get('formatter')->formatBlock($error->getMessage(), 'error');
         } else {
-            $message = '<error>'.$error->getMessage().'</error>';
+            $message = '<error>'.OutputFormatter::escapeTrailingBackslash($error->getMessage()).'</error>';
         }
 
         $output->writeln($message);
@@ -234,8 +234,8 @@ class QuestionHelper extends Helper
     /**
      * Autocompletes a question.
      *
-     * @param resource                  $inputStream
-     * @param callable(string):string[] $autocomplete
+     * @param resource                      $inputStream
+     * @param callable(string):list<string> $autocomplete
      */
     private function autocomplete(OutputInterface $output, Question $question, $inputStream, callable $autocomplete): string
     {
@@ -287,6 +287,18 @@ class QuestionHelper extends Helper
             } elseif ("\033" === $c) {
                 // Did we read an escape sequence?
                 $c .= fread($inputStream, 2);
+
+                // A CSI sequence ends with a byte in the 0x40-0x7E range, preceded by any number of
+                // parameter and intermediate bytes; consume them all so that none leaks into the answer
+                if ('[' === ($c[1] ?? '')) {
+                    while (($o = \ord($c[\strlen($c) - 1])) >= 0x20 && $o <= 0x3F) {
+                        if (!$next = fread($inputStream, 1)) {
+                            break;
+                        }
+
+                        $c .= $next;
+                    }
+                }
 
                 // A = Up Arrow. B = Down Arrow
                 if (isset($c[2]) && ('A' === $c[2] || 'B' === $c[2])) {
@@ -510,10 +522,14 @@ class QuestionHelper extends Helper
         }
 
         if (!$question->isMultiline()) {
-            $cp = $this->setIOCodepage();
-            $ret = $this->doReadInput($inputStream);
+            $cp = $this->setIOCodepage($inputStream);
+            try {
+                $ret = $this->doReadInput($inputStream);
+            } finally {
+                $ret = $this->resetIOCodepage($cp, $ret ?? false);
+            }
 
-            return $this->resetIOCodepage($cp, $ret);
+            return $ret;
         }
 
         $multiLineStreamReader = $this->cloneInputStream($inputStream);
@@ -521,21 +537,37 @@ class QuestionHelper extends Helper
             return false;
         }
 
-        $cp = $this->setIOCodepage();
-        $ret = $this->doReadInput($multiLineStreamReader, "\x4");
+        $cp = $this->setIOCodepage($inputStream);
+        try {
+            $ret = $this->doReadInput($multiLineStreamReader, "\x4");
+        } finally {
+            $ret = $this->resetIOCodepage($cp, $ret ?? false);
+        }
 
         if (stream_get_meta_data($inputStream)['seekable']) {
             fseek($inputStream, ftell($multiLineStreamReader));
         }
 
-        return $this->resetIOCodepage($cp, $ret);
+        return $ret;
     }
 
-    private function setIOCodepage(): int
+    /**
+     * @param resource $inputStream
+     */
+    private function setIOCodepage($inputStream): int
     {
-        if (\function_exists('sapi_windows_cp_set')) {
+        // Only standard input needs OEM conversion on Windows.
+        if ('php://stdin' === (stream_get_meta_data($inputStream)['uri'] ?? null) && \function_exists('sapi_windows_cp_set')) {
             $cp = sapi_windows_cp_get();
-            sapi_windows_cp_set(sapi_windows_cp_get('oem'));
+
+            // The console code page has no effect when standard input is not a console
+            if ($this->isInteractiveInput($inputStream)) {
+                // Autoloading fails under the OEM codepage when the path to a class has non-ASCII characters
+                class_exists(TerminalInputHelper::class);
+                class_exists(MissingInputException::class);
+
+                sapi_windows_cp_set(sapi_windows_cp_get('oem'));
+            }
 
             return $cp;
         }
@@ -549,9 +581,12 @@ class QuestionHelper extends Helper
     private function resetIOCodepage(int $cp, string|false $input): string|false
     {
         if (0 !== $cp) {
-            sapi_windows_cp_set($cp);
+            if (self::$stdinIsInteractive) {
+                sapi_windows_cp_set($cp);
+            }
 
-            if (false !== $input && '' !== $input) {
+            // Piped input is converted only when it isn't valid UTF-8, as when it comes from cmd.exe
+            if (false !== $input && '' !== $input && (self::$stdinIsInteractive || !preg_match('//u', $input))) {
                 $input = sapi_windows_cp_conv(sapi_windows_cp_get('oem'), $cp, $input);
             }
         }

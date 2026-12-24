@@ -27,7 +27,8 @@ class GkePodInfo extends \Google\Model
    */
   public $ipAddress;
   /**
-   * URI of the network containing the GKE Pod.
+   * URI of the network containing the GKE Pod. Format:
+   * `projects/{project}/global/networks/{network}`
    *
    * @var string
    */
@@ -61,7 +62,8 @@ class GkePodInfo extends \Google\Model
     return $this->ipAddress;
   }
   /**
-   * URI of the network containing the GKE Pod.
+   * URI of the network containing the GKE Pod. Format:
+   * `projects/{project}/global/networks/{network}`
    *
    * @param string $networkUri
    */

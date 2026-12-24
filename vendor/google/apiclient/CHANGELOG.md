@@ -1,5 +1,26 @@
 # Changelog
 
+## [2.20.3](https://github.com/googleapis/google-api-php-client/compare/v2.20.2...v2.20.3) (2026-12-14)
+
+
+### Bug Fixes
+
+* only assign public properties in Model::mapTypes() and ArrayAccess ([#2736](https://github.com/googleapis/google-api-php-client/issues/2736)) ([58e6719](https://github.com/googleapis/google-api-php-client/commit/58e671940c1a7d3d1fbef5047692b91da1446c9f))
+
+## 2.20.2
+
+## 2.20.1
+### Bug Fixes
+
+ - fix: match batch response parts to requests by Content-ID (#2726)
+
+## 2.20.0
+
+### Features
+
+ - add support for Guzzle 8 (#2725)
+## 2.19.4
+
 ## 2.19.3
 
 ## 2.19.2

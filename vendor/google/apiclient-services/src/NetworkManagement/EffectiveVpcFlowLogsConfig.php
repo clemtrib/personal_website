@@ -48,6 +48,18 @@ class EffectiveVpcFlowLogsConfig extends \Google\Collection
    */
   public const AGGREGATION_INTERVAL_INTERVAL_15_MIN = 'INTERVAL_15_MIN';
   /**
+   * If not specified, will default to CONNECTION_LOGGING_DISABLED.
+   */
+  public const CONNECTION_LOGGING_CONNECTION_LOGGING_UNSPECIFIED = 'CONNECTION_LOGGING_UNSPECIFIED';
+  /**
+   * Include connection logs.
+   */
+  public const CONNECTION_LOGGING_CONNECTION_LOGGING_ENABLED = 'CONNECTION_LOGGING_ENABLED';
+  /**
+   * Do not include connection logs.
+   */
+  public const CONNECTION_LOGGING_CONNECTION_LOGGING_DISABLED = 'CONNECTION_LOGGING_DISABLED';
+  /**
    * If not specified, the default is CROSS_PROJECT_METADATA_ENABLED.
    */
   public const CROSS_PROJECT_METADATA_CROSS_PROJECT_METADATA_UNSPECIFIED = 'CROSS_PROJECT_METADATA_UNSPECIFIED';
@@ -74,7 +86,9 @@ class EffectiveVpcFlowLogsConfig extends \Google\Collection
    */
   public const METADATA_EXCLUDE_ALL_METADATA = 'EXCLUDE_ALL_METADATA';
   /**
-   * Include only custom fields (specified in metadata_fields).
+   * Include only custom fields (specified in metadata_fields). If
+   * metadata_fields is empty, only base fields are exported (matching
+   * EXCLUDE_ALL_METADATA).
    */
   public const METADATA_CUSTOM_METADATA = 'CUSTOM_METADATA';
   /**
@@ -126,6 +140,13 @@ class EffectiveVpcFlowLogsConfig extends \Google\Collection
    */
   public $aggregationInterval;
   /**
+   * Optional. Configures whether connection logging is enabled for VPC Flow
+   * Logs.
+   *
+   * @var string
+   */
+  public $connectionLogging;
+  /**
    * Determines whether to include cross project annotations in the logs. This
    * field is available only for organization configurations. If not specified
    * in org configs will be set to CROSS_PROJECT_METADATA_ENABLED.
@@ -164,7 +185,9 @@ class EffectiveVpcFlowLogsConfig extends \Google\Collection
   public $metadata;
   /**
    * Custom metadata fields to include in the reported VPC flow logs. Can only
-   * be specified if "metadata" was set to CUSTOM_METADATA.
+   * be specified if "metadata" was set to CUSTOM_METADATA. If empty when
+   * "metadata" is CUSTOM_METADATA, only base fields are exported (matching
+   * EXCLUDE_ALL_METADATA).
    *
    * @var string[]
    */
@@ -236,6 +259,26 @@ class EffectiveVpcFlowLogsConfig extends \Google\Collection
   public function getAggregationInterval()
   {
     return $this->aggregationInterval;
+  }
+  /**
+   * Optional. Configures whether connection logging is enabled for VPC Flow
+   * Logs.
+   *
+   * Accepted values: CONNECTION_LOGGING_UNSPECIFIED,
+   * CONNECTION_LOGGING_ENABLED, CONNECTION_LOGGING_DISABLED
+   *
+   * @param self::CONNECTION_LOGGING_* $connectionLogging
+   */
+  public function setConnectionLogging($connectionLogging)
+  {
+    $this->connectionLogging = $connectionLogging;
+  }
+  /**
+   * @return self::CONNECTION_LOGGING_*
+   */
+  public function getConnectionLogging()
+  {
+    return $this->connectionLogging;
   }
   /**
    * Determines whether to include cross project annotations in the logs. This
@@ -332,7 +375,9 @@ class EffectiveVpcFlowLogsConfig extends \Google\Collection
   }
   /**
    * Custom metadata fields to include in the reported VPC flow logs. Can only
-   * be specified if "metadata" was set to CUSTOM_METADATA.
+   * be specified if "metadata" was set to CUSTOM_METADATA. If empty when
+   * "metadata" is CUSTOM_METADATA, only base fields are exported (matching
+   * EXCLUDE_ALL_METADATA).
    *
    * @param string[] $metadataFields
    */

@@ -48,8 +48,14 @@ class GoogleCloudSecuritycenterV2Finding extends \Google\Collection
   protected $accessDataType = '';
   protected $affectedResourcesType = GoogleCloudSecuritycenterV2AffectedResources::class;
   protected $affectedResourcesDataType = '';
+  protected $agentType = GoogleCloudSecuritycenterV2Agent::class;
+  protected $agentDataType = '';
+  protected $agentAnomalyType = GoogleCloudSecuritycenterV2AgentAnomaly::class;
+  protected $agentAnomalyDataType = '';
   protected $agentDataAccessEventsType = GoogleCloudSecuritycenterV2AgentDataAccessEvent::class;
   protected $agentDataAccessEventsDataType = 'array';
+  protected $agentSessionsType = GoogleCloudSecuritycenterV2AgentSession::class;
+  protected $agentSessionsDataType = 'array';
   protected $aiModelType = GoogleCloudSecuritycenterV2AiModel::class;
   protected $aiModelDataType = '';
   protected $applicationType = GoogleCloudSecuritycenterV2Application::class;
@@ -76,6 +82,8 @@ class GoogleCloudSecuritycenterV2Finding extends \Google\Collection
   protected $cloudDlpDataProfileDataType = '';
   protected $cloudDlpInspectionType = GoogleCloudSecuritycenterV2CloudDlpInspection::class;
   protected $cloudDlpInspectionDataType = '';
+  protected $cloudRunType = GoogleCloudSecuritycenterV2CloudRun::class;
+  protected $cloudRunDataType = '';
   protected $complianceDetailsType = GoogleCloudSecuritycenterV2ComplianceDetails::class;
   protected $complianceDetailsDataType = '';
   protected $compliancesType = GoogleCloudSecuritycenterV2Compliance::class;
@@ -102,6 +110,8 @@ class GoogleCloudSecuritycenterV2Finding extends \Google\Collection
   protected $dataRetentionDeletionEventsDataType = 'array';
   protected $databaseType = GoogleCloudSecuritycenterV2Database::class;
   protected $databaseDataType = '';
+  protected $dataprocType = GoogleCloudSecuritycenterV2Dataproc::class;
+  protected $dataprocDataType = '';
   /**
    * @var string
    */
@@ -134,6 +144,8 @@ class GoogleCloudSecuritycenterV2Finding extends \Google\Collection
   protected $groupMembershipsDataType = 'array';
   protected $iamBindingsType = GoogleCloudSecuritycenterV2IamBinding::class;
   protected $iamBindingsDataType = 'array';
+  protected $iamDetailsType = GoogleCloudSecuritycenterV2IamDetails::class;
+  protected $iamDetailsDataType = '';
   protected $indicatorType = GoogleCloudSecuritycenterV2Indicator::class;
   protected $indicatorDataType = '';
   protected $ipRulesType = GoogleCloudSecuritycenterV2IpRules::class;
@@ -252,6 +264,34 @@ class GoogleCloudSecuritycenterV2Finding extends \Google\Collection
     return $this->affectedResources;
   }
   /**
+   * @param GoogleCloudSecuritycenterV2Agent $agent
+   */
+  public function setAgent(GoogleCloudSecuritycenterV2Agent $agent)
+  {
+    $this->agent = $agent;
+  }
+  /**
+   * @return GoogleCloudSecuritycenterV2Agent
+   */
+  public function getAgent()
+  {
+    return $this->agent;
+  }
+  /**
+   * @param GoogleCloudSecuritycenterV2AgentAnomaly $agentAnomaly
+   */
+  public function setAgentAnomaly(GoogleCloudSecuritycenterV2AgentAnomaly $agentAnomaly)
+  {
+    $this->agentAnomaly = $agentAnomaly;
+  }
+  /**
+   * @return GoogleCloudSecuritycenterV2AgentAnomaly
+   */
+  public function getAgentAnomaly()
+  {
+    return $this->agentAnomaly;
+  }
+  /**
    * @param GoogleCloudSecuritycenterV2AgentDataAccessEvent[] $agentDataAccessEvents
    */
   public function setAgentDataAccessEvents($agentDataAccessEvents)
@@ -264,6 +304,20 @@ class GoogleCloudSecuritycenterV2Finding extends \Google\Collection
   public function getAgentDataAccessEvents()
   {
     return $this->agentDataAccessEvents;
+  }
+  /**
+   * @param GoogleCloudSecuritycenterV2AgentSession[] $agentSessions
+   */
+  public function setAgentSessions($agentSessions)
+  {
+    $this->agentSessions = $agentSessions;
+  }
+  /**
+   * @return GoogleCloudSecuritycenterV2AgentSession[]
+   */
+  public function getAgentSessions()
+  {
+    return $this->agentSessions;
   }
   /**
    * @param GoogleCloudSecuritycenterV2AiModel $aiModel
@@ -420,6 +474,20 @@ class GoogleCloudSecuritycenterV2Finding extends \Google\Collection
     return $this->cloudDlpInspection;
   }
   /**
+   * @param GoogleCloudSecuritycenterV2CloudRun $cloudRun
+   */
+  public function setCloudRun(GoogleCloudSecuritycenterV2CloudRun $cloudRun)
+  {
+    $this->cloudRun = $cloudRun;
+  }
+  /**
+   * @return GoogleCloudSecuritycenterV2CloudRun
+   */
+  public function getCloudRun()
+  {
+    return $this->cloudRun;
+  }
+  /**
    * @param GoogleCloudSecuritycenterV2ComplianceDetails $complianceDetails
    */
   public function setComplianceDetails(GoogleCloudSecuritycenterV2ComplianceDetails $complianceDetails)
@@ -572,6 +640,20 @@ class GoogleCloudSecuritycenterV2Finding extends \Google\Collection
   public function getDatabase()
   {
     return $this->database;
+  }
+  /**
+   * @param GoogleCloudSecuritycenterV2Dataproc $dataproc
+   */
+  public function setDataproc(GoogleCloudSecuritycenterV2Dataproc $dataproc)
+  {
+    $this->dataproc = $dataproc;
+  }
+  /**
+   * @return GoogleCloudSecuritycenterV2Dataproc
+   */
+  public function getDataproc()
+  {
+    return $this->dataproc;
   }
   /**
    * @param string $description
@@ -740,6 +822,20 @@ class GoogleCloudSecuritycenterV2Finding extends \Google\Collection
   public function getIamBindings()
   {
     return $this->iamBindings;
+  }
+  /**
+   * @param GoogleCloudSecuritycenterV2IamDetails $iamDetails
+   */
+  public function setIamDetails(GoogleCloudSecuritycenterV2IamDetails $iamDetails)
+  {
+    $this->iamDetails = $iamDetails;
+  }
+  /**
+   * @return GoogleCloudSecuritycenterV2IamDetails
+   */
+  public function getIamDetails()
+  {
+    return $this->iamDetails;
   }
   /**
    * @param GoogleCloudSecuritycenterV2Indicator $indicator

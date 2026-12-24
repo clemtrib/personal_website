@@ -31,6 +31,8 @@ use Google\Service\Compute\Operation;
  */
 class CrossSiteNetworks extends \Google\Service\Resource
 {
+  protected $apiVersion = '2026-11-01';
+
   /**
    * Deletes the specified cross-site network in the given scope.
    * (crossSiteNetworks.delete)
@@ -50,8 +52,7 @@ class CrossSiteNetworks extends \Google\Service\Resource
    * from accidentally creating duplicate commitments.
    *
    * The request ID must be a valid UUID with the exception that zero UUID is not
-   * supported (00000000-0000-0000-0000-000000000000). end_interface:
-   * MixerMutationRequestBuilder
+   * supported (00000000-0000-0000-0000-000000000000).
    * @return Operation
    * @throws \Google\Service\Exception
    */
@@ -97,8 +98,7 @@ class CrossSiteNetworks extends \Google\Service\Resource
    * from accidentally creating duplicate commitments.
    *
    * The request ID must be a valid UUID with the exception that zero UUID is not
-   * supported (00000000-0000-0000-0000-000000000000). end_interface:
-   * MixerMutationRequestBuilder
+   * supported (00000000-0000-0000-0000-000000000000).
    * @opt_param bool validateOnly [Input Only] Validate the new configuration, but
    * don't create it.
    * @return Operation
@@ -161,6 +161,9 @@ class CrossSiteNetworks extends \Google\Service\Resource
    * you would use `name ne .*instance`.
    *
    * You cannot combine constraints on multiple fields using regular expressions.
+   *
+   * Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+   * combined in the same request.
    * @opt_param string maxResults The maximum number of results per page that
    * should be returned. If the number of available results is larger than
    * `maxResults`, Compute Engine returns a `nextPageToken` that can be used to
@@ -175,17 +178,17 @@ class CrossSiteNetworks extends \Google\Service\Resource
    * first). Use this to sort resources like operations so that the newest
    * operation is returned first.
    *
-   * Currently, only sorting by `name` or `creationTimestamp desc` is supported.
+   * Currently, only sorting by `name` (or `name asc`) and `creationTimestamp
+   * desc` is supported. Sorting by `name desc` or `creationTimestamp` (which
+   * defaults to ascending order) is not supported.
+   *
+   * For `aggregatedList` requests, `orderBy` sorts resources within each
+   * individual location (`zones`, `regions`, or `global`) rather than across all
+   * locations. For non-aggregated `list` requests, `orderBy` cannot be combined
+   * with `filter` in the same request.
    * @opt_param string pageToken Specifies a page token to use. Set `pageToken` to
    * the `nextPageToken` returned by a previous list request to get the next page
    * of results.
-   * @opt_param bool returnPartialSuccess Opt-in for partial success behavior
-   * which provides partial results in case of failure. The default value is
-   * false.
-   *
-   * For example, when partial success behavior is enabled, aggregatedList for a
-   * single zone scope either returns all resources in the zone or no resources,
-   * with an error code.
    * @return CrossSiteNetworkList
    * @throws \Google\Service\Exception
    */
@@ -216,8 +219,7 @@ class CrossSiteNetworks extends \Google\Service\Resource
    * from accidentally creating duplicate commitments.
    *
    * The request ID must be a valid UUID with the exception that zero UUID is not
-   * supported (00000000-0000-0000-0000-000000000000). end_interface:
-   * MixerMutationRequestBuilder
+   * supported (00000000-0000-0000-0000-000000000000).
    * @opt_param string updateMask update_mask indicates fields to be updated as
    * part of this request.
    * @opt_param bool validateOnly [Input Only] Validate the new configuration, but

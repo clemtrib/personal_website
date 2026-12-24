@@ -620,6 +620,10 @@ class NetworkManagement extends \Google\Service
                   'location' => 'query',
                   'type' => 'string',
                 ],
+                'cloudDeploymentType' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
                 'hostname' => [
                   'location' => 'query',
                   'type' => 'string',
@@ -686,9 +690,17 @@ class NetworkManagement extends \Google\Service
                   'type' => 'string',
                   'required' => true,
                 ],
+                'cloudDeploymentType' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
                 'hostname' => [
                   'location' => 'query',
                   'type' => 'string',
+                ],
+                'privateConnectivityEnabled' => [
+                  'location' => 'query',
+                  'type' => 'boolean',
                 ],
               ],
             ],'downloadServerConnectConfig' => [

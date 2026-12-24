@@ -59,24 +59,51 @@ class FileSystemCacheItemPool implements CacheItemPoolInterface
     public function getItem(string $key): CacheItemInterface
     {
         if (!$this->validKey($key)) {
-            throw new InvalidArgumentException("The key '$key' is not valid. The key should follow the pattern |^[a-zA-Z0-9_\.! ]+$|");
+            throw new InvalidArgumentException(
+                'The key \'' . $key . '\' is not valid. The key should follow the pattern |^[a-zA-Z0-9_\.! ]+$|'
+            );
         }
-
-        $item = new TypedItem($key);
 
         $itemPath = $this->cacheFilePath($key);
 
         if (!file_exists($itemPath)) {
-            return $item;
+            return new TypedItem($key);
         }
 
-        $serializedItem = file_get_contents($itemPath);
-
-        if ($serializedItem === false) {
-            return $item;
+        $handle = @fopen($itemPath, 'rb');
+        if ($handle === false) {
+            return new TypedItem($key);
         }
 
-        $item->set(unserialize($serializedItem));
+        $locked = false;
+        try {
+            // Blocking lock; returns false only on an OS/filesystem lock error,
+            // in which case we fall back to a PSR-6 cache miss.
+            $locked = flock($handle, LOCK_SH);
+            if (!$locked) {
+                return new TypedItem($key);
+            }
+
+            $serializedItem = stream_get_contents($handle);
+        } finally {
+            if ($locked) {
+                flock($handle, LOCK_UN);
+            }
+            fclose($handle);
+        }
+
+        if ($serializedItem === false || $serializedItem === '') {
+            return new TypedItem($key);
+        }
+
+        $data = unserialize($serializedItem);
+
+        if ($data instanceof CacheItemInterface) {
+            return $data;
+        }
+
+        $item = new TypedItem($key);
+        $item->set($data);
 
         return $item;
     }
@@ -111,16 +138,38 @@ class FileSystemCacheItemPool implements CacheItemPoolInterface
         }
 
         $itemPath = $this->cacheFilePath($item->getKey());
-        $serializedItem = serialize($item->get());
+        $serializedItem = serialize($item);
 
-        $result = file_put_contents($itemPath, $serializedItem, LOCK_EX);
-
-        // 0 bytes write is considered a successful operation
-        if ($result === false) {
+        $handle = fopen($itemPath, 'cb');
+        if ($handle === false) {
             return false;
         }
 
-        return true;
+        $locked = false;
+        try {
+            // Blocking lock; returns false only on an OS/filesystem lock error,
+            // in which case we abort the write without truncating the file.
+            $locked = flock($handle, LOCK_EX);
+            if (!$locked) {
+                return false;
+            }
+
+            if (!ftruncate($handle, 0) || !rewind($handle)) {
+                return false;
+            }
+
+            $result = fwrite($handle, $serializedItem);
+            if ($result === false || $result !== strlen($serializedItem)) {
+                return false;
+            }
+
+            return fflush($handle);
+        } finally {
+            if ($locked) {
+                flock($handle, LOCK_UN);
+            }
+            fclose($handle);
+        }
     }
 
     /**
@@ -166,7 +215,9 @@ class FileSystemCacheItemPool implements CacheItemPoolInterface
     public function deleteItem(string $key): bool
     {
         if (!$this->validKey($key)) {
-            throw new InvalidArgumentException("The key '$key' is not valid. The key should follow the pattern |^[a-zA-Z0-9_\.! ]+$|");
+            throw new InvalidArgumentException(
+                'The key \'' . $key . '\' is not valid. The key should follow the pattern |^[a-zA-Z0-9_\.! ]+$|'
+            );
         }
 
         $itemPath = $this->cacheFilePath($key);

@@ -20,6 +20,21 @@ namespace Google\Service\Drive;
 class Approval extends \Google\Collection
 {
   /**
+   * The behavior is unspecified.
+   */
+  public const FILE_CONTENT_CHANGE_BEHAVIOR_FILE_CONTENT_CHANGE_BEHAVIOR_UNSPECIFIED = 'FILE_CONTENT_CHANGE_BEHAVIOR_UNSPECIFIED';
+  /**
+   * Any ReviewerResponse with a Response of `APPROVED` will be reset to
+   * `NO_DECISION` when the file content changes while the approval has a Status
+   * of `IN_PROGRESS`. When the approval has a Status of `APPROVED` and
+   * `RESET_APPROVAL` is selected, the file is locked.
+   */
+  public const FILE_CONTENT_CHANGE_BEHAVIOR_RESET_APPROVAL = 'RESET_APPROVAL';
+  /**
+   * No action is taken when the file content changes.
+   */
+  public const FILE_CONTENT_CHANGE_BEHAVIOR_NO_APPROVAL_ACTION = 'NO_APPROVAL_ACTION';
+  /**
    * The approval status has not been set or was set to an invalid value.
    */
   public const STATUS_STATUS_UNSPECIFIED = 'STATUS_UNSPECIFIED';
@@ -47,13 +62,20 @@ class Approval extends \Google\Collection
    */
   public $approvalId;
   /**
-   * Output only. The time the approval was completed.
+   * The revision ID of the file when the approval completed successfully. This
+   * is only set when the approval status is `APPROVED`.
+   *
+   * @var string
+   */
+  public $approvedRevisionId;
+  /**
+   * The time the approval was completed.
    *
    * @var string
    */
   public $completeTime;
   /**
-   * Output only. The time the approval was created.
+   * The time the approval was created.
    *
    * @var string
    */
@@ -64,6 +86,12 @@ class Approval extends \Google\Collection
    * @var string
    */
   public $dueTime;
+  /**
+   * The behavior of the approval when the file content changes.
+   *
+   * @var string
+   */
+  public $fileContentChangeBehavior;
   protected $initiatorType = User::class;
   protected $initiatorDataType = '';
   /**
@@ -73,7 +101,7 @@ class Approval extends \Google\Collection
    */
   public $kind;
   /**
-   * Output only. The most recent time the approval was modified.
+   * The most recent time the approval was modified.
    *
    * @var string
    */
@@ -81,8 +109,7 @@ class Approval extends \Google\Collection
   protected $reviewerResponsesType = ReviewerResponse::class;
   protected $reviewerResponsesDataType = 'array';
   /**
-   * Output only. The status of the approval at the time this resource was
-   * requested.
+   * The status of the approval at the time this resource was requested.
    *
    * @var string
    */
@@ -111,7 +138,24 @@ class Approval extends \Google\Collection
     return $this->approvalId;
   }
   /**
-   * Output only. The time the approval was completed.
+   * The revision ID of the file when the approval completed successfully. This
+   * is only set when the approval status is `APPROVED`.
+   *
+   * @param string $approvedRevisionId
+   */
+  public function setApprovedRevisionId($approvedRevisionId)
+  {
+    $this->approvedRevisionId = $approvedRevisionId;
+  }
+  /**
+   * @return string
+   */
+  public function getApprovedRevisionId()
+  {
+    return $this->approvedRevisionId;
+  }
+  /**
+   * The time the approval was completed.
    *
    * @param string $completeTime
    */
@@ -127,7 +171,7 @@ class Approval extends \Google\Collection
     return $this->completeTime;
   }
   /**
-   * Output only. The time the approval was created.
+   * The time the approval was created.
    *
    * @param string $createTime
    */
@@ -157,6 +201,25 @@ class Approval extends \Google\Collection
   public function getDueTime()
   {
     return $this->dueTime;
+  }
+  /**
+   * The behavior of the approval when the file content changes.
+   *
+   * Accepted values: FILE_CONTENT_CHANGE_BEHAVIOR_UNSPECIFIED, RESET_APPROVAL,
+   * NO_APPROVAL_ACTION
+   *
+   * @param self::FILE_CONTENT_CHANGE_BEHAVIOR_* $fileContentChangeBehavior
+   */
+  public function setFileContentChangeBehavior($fileContentChangeBehavior)
+  {
+    $this->fileContentChangeBehavior = $fileContentChangeBehavior;
+  }
+  /**
+   * @return self::FILE_CONTENT_CHANGE_BEHAVIOR_*
+   */
+  public function getFileContentChangeBehavior()
+  {
+    return $this->fileContentChangeBehavior;
   }
   /**
    * The user that requested the approval.
@@ -191,7 +254,7 @@ class Approval extends \Google\Collection
     return $this->kind;
   }
   /**
-   * Output only. The most recent time the approval was modified.
+   * The most recent time the approval was modified.
    *
    * @param string $modifyTime
    */
@@ -223,8 +286,7 @@ class Approval extends \Google\Collection
     return $this->reviewerResponses;
   }
   /**
-   * Output only. The status of the approval at the time this resource was
-   * requested.
+   * The status of the approval at the time this resource was requested.
    *
    * Accepted values: STATUS_UNSPECIFIED, IN_PROGRESS, APPROVED, CANCELLED,
    * DECLINED

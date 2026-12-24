@@ -117,6 +117,10 @@ class GoogleCloudDiscoveryengineV1alphaDataConnector extends \Google\Collection
    */
   public const CONNECTOR_TYPE_REMOTE_MCP = 'REMOTE_MCP';
   /**
+   * Google Workspace connector.
+   */
+  public const CONNECTOR_TYPE_GOOGLE_WORKSPACE = 'GOOGLE_WORKSPACE';
+  /**
    * Default value.
    */
   public const REALTIME_STATE_STATE_UNSPECIFIED = 'STATE_UNSPECIFIED';
@@ -222,6 +226,18 @@ class GoogleCloudDiscoveryengineV1alphaDataConnector extends \Google\Collection
   protected $alertPolicyConfigsType = GoogleCloudDiscoveryengineV1alphaAlertPolicyConfig::class;
   protected $alertPolicyConfigsDataType = 'array';
   /**
+   * Optional. Existing Agent Identity `AuthProvider` resource name bound to
+   * this connector's MCP server instead of a Gemini Enterprise-managed
+   * provider. Supported only when `data_source` is `"custom_mcp"`. The
+   * `AuthProvider` must be in the same project and location as the
+   * `DataConnector` and in the `ENABLED` state. Its lifecycle is owned by the
+   * caller; Discovery Engine never mutates or deletes it. Format:
+   * `projects/{project}/locations/{location}/authProviders/{auth_provider}`
+   *
+   * @var string
+   */
+  public $authProvider;
+  /**
    * Optional. Indicates whether the connector is disabled for auto run. It can
    * be used to pause periodical and real time sync. Update: with the
    * introduction of incremental_sync_disabled, auto_run_disabled is used to
@@ -255,6 +271,8 @@ class GoogleCloudDiscoveryengineV1alphaDataConnector extends \Google\Collection
    * @var string
    */
   public $connectorSourceId;
+  protected $connectorToolsType = GoogleCloudDiscoveryengineV1alphaConnectorTool::class;
+  protected $connectorToolsDataType = 'array';
   /**
    * Output only. The type of connector. Each source can only map to one type.
    * For example, salesforce, confluence and jira have THIRD_PARTY connector
@@ -278,20 +296,10 @@ class GoogleCloudDiscoveryengineV1alphaDataConnector extends \Google\Collection
   protected $dataProtectionPolicyType = GoogleCloudDiscoveryengineV1alphaDataProtectionPolicy::class;
   protected $dataProtectionPolicyDataType = '';
   /**
-   * Required. The identifier for the data source. This is a partial list of
-   * supported connectors. Please refer to the [documentation](https://docs.clou
-   * d.google.com/gemini/enterprise/docs/connectors/introduction-to-connectors-
-   * and-data-stores) for the full list of connectors. Supported first-party
-   * connectors include: * `gcs` * `bigquery` * `gcp_fhir` * `google_mail` *
-   * `google_drive` * `google_calendar` * `google_chat` Supported third-party
-   * connectors include: Generally available (GA) connectors: * `onedrive` *
-   * `outlook` * `confluence` * `jira` * `servicenow` * `sharepoint` Preview
-   * connectors: * `asana` * `azure_active_directory` * `box` * `canva` *
-   * `confluence_server` * `custom_connector` * `docusign` * `dropbox` *
-   * `dynamics365` * `github` * `gitlab` * `hubspot` * `jira_server` * `linear`
-   * * `native_cloud_identity` * `notion` * `okta` * `pagerduty` * `peoplesoft`
-   * * `salesforce` * `shopify` * `slack` * `snowflake` * `teams` * `trello` *
-   * `workday` * `zendesk`
+   * Required. The identifier for the data source. For the full, up-to-date list
+   * of supported connectors and their values, see [Connect a third-party data s
+   * ource](https://docs.cloud.google.com/gemini/enterprise/docs/connectors/conn
+   * ect-third-party-data-source#sources-by-launch-stage).
    *
    * @var string
    */
@@ -390,6 +398,8 @@ class GoogleCloudDiscoveryengineV1alphaDataConnector extends \Google\Collection
    * @var string
    */
   public $latestPauseTime;
+  protected $metadataType = GoogleCloudDiscoveryengineV1alphaDataConnectorConnectorMetadata::class;
+  protected $metadataDataType = '';
   /**
    * Identifier. The full resource name of the Data Connector. Format:
    * `projects/locations/collections/dataConnector`.
@@ -399,6 +409,16 @@ class GoogleCloudDiscoveryengineV1alphaDataConnector extends \Google\Collection
   public $name;
   protected $nextSyncTimeType = GoogleTypeDateTime::class;
   protected $nextSyncTimeDataType = '';
+  /**
+   * Output only. The static IP addresses used by this connector for OAuth APIs
+   * (e.g. end user authentication). These are surfaced separately from
+   * `static_ip_addresses` so that customers can apply granular firewall
+   * settings for OAuth endpoints. Only populated for connectors that have
+   * static IP enabled and are used for actions and/or federated search.
+   *
+   * @var string[]
+   */
+  public $oauthStaticIpAddresses;
   /**
    * Required data connector parameters in structured json format.
    *
@@ -465,6 +485,23 @@ class GoogleCloudDiscoveryengineV1alphaDataConnector extends \Google\Collection
    * @var string
    */
   public $syncMode;
+  /**
+   * Optional. Immutable. User-facing, version-independent label for this
+   * connector. May be shared by multiple connectors under the same (project,
+   * location, collection, data_source); tag-based lookup returns the one with
+   * the greatest create_time. Optional at Create time. If the caller omits
+   * `tag`, the server auto-derives one from the collection_id (falling back to
+   * data_source, else a time-based `t-` sentinel). The auto-derived tag is
+   * subject to the same immutability guarantee as a caller-supplied one, so
+   * callers who care about the exact tag value should provide it explicitly
+   * rather than relying on the server default. Agent Designer resolves
+   * connectors via (data_source, tag) when set, falling back to the legacy
+   * resource-name lookup when unset, so connectors created before the tag-write
+   * launch continue to work without a backfill.
+   *
+   * @var string
+   */
+  public $tag;
   /**
    * Output only. Timestamp the DataConnector was last updated.
    *
@@ -546,6 +583,28 @@ class GoogleCloudDiscoveryengineV1alphaDataConnector extends \Google\Collection
   public function getAlertPolicyConfigs()
   {
     return $this->alertPolicyConfigs;
+  }
+  /**
+   * Optional. Existing Agent Identity `AuthProvider` resource name bound to
+   * this connector's MCP server instead of a Gemini Enterprise-managed
+   * provider. Supported only when `data_source` is `"custom_mcp"`. The
+   * `AuthProvider` must be in the same project and location as the
+   * `DataConnector` and in the `ENABLED` state. Its lifecycle is owned by the
+   * caller; Discovery Engine never mutates or deletes it. Format:
+   * `projects/{project}/locations/{location}/authProviders/{auth_provider}`
+   *
+   * @param string $authProvider
+   */
+  public function setAuthProvider($authProvider)
+  {
+    $this->authProvider = $authProvider;
+  }
+  /**
+   * @return string
+   */
+  public function getAuthProvider()
+  {
+    return $this->authProvider;
   }
   /**
    * Optional. Indicates whether the connector is disabled for auto run. It can
@@ -650,6 +709,26 @@ class GoogleCloudDiscoveryengineV1alphaDataConnector extends \Google\Collection
     return $this->connectorSourceId;
   }
   /**
+   * Optional. The connector's tools, each with whether it is available, whether
+   * agents may call it, and its HITL mode. Built when the connector is read;
+   * only the admin's choices are stored. On update, each listed tool's
+   * `enabled` and `hitl_mode` replace the admin's choice; only an available
+   * tool can change.
+   *
+   * @param GoogleCloudDiscoveryengineV1alphaConnectorTool[] $connectorTools
+   */
+  public function setConnectorTools($connectorTools)
+  {
+    $this->connectorTools = $connectorTools;
+  }
+  /**
+   * @return GoogleCloudDiscoveryengineV1alphaConnectorTool[]
+   */
+  public function getConnectorTools()
+  {
+    return $this->connectorTools;
+  }
+  /**
    * Output only. The type of connector. Each source can only map to one type.
    * For example, salesforce, confluence and jira have THIRD_PARTY connector
    * type. It is not mutable once set by system.
@@ -657,7 +736,7 @@ class GoogleCloudDiscoveryengineV1alphaDataConnector extends \Google\Collection
    * Accepted values: CONNECTOR_TYPE_UNSPECIFIED, THIRD_PARTY, GCP_FHIR,
    * BIG_QUERY, GCS, GOOGLE_MAIL, GOOGLE_CALENDAR, GOOGLE_DRIVE,
    * NATIVE_CLOUD_IDENTITY, THIRD_PARTY_FEDERATED, THIRD_PARTY_EUA, GCNV,
-   * GOOGLE_CHAT, GOOGLE_SITES, REMOTE_MCP
+   * GOOGLE_CHAT, GOOGLE_SITES, REMOTE_MCP, GOOGLE_WORKSPACE
    *
    * @param self::CONNECTOR_TYPE_* $connectorType
    */
@@ -721,20 +800,10 @@ class GoogleCloudDiscoveryengineV1alphaDataConnector extends \Google\Collection
     return $this->dataProtectionPolicy;
   }
   /**
-   * Required. The identifier for the data source. This is a partial list of
-   * supported connectors. Please refer to the [documentation](https://docs.clou
-   * d.google.com/gemini/enterprise/docs/connectors/introduction-to-connectors-
-   * and-data-stores) for the full list of connectors. Supported first-party
-   * connectors include: * `gcs` * `bigquery` * `gcp_fhir` * `google_mail` *
-   * `google_drive` * `google_calendar` * `google_chat` Supported third-party
-   * connectors include: Generally available (GA) connectors: * `onedrive` *
-   * `outlook` * `confluence` * `jira` * `servicenow` * `sharepoint` Preview
-   * connectors: * `asana` * `azure_active_directory` * `box` * `canva` *
-   * `confluence_server` * `custom_connector` * `docusign` * `dropbox` *
-   * `dynamics365` * `github` * `gitlab` * `hubspot` * `jira_server` * `linear`
-   * * `native_cloud_identity` * `notion` * `okta` * `pagerduty` * `peoplesoft`
-   * * `salesforce` * `shopify` * `slack` * `snowflake` * `teams` * `trello` *
-   * `workday` * `zendesk`
+   * Required. The identifier for the data source. For the full, up-to-date list
+   * of supported connectors and their values, see [Connect a third-party data s
+   * ource](https://docs.cloud.google.com/gemini/enterprise/docs/connectors/conn
+   * ect-third-party-data-source#sources-by-launch-stage).
    *
    * @param string $dataSource
    */
@@ -1038,6 +1107,23 @@ class GoogleCloudDiscoveryengineV1alphaDataConnector extends \Google\Collection
     return $this->latestPauseTime;
   }
   /**
+   * Optional. User-facing metadata for the connector. Populated from the
+   * connector's generated metadata / registry `ConnectorSource`.
+   *
+   * @param GoogleCloudDiscoveryengineV1alphaDataConnectorConnectorMetadata $metadata
+   */
+  public function setMetadata(GoogleCloudDiscoveryengineV1alphaDataConnectorConnectorMetadata $metadata)
+  {
+    $this->metadata = $metadata;
+  }
+  /**
+   * @return GoogleCloudDiscoveryengineV1alphaDataConnectorConnectorMetadata
+   */
+  public function getMetadata()
+  {
+    return $this->metadata;
+  }
+  /**
    * Identifier. The full resource name of the Data Connector. Format:
    * `projects/locations/collections/dataConnector`.
    *
@@ -1074,6 +1160,26 @@ class GoogleCloudDiscoveryengineV1alphaDataConnector extends \Google\Collection
   public function getNextSyncTime()
   {
     return $this->nextSyncTime;
+  }
+  /**
+   * Output only. The static IP addresses used by this connector for OAuth APIs
+   * (e.g. end user authentication). These are surfaced separately from
+   * `static_ip_addresses` so that customers can apply granular firewall
+   * settings for OAuth endpoints. Only populated for connectors that have
+   * static IP enabled and are used for actions and/or federated search.
+   *
+   * @param string[] $oauthStaticIpAddresses
+   */
+  public function setOauthStaticIpAddresses($oauthStaticIpAddresses)
+  {
+    $this->oauthStaticIpAddresses = $oauthStaticIpAddresses;
+  }
+  /**
+   * @return string[]
+   */
+  public function getOauthStaticIpAddresses()
+  {
+    return $this->oauthStaticIpAddresses;
   }
   /**
    * Required data connector parameters in structured json format.
@@ -1252,6 +1358,33 @@ class GoogleCloudDiscoveryengineV1alphaDataConnector extends \Google\Collection
   public function getSyncMode()
   {
     return $this->syncMode;
+  }
+  /**
+   * Optional. Immutable. User-facing, version-independent label for this
+   * connector. May be shared by multiple connectors under the same (project,
+   * location, collection, data_source); tag-based lookup returns the one with
+   * the greatest create_time. Optional at Create time. If the caller omits
+   * `tag`, the server auto-derives one from the collection_id (falling back to
+   * data_source, else a time-based `t-` sentinel). The auto-derived tag is
+   * subject to the same immutability guarantee as a caller-supplied one, so
+   * callers who care about the exact tag value should provide it explicitly
+   * rather than relying on the server default. Agent Designer resolves
+   * connectors via (data_source, tag) when set, falling back to the legacy
+   * resource-name lookup when unset, so connectors created before the tag-write
+   * launch continue to work without a backfill.
+   *
+   * @param string $tag
+   */
+  public function setTag($tag)
+  {
+    $this->tag = $tag;
+  }
+  /**
+   * @return string
+   */
+  public function getTag()
+  {
+    return $this->tag;
   }
   /**
    * Output only. Timestamp the DataConnector was last updated.

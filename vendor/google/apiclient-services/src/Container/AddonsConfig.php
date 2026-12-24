@@ -61,6 +61,8 @@ class AddonsConfig extends \Google\Model
   protected $slurmOperatorConfigDataType = '';
   protected $statefulHaConfigType = StatefulHAConfig::class;
   protected $statefulHaConfigDataType = '';
+  protected $wizSensorConfigType = WizSensorConfig::class;
+  protected $wizSensorConfigDataType = '';
 
   /**
    * Optional. Configuration for the AgentSandbox addon.
@@ -316,8 +318,10 @@ class AddonsConfig extends \Google\Model
     return $this->nodeReadinessConfig;
   }
   /**
+   * Deprecated: The Parallelstore CSI driver is no longer supported.
    * Configuration for the Cloud Storage Parallelstore CSI driver.
    *
+   * @deprecated
    * @param ParallelstoreCsiDriverConfig $parallelstoreCsiDriverConfig
    */
   public function setParallelstoreCsiDriverConfig(ParallelstoreCsiDriverConfig $parallelstoreCsiDriverConfig)
@@ -325,6 +329,7 @@ class AddonsConfig extends \Google\Model
     $this->parallelstoreCsiDriverConfig = $parallelstoreCsiDriverConfig;
   }
   /**
+   * @deprecated
    * @return ParallelstoreCsiDriverConfig
    */
   public function getParallelstoreCsiDriverConfig()
@@ -410,6 +415,22 @@ class AddonsConfig extends \Google\Model
   public function getStatefulHaConfig()
   {
     return $this->statefulHaConfig;
+  }
+  /**
+   * Optional. Configuration for the Wiz Sensor add-on.
+   *
+   * @param WizSensorConfig $wizSensorConfig
+   */
+  public function setWizSensorConfig(WizSensorConfig $wizSensorConfig)
+  {
+    $this->wizSensorConfig = $wizSensorConfig;
+  }
+  /**
+   * @return WizSensorConfig
+   */
+  public function getWizSensorConfig()
+  {
+    return $this->wizSensorConfig;
   }
 }
 

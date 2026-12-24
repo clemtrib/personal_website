@@ -117,6 +117,8 @@ class GoogleCloudApigeeV1ApiProduct extends \Google\Collection
   protected $graphqlOperationGroupDataType = '';
   protected $grpcOperationGroupType = GoogleCloudApigeeV1GrpcOperationGroup::class;
   protected $grpcOperationGroupDataType = '';
+  protected $identityBindingsType = GoogleCloudApigeeV1IdentityBinding::class;
+  protected $identityBindingsDataType = 'array';
   /**
    * Response only. Modified time of this environment as milliseconds since
    * epoch.
@@ -160,6 +162,8 @@ class GoogleCloudApigeeV1ApiProduct extends \Google\Collection
   public $name;
   protected $operationGroupType = GoogleCloudApigeeV1OperationGroup::class;
   protected $operationGroupDataType = '';
+  protected $payloadOperationGroupType = GoogleCloudApigeeV1PayloadOperationGroup::class;
+  protected $payloadOperationGroupDataType = '';
   /**
    * Comma-separated list of API proxy names to which this API product is bound.
    * By specifying API proxies, you can associate resources in the API product
@@ -417,6 +421,31 @@ class GoogleCloudApigeeV1ApiProduct extends \Google\Collection
     return $this->grpcOperationGroup;
   }
   /**
+   * Optional. Grants this API product to callers that an AuthProvider verifies,
+   * without a developer app. Each binding names an AuthProvider in the
+   * organization's project and a CEL expression over `identity`. The API
+   * product is granted when any binding evaluates to true. Once any API product
+   * in the organization names an AuthProvider, every API proxy that uses that
+   * AuthProvider requires a matching API product ("enforced"). Until then, the
+   * AuthProvider only verifies callers ("verify-only"). AuthProviders with an
+   * API key binding are always enforced. You can specify a maximum of 10
+   * bindings. An update replaces the whole list: an empty or omitted list
+   * removes all bindings from the API product.
+   *
+   * @param GoogleCloudApigeeV1IdentityBinding[] $identityBindings
+   */
+  public function setIdentityBindings($identityBindings)
+  {
+    $this->identityBindings = $identityBindings;
+  }
+  /**
+   * @return GoogleCloudApigeeV1IdentityBinding[]
+   */
+  public function getIdentityBindings()
+  {
+    return $this->identityBindings;
+  }
+  /**
    * Response only. Modified time of this environment as milliseconds since
    * epoch.
    *
@@ -549,6 +578,29 @@ class GoogleCloudApigeeV1ApiProduct extends \Google\Collection
   public function getOperationGroup()
   {
     return $this->operationGroup;
+  }
+  /**
+   * Optional. Configuration used to group Apigee proxies with payload-based
+   * operations and quotas. Unlike `operation_group`, which matches on the URL
+   * path, this grouping matches on operation identifiers extracted from the
+   * request payload (for example, JSON-RPC method and tool names). This enables
+   * fine-grained authorization and quota enforcement for protocols such as MCP
+   * where multiple operations share a single endpoint. **Note:** The `proxies`
+   * and `api_resources` settings cannot be specified for both the API product
+   * and payload operation group; otherwise the call will fail.
+   *
+   * @param GoogleCloudApigeeV1PayloadOperationGroup $payloadOperationGroup
+   */
+  public function setPayloadOperationGroup(GoogleCloudApigeeV1PayloadOperationGroup $payloadOperationGroup)
+  {
+    $this->payloadOperationGroup = $payloadOperationGroup;
+  }
+  /**
+   * @return GoogleCloudApigeeV1PayloadOperationGroup
+   */
+  public function getPayloadOperationGroup()
+  {
+    return $this->payloadOperationGroup;
   }
   /**
    * Comma-separated list of API proxy names to which this API product is bound.

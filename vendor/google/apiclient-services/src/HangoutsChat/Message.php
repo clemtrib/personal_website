@@ -19,6 +19,23 @@ namespace Google\Service\HangoutsChat;
 
 class Message extends \Google\Collection
 {
+  /**
+   * Represents the unspecified value.
+   */
+  public const MARKUP_SYNTAX_MARKUP_SYNTAX_UNSPECIFIED = 'MARKUP_SYNTAX_UNSPECIFIED';
+  /**
+   * Uses Google Chat's markup syntax. See
+   * https://developers.google.com/workspace/chat/format-messages#format-texts
+   * for more information.
+   */
+  public const MARKUP_SYNTAX_MARKUP_SYNTAX_CHAT = 'MARKUP_SYNTAX_CHAT';
+  /**
+   * Uses Markdown syntax. This syntax is based on the
+   * [CommonMark](https://commonmark.org/help/) specification, with additional
+   * extensions. See https://developers.google.com/workspace/chat/format-
+   * messages#format-texts for more information.
+   */
+  public const MARKUP_SYNTAX_MARKUP_SYNTAX_MARKDOWN = 'MARKUP_SYNTAX_MARKDOWN';
   protected $collection_key = 'emojiReactionSummaries';
   protected $accessoryWidgetsType = AccessoryWidget::class;
   protected $accessoryWidgetsDataType = 'array';
@@ -72,6 +89,8 @@ class Message extends \Google\Collection
   public $deleteTime;
   protected $deletionMetadataType = DeletionMetadata::class;
   protected $deletionMetadataDataType = '';
+  protected $elementsType = Elements::class;
+  protected $elementsDataType = '';
   protected $emojiReactionSummariesType = EmojiReactionSummary::class;
   protected $emojiReactionSummariesDataType = 'array';
   /**
@@ -109,6 +128,16 @@ class Message extends \Google\Collection
    * @var string
    */
   public $lastUpdateTime;
+  /**
+   * Optional. Specifies how the server interprets the message `text` field
+   * content when creating a message or updating the `text` field of a message.
+   * When calling `UpdateMessage`, set `markup_syntax` and `text` on the
+   * `Message` resource and include `text` (not `markup_syntax`) in
+   * `update_mask`.
+   *
+   * @var string
+   */
+  public $markupSyntax;
   protected $matchedUrlType = MatchedUrl::class;
   protected $matchedUrlDataType = '';
   /**
@@ -403,6 +432,32 @@ class Message extends \Google\Collection
     return $this->deletionMetadata;
   }
   /**
+   * Optional. Additional message components, including inline `citations`
+   * (where each citation is associated with a specific portion of the message
+   * text) and `cited_sources` (which are general references used to generate
+   * the response and are not directly linked to specific segments of the text).
+   * On input, provide `elements` when creating or updating a message. On
+   * output, both `citations` and `cited_sources` are populated when reading a
+   * message that contains them. Callers can read structured citation metadata
+   * from `elements`, while `formatted_text` also includes inline citation tags
+   * or source links depending on `markup_syntax`. These differ from
+   * `annotations`, which are output-only and offer supplementary information
+   * tied to message fragments or the entire message text.
+   *
+   * @param Elements $elements
+   */
+  public function setElements(Elements $elements)
+  {
+    $this->elements = $elements;
+  }
+  /**
+   * @return Elements
+   */
+  public function getElements()
+  {
+    return $this->elements;
+  }
+  /**
    * Output only. The list of emoji reaction summaries on the message.
    *
    * @param EmojiReactionSummary[] $emojiReactionSummaries
@@ -482,6 +537,29 @@ class Message extends \Google\Collection
   public function getLastUpdateTime()
   {
     return $this->lastUpdateTime;
+  }
+  /**
+   * Optional. Specifies how the server interprets the message `text` field
+   * content when creating a message or updating the `text` field of a message.
+   * When calling `UpdateMessage`, set `markup_syntax` and `text` on the
+   * `Message` resource and include `text` (not `markup_syntax`) in
+   * `update_mask`.
+   *
+   * Accepted values: MARKUP_SYNTAX_UNSPECIFIED, MARKUP_SYNTAX_CHAT,
+   * MARKUP_SYNTAX_MARKDOWN
+   *
+   * @param self::MARKUP_SYNTAX_* $markupSyntax
+   */
+  public function setMarkupSyntax($markupSyntax)
+  {
+    $this->markupSyntax = $markupSyntax;
+  }
+  /**
+   * @return self::MARKUP_SYNTAX_*
+   */
+  public function getMarkupSyntax()
+  {
+    return $this->markupSyntax;
   }
   /**
    * Output only. A URL in the Chat message `text` field that matches a link
@@ -579,8 +657,11 @@ class Message extends \Google\Collection
    * Output only. The user who created the message. If your Chat app
    * [authenticates as a
    * user](https://developers.google.com/workspace/chat/authenticate-authorize-
-   * chat-user), the output populates the [user](https://developers.google.com/w
-   * orkspace/chat/api/reference/rest/v1/User) `name` and `type`.
+   * chat-user), the output only populates the [user](https://developers.google.
+   * com/workspace/chat/api/reference/rest/v1/User) `name` and `type` fields for
+   * both internal and external users, unless they are members of the space or
+   * have a prior affinity, like a direct message (DM) conversation, with the
+   * calling user.
    *
    * @param User $sender
    */

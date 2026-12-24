@@ -34,6 +34,14 @@ class ClusterUpdate extends \Google\Collection
    */
   public const DESIRED_DATAPATH_PROVIDER_ADVANCED_DATAPATH = 'ADVANCED_DATAPATH';
   /**
+   * Cluster has some existing nodes but new nodes should use ADVANCED_DATAPATH.
+   */
+  public const DESIRED_DATAPATH_PROVIDER_MIGRATE_TO_ADVANCED_DATAPATH = 'MIGRATE_TO_ADVANCED_DATAPATH';
+  /**
+   * Cluster has some existing nodes but new nodes should use LEGACY_DATAPATH.
+   */
+  public const DESIRED_DATAPATH_PROVIDER_MIGRATE_TO_LEGACY_DATAPATH = 'MIGRATE_TO_LEGACY_DATAPATH';
+  /**
    * Unspecified, will be inferred as default -
    * IN_TRANSIT_ENCRYPTION_UNSPECIFIED.
    */
@@ -46,6 +54,22 @@ class ClusterUpdate extends \Google\Collection
    * Data in-transit is encrypted using inter-node transparent encryption.
    */
   public const DESIRED_IN_TRANSIT_ENCRYPTION_CONFIG_IN_TRANSIT_ENCRYPTION_INTER_NODE_TRANSPARENT = 'IN_TRANSIT_ENCRYPTION_INTER_NODE_TRANSPARENT';
+  /**
+   * Default value.
+   */
+  public const DESIRED_NETWORK_SUITE_NETWORK_SUITE_UNSPECIFIED = 'NETWORK_SUITE_UNSPECIFIED';
+  /**
+   * Free tier offering basic networking capabilities.
+   */
+  public const DESIRED_NETWORK_SUITE_NETWORK_SUITE_ESSENTIALS = 'NETWORK_SUITE_ESSENTIALS';
+  /**
+   * Paid tier offering advanced networking capabilities.
+   */
+  public const DESIRED_NETWORK_SUITE_NETWORK_SUITE_STANDARD = 'NETWORK_SUITE_STANDARD';
+  /**
+   * Premium tier offering enterprise networking capabilities.
+   */
+  public const DESIRED_NETWORK_SUITE_NETWORK_SUITE_ENTERPRISE = 'NETWORK_SUITE_ENTERPRISE';
   /**
    * Default value. Same as DISABLED
    */
@@ -81,6 +105,8 @@ class ClusterUpdate extends \Google\Collection
   protected $desiredAdditionalIpRangesConfigDataType = '';
   protected $desiredAddonsConfigType = AddonsConfig::class;
   protected $desiredAddonsConfigDataType = '';
+  protected $desiredAmbientNetworkingConfigType = AmbientNetworkingConfig::class;
+  protected $desiredAmbientNetworkingConfigDataType = '';
   protected $desiredAnonymousAuthenticationConfigType = AnonymousAuthenticationConfig::class;
   protected $desiredAnonymousAuthenticationConfigDataType = '';
   protected $desiredAuthenticatorGroupsConfigType = AuthenticatorGroupsConfig::class;
@@ -131,6 +157,12 @@ class ClusterUpdate extends \Google\Collection
   protected $desiredDnsConfigType = DNSConfig::class;
   protected $desiredDnsConfigDataType = '';
   /**
+   * Optional. The desired emulated version for the cluster.
+   *
+   * @var string
+   */
+  public $desiredEmulatedVersion;
+  /**
    * Enable/Disable Cilium Clusterwide Network Policy for the cluster.
    *
    * @var bool
@@ -167,6 +199,8 @@ class ClusterUpdate extends \Google\Collection
   protected $desiredGatewayApiConfigDataType = '';
   protected $desiredGcfsConfigType = GcfsConfig::class;
   protected $desiredGcfsConfigDataType = '';
+  protected $desiredGranularNatConfigType = GranularNATConfig::class;
+  protected $desiredGranularNatConfigDataType = '';
   protected $desiredIdentityServiceConfigType = IdentityServiceConfig::class;
   protected $desiredIdentityServiceConfigDataType = '';
   /**
@@ -267,6 +301,12 @@ class ClusterUpdate extends \Google\Collection
   public $desiredMonitoringService;
   protected $desiredNetworkPerformanceConfigType = ClusterNetworkPerformanceConfig::class;
   protected $desiredNetworkPerformanceConfigDataType = '';
+  /**
+   * Optional. The desired network suite tier for the cluster.
+   *
+   * @var string
+   */
+  public $desiredNetworkSuite;
   protected $desiredNetworkTierConfigType = NetworkTierConfig::class;
   protected $desiredNetworkTierConfigDataType = '';
   protected $desiredNodeCreationConfigType = NodeCreationConfig::class;
@@ -328,6 +368,8 @@ class ClusterUpdate extends \Google\Collection
   protected $desiredReleaseChannelDataType = '';
   protected $desiredResourceUsageExportConfigType = ResourceUsageExportConfig::class;
   protected $desiredResourceUsageExportConfigDataType = '';
+  protected $desiredRollbackSafeUpgradeType = RollbackSafeUpgrade::class;
+  protected $desiredRollbackSafeUpgradeDataType = '';
   protected $desiredSecretManagerConfigType = SecretManagerConfig::class;
   protected $desiredSecretManagerConfigDataType = '';
   protected $desiredSecretSyncConfigType = SecretSyncConfig::class;
@@ -417,6 +459,22 @@ class ClusterUpdate extends \Google\Collection
   public function getDesiredAddonsConfig()
   {
     return $this->desiredAddonsConfig;
+  }
+  /**
+   * Optional. The desired ambient networking configuration.
+   *
+   * @param AmbientNetworkingConfig $desiredAmbientNetworkingConfig
+   */
+  public function setDesiredAmbientNetworkingConfig(AmbientNetworkingConfig $desiredAmbientNetworkingConfig)
+  {
+    $this->desiredAmbientNetworkingConfig = $desiredAmbientNetworkingConfig;
+  }
+  /**
+   * @return AmbientNetworkingConfig
+   */
+  public function getDesiredAmbientNetworkingConfig()
+  {
+    return $this->desiredAmbientNetworkingConfig;
   }
   /**
    * Configuration for limiting anonymous access to all endpoints except the
@@ -601,7 +659,7 @@ class ClusterUpdate extends \Google\Collection
     return $this->desiredControlPlaneEndpointsConfig;
   }
   /**
-   * The desired configuration for the fine-grained cost management feature.
+   * The desired configuration for the fine-grained cost allocation feature.
    *
    * @param CostManagementConfig $desiredCostManagementConfig
    */
@@ -636,7 +694,7 @@ class ClusterUpdate extends \Google\Collection
    * The desired datapath provider for the cluster.
    *
    * Accepted values: DATAPATH_PROVIDER_UNSPECIFIED, LEGACY_DATAPATH,
-   * ADVANCED_DATAPATH
+   * ADVANCED_DATAPATH, MIGRATE_TO_ADVANCED_DATAPATH, MIGRATE_TO_LEGACY_DATAPATH
    *
    * @param self::DESIRED_DATAPATH_PROVIDER_* $desiredDatapathProvider
    */
@@ -715,6 +773,22 @@ class ClusterUpdate extends \Google\Collection
   public function getDesiredDnsConfig()
   {
     return $this->desiredDnsConfig;
+  }
+  /**
+   * Optional. The desired emulated version for the cluster.
+   *
+   * @param string $desiredEmulatedVersion
+   */
+  public function setDesiredEmulatedVersion($desiredEmulatedVersion)
+  {
+    $this->desiredEmulatedVersion = $desiredEmulatedVersion;
+  }
+  /**
+   * @return string
+   */
+  public function getDesiredEmulatedVersion()
+  {
+    return $this->desiredEmulatedVersion;
   }
   /**
    * Enable/Disable Cilium Clusterwide Network Policy for the cluster.
@@ -852,6 +926,22 @@ class ClusterUpdate extends \Google\Collection
   public function getDesiredGcfsConfig()
   {
     return $this->desiredGcfsConfig;
+  }
+  /**
+   * Optional. The desired Granular NAT configuration for the cluster.
+   *
+   * @param GranularNATConfig $desiredGranularNatConfig
+   */
+  public function setDesiredGranularNatConfig(GranularNATConfig $desiredGranularNatConfig)
+  {
+    $this->desiredGranularNatConfig = $desiredGranularNatConfig;
+  }
+  /**
+   * @return GranularNATConfig
+   */
+  public function getDesiredGranularNatConfig()
+  {
+    return $this->desiredGranularNatConfig;
   }
   /**
    * The desired Identity Service component configuration.
@@ -1195,6 +1285,25 @@ class ClusterUpdate extends \Google\Collection
   public function getDesiredNetworkPerformanceConfig()
   {
     return $this->desiredNetworkPerformanceConfig;
+  }
+  /**
+   * Optional. The desired network suite tier for the cluster.
+   *
+   * Accepted values: NETWORK_SUITE_UNSPECIFIED, NETWORK_SUITE_ESSENTIALS,
+   * NETWORK_SUITE_STANDARD, NETWORK_SUITE_ENTERPRISE
+   *
+   * @param self::DESIRED_NETWORK_SUITE_* $desiredNetworkSuite
+   */
+  public function setDesiredNetworkSuite($desiredNetworkSuite)
+  {
+    $this->desiredNetworkSuite = $desiredNetworkSuite;
+  }
+  /**
+   * @return self::DESIRED_NETWORK_SUITE_*
+   */
+  public function getDesiredNetworkSuite()
+  {
+    return $this->desiredNetworkSuite;
   }
   /**
    * The desired network tier configuration for the cluster.
@@ -1544,6 +1653,22 @@ class ClusterUpdate extends \Google\Collection
   public function getDesiredResourceUsageExportConfig()
   {
     return $this->desiredResourceUsageExportConfig;
+  }
+  /**
+   * Optional. The desired rollback safe upgrade configuration.
+   *
+   * @param RollbackSafeUpgrade $desiredRollbackSafeUpgrade
+   */
+  public function setDesiredRollbackSafeUpgrade(RollbackSafeUpgrade $desiredRollbackSafeUpgrade)
+  {
+    $this->desiredRollbackSafeUpgrade = $desiredRollbackSafeUpgrade;
+  }
+  /**
+   * @return RollbackSafeUpgrade
+   */
+  public function getDesiredRollbackSafeUpgrade()
+  {
+    return $this->desiredRollbackSafeUpgrade;
   }
   /**
    * Enable/Disable Secret Manager Config.

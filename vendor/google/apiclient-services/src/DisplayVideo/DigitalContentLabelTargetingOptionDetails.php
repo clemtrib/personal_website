@@ -29,28 +29,6 @@ class DigitalContentLabelTargetingOptionDetails extends \Google\Model
    */
   public const CONTENT_RATING_TIER_CONTENT_RATING_TIER_UNRATED = 'CONTENT_RATING_TIER_UNRATED';
   /**
-   * Content suitable for general audiences.
-   */
-  public const CONTENT_RATING_TIER_CONTENT_RATING_TIER_GENERAL = 'CONTENT_RATING_TIER_GENERAL';
-  /**
-   * Content suitable for most audiences with parental guidance.
-   */
-  public const CONTENT_RATING_TIER_CONTENT_RATING_TIER_PARENTAL_GUIDANCE = 'CONTENT_RATING_TIER_PARENTAL_GUIDANCE';
-  /**
-   * Content suitable for teen and older audiences.
-   */
-  public const CONTENT_RATING_TIER_CONTENT_RATING_TIER_TEENS = 'CONTENT_RATING_TIER_TEENS';
-  /**
-   * Content suitable only for mature audiences.
-   */
-  public const CONTENT_RATING_TIER_CONTENT_RATING_TIER_MATURE = 'CONTENT_RATING_TIER_MATURE';
-  /**
-   * Content suitable for family audiences. It is a subset of
-   * CONTENT_RATING_TIER_GENERAL. Only applicable to YouTube and Partners line
-   * items.
-   */
-  public const CONTENT_RATING_TIER_CONTENT_RATING_TIER_FAMILIES = 'CONTENT_RATING_TIER_FAMILIES';
-  /**
    * Output only. An enum for the content label brand safety tiers.
    *
    * @var string
@@ -61,9 +39,7 @@ class DigitalContentLabelTargetingOptionDetails extends \Google\Model
    * Output only. An enum for the content label brand safety tiers.
    *
    * Accepted values: CONTENT_RATING_TIER_UNSPECIFIED,
-   * CONTENT_RATING_TIER_UNRATED, CONTENT_RATING_TIER_GENERAL,
-   * CONTENT_RATING_TIER_PARENTAL_GUIDANCE, CONTENT_RATING_TIER_TEENS,
-   * CONTENT_RATING_TIER_MATURE, CONTENT_RATING_TIER_FAMILIES
+   * CONTENT_RATING_TIER_UNRATED
    *
    * @param self::CONTENT_RATING_TIER_* $contentRatingTier
    */

@@ -28,6 +28,10 @@ class Table extends \Google\Model
    * The table keeps data versioned at a granularity of 1ms.
    */
   public const GRANULARITY_MILLIS = 'MILLIS';
+  /**
+   * The table keeps data versioned at a granularity of 1us.
+   */
+  public const GRANULARITY_MICROS = 'MICROS';
   protected $automatedBackupPolicyType = AutomatedBackupPolicy::class;
   protected $automatedBackupPolicyDataType = '';
   protected $changeStreamConfigType = ChangeStreamConfig::class;
@@ -45,6 +49,8 @@ class Table extends \Google\Model
    * @var bool
    */
   public $deletionProtection;
+  protected $effectiveAutomatedBackupPolicyType = AutomatedBackupPolicy::class;
+  protected $effectiveAutomatedBackupPolicyDataType = '';
   /**
    * Immutable. The granularity at which timestamps are stored in this table.
    * Timestamps not matching the granularity will be rejected. If unspecified at
@@ -89,8 +95,8 @@ class Table extends \Google\Model
     return $this->automatedBackupPolicy;
   }
   /**
-   * If specified, enable the change stream on this table. Otherwise, the change
-   * stream is disabled and the change stream is not retained.
+   * If specified, enables the change stream on every cluster of this table with
+   * the given retention. If unset, no table-level change stream is configured.
    *
    * @param ChangeStreamConfig $changeStreamConfig
    */
@@ -162,12 +168,32 @@ class Table extends \Google\Model
     return $this->deletionProtection;
   }
   /**
+   * Output only. The effective automated backup policy applied to the table.
+   * This represents the policy actually in effect, which may be a system-
+   * default policy if the user has not explicitly configured one. If automated
+   * backups are disabled, only `disabled` is set to `true`. Views:
+   * `SCHEMA_VIEW`, `FULL`.
+   *
+   * @param AutomatedBackupPolicy $effectiveAutomatedBackupPolicy
+   */
+  public function setEffectiveAutomatedBackupPolicy(AutomatedBackupPolicy $effectiveAutomatedBackupPolicy)
+  {
+    $this->effectiveAutomatedBackupPolicy = $effectiveAutomatedBackupPolicy;
+  }
+  /**
+   * @return AutomatedBackupPolicy
+   */
+  public function getEffectiveAutomatedBackupPolicy()
+  {
+    return $this->effectiveAutomatedBackupPolicy;
+  }
+  /**
    * Immutable. The granularity at which timestamps are stored in this table.
    * Timestamps not matching the granularity will be rejected. If unspecified at
    * creation time, the value will be set to `MILLIS`. Views: `SCHEMA_VIEW`,
    * `FULL`.
    *
-   * Accepted values: TIMESTAMP_GRANULARITY_UNSPECIFIED, MILLIS
+   * Accepted values: TIMESTAMP_GRANULARITY_UNSPECIFIED, MILLIS, MICROS
    *
    * @param self::GRANULARITY_* $granularity
    */

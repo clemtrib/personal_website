@@ -152,9 +152,10 @@ class DropInfo extends \Google\Model
    */
   public const CAUSE_FIREWALL_BLOCKING_LOAD_BALANCER_ENVOY_PROXY_HEALTH_CHECK = 'FIREWALL_BLOCKING_LOAD_BALANCER_ENVOY_PROXY_HEALTH_CHECK';
   /**
-   * Matching ingress firewall rules by network tags for packets sent via
-   * serverless VPC direct egress is unsupported. Behavior is undefined.
-   * https://cloud.google.com/run/docs/configuring/vpc-direct-vpc#limitations
+   * Matching ingress firewall rules by network tags or service accounts for
+   * packets sent via serverless VPC direct egress is unsupported. Behavior is
+   * undefined. https://cloud.google.com/run/docs/configuring/vpc-direct-
+   * vpc#limitations
    */
   public const CAUSE_INGRESS_FIREWALL_TAGS_UNSUPPORTED_BY_DIRECT_VPC_EGRESS = 'INGRESS_FIREWALL_TAGS_UNSUPPORTED_BY_DIRECT_VPC_EGRESS';
   /**
@@ -189,6 +190,13 @@ class DropInfo extends \Google\Model
    * more details.
    */
   public const CAUSE_TRAFFIC_TYPE_BLOCKED = 'TRAFFIC_TYPE_BLOCKED';
+  /**
+   * Egress SMTP traffic (TCP port 25) to external IP addresses via the default
+   * internet gateway is blocked. See [Blocked and limited
+   * traffic](https://cloud.google.com/firewall/docs/firewalls#blockedtraffic)
+   * for more details.
+   */
+  public const CAUSE_SMTP_EGRESS_BLOCKED = 'SMTP_EGRESS_BLOCKED';
   /**
    * Access to Google Kubernetes Engine cluster master's endpoint is not
    * authorized. See [Access to the cluster
@@ -469,6 +477,16 @@ class DropInfo extends \Google\Model
    */
   public const CAUSE_PRIVATE_NAT_TO_PSC_ENDPOINT_UNSUPPORTED = 'PRIVATE_NAT_TO_PSC_ENDPOINT_UNSUPPORTED';
   /**
+   * Packet is dropped due to its source IP address being in the excluded range
+   * of the Spoke.
+   */
+  public const CAUSE_PRIVATE_NAT_SOURCE_IP_IN_EXCLUDED_RANGE = 'PRIVATE_NAT_SOURCE_IP_IN_EXCLUDED_RANGE';
+  /**
+   * Packet is dropped due to its source IP address being a link-local IP
+   * address in GKE.
+   */
+  public const CAUSE_PRIVATE_NAT_SOURCE_IP_IS_A_LINK_LOCAL_IP_IN_GKE = 'PRIVATE_NAT_SOURCE_IP_IS_A_LINK_LOCAL_IP_IN_GKE';
+  /**
    * Packet is sent to the PSC port mapping service, but its destination port
    * does not match any port mapping rules.
    */
@@ -580,7 +598,12 @@ class DropInfo extends \Google\Model
    */
   public $region;
   /**
-   * URI of the resource that caused the drop.
+   * URI of the resource that caused the drop. Format: *
+   * `projects/{project}/global/firewalls/{firewall}` (firewall rule) *
+   * `projects/{project}/global/routes/{route}` (subnet, static or peering
+   * subnet route) *
+   * `projects/{project}/locations/{location}/policyBasedRoutes/{route}`
+   * (policy-based route)
    *
    * @var string
    */
@@ -622,7 +645,7 @@ class DropInfo extends \Google\Model
    * INGRESS_FIREWALL_TAGS_UNSUPPORTED_BY_DIRECT_VPC_EGRESS,
    * INSTANCE_NOT_RUNNING, GKE_CLUSTER_NOT_RUNNING, GKE_POD_NOT_RUNNING,
    * CLOUD_SQL_INSTANCE_NOT_RUNNING, REDIS_INSTANCE_NOT_RUNNING,
-   * REDIS_CLUSTER_NOT_RUNNING, TRAFFIC_TYPE_BLOCKED,
+   * REDIS_CLUSTER_NOT_RUNNING, TRAFFIC_TYPE_BLOCKED, SMTP_EGRESS_BLOCKED,
    * GKE_MASTER_UNAUTHORIZED_ACCESS, CLOUD_SQL_INSTANCE_UNAUTHORIZED_ACCESS,
    * DROPPED_INSIDE_GKE_SERVICE, DROPPED_INSIDE_CLOUD_SQL_SERVICE,
    * DROPPED_INSIDE_DMS_PRIVATE_CONNECTION,
@@ -660,7 +683,10 @@ class DropInfo extends \Google\Model
    * NO_ADVERTISED_ROUTE_TO_GCP_DESTINATION,
    * NO_TRAFFIC_SELECTOR_TO_GCP_DESTINATION,
    * NO_KNOWN_ROUTE_FROM_PEERED_NETWORK_TO_DESTINATION,
-   * PRIVATE_NAT_TO_PSC_ENDPOINT_UNSUPPORTED, PSC_PORT_MAPPING_PORT_MISMATCH,
+   * PRIVATE_NAT_TO_PSC_ENDPOINT_UNSUPPORTED,
+   * PRIVATE_NAT_SOURCE_IP_IN_EXCLUDED_RANGE,
+   * PRIVATE_NAT_SOURCE_IP_IS_A_LINK_LOCAL_IP_IN_GKE,
+   * PSC_PORT_MAPPING_PORT_MISMATCH,
    * PSC_PORT_MAPPING_WITHOUT_PSC_CONNECTION_UNSUPPORTED,
    * UNSUPPORTED_ROUTE_MATCHED_FOR_NAT64_DESTINATION,
    * TRAFFIC_FROM_HYBRID_ENDPOINT_TO_INTERNET_DISALLOWED,
@@ -736,7 +762,12 @@ class DropInfo extends \Google\Model
     return $this->region;
   }
   /**
-   * URI of the resource that caused the drop.
+   * URI of the resource that caused the drop. Format: *
+   * `projects/{project}/global/firewalls/{firewall}` (firewall rule) *
+   * `projects/{project}/global/routes/{route}` (subnet, static or peering
+   * subnet route) *
+   * `projects/{project}/locations/{location}/policyBasedRoutes/{route}`
+   * (policy-based route)
    *
    * @param string $resourceUri
    */

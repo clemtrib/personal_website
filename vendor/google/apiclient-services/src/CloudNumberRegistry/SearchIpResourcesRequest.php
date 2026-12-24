@@ -24,7 +24,9 @@ class SearchIpResourcesRequest extends \Google\Collection
    * Optional. Hint for how to order the results. Supported sort fields are: -
    * `name`: Sort alphabetically by the resource name. - `create_time`: Sort by
    * the creation timestamp of the resource. - `update_time`: Sort by the last
-   * update timestamp of the resource. Supported directions are `asc`
+   * update timestamp of the resource. - `ip`: Sort Ranges numerically by
+   * network address, then by prefix length. IPv4 Ranges sort before IPv6
+   * Ranges. Only supported for Ranges. Supported directions are `asc`
    * (ascending) and `desc` (descending). If unspecified, direction defaults to
    * `asc`. Only sorting by a single field is supported.
    *
@@ -49,7 +51,9 @@ class SearchIpResourcesRequest extends \Google\Collection
    * format. It has some limitations. You can only specify top level
    * conjunctions or attribute level negations. Each restriction can only be
    * used once except the attribute restriction. The available restrictions for
-   * Ranges are: - `realm`: The Realm name to search in. - `ip_address`: The IP
+   * Ranges are: - `resource_id`: The resource ID to search for within Ranges
+   * (only substring matching using the format `resource_id="*value*"` is
+   * supported). - `realm`: The Realm name to search in. - `ip_address`: The IP
    * address to search for within Ranges. - `ip_version`: The IP version to
    * filter by (e.g., "IPV4", "IPV6"). - `parent_range`: The parent Range of the
    * Range to search for. - `attribute_text`: The attribute text to search for
@@ -59,10 +63,11 @@ class SearchIpResourcesRequest extends \Google\Collection
    * "CNR", "USER"). Only one of attribute_text or multiple attribute filters
    * can be specified. Examples: - `realm=test-realm` - `realm=test-realm AND
    * ip_address=10.0.0.0` - `realm=test-realm AND ip_version=IPV6` -
-   * `realm=test-realm AND attribute_text=test` - `ip_address=10.0.0.0 AND
-   * attribute:(key1=value1) AND attribute:(key2=value2)` - `attribute_text=test
-   * AND parent_range=projects/123/locations/global/discoveredRanges/test-
-   * parent-range` - `management_type=CNR`
+   * `realm=test-realm AND resource_id="*my-range*"` - `realm=test-realm AND
+   * attribute_text=test` - `ip_address=10.0.0.0 AND attribute:(key1=value1) AND
+   * attribute:(key2=value2)` - `attribute_text=test AND
+   * parent_range=projects/123/locations/global/discoveredRanges/test-parent-
+   * range` - `management_type=CNR`
    *
    * @var string
    */
@@ -85,7 +90,9 @@ class SearchIpResourcesRequest extends \Google\Collection
    * Optional. Hint for how to order the results. Supported sort fields are: -
    * `name`: Sort alphabetically by the resource name. - `create_time`: Sort by
    * the creation timestamp of the resource. - `update_time`: Sort by the last
-   * update timestamp of the resource. Supported directions are `asc`
+   * update timestamp of the resource. - `ip`: Sort Ranges numerically by
+   * network address, then by prefix length. IPv4 Ranges sort before IPv6
+   * Ranges. Only supported for Ranges. Supported directions are `asc`
    * (ascending) and `desc` (descending). If unspecified, direction defaults to
    * `asc`. Only sorting by a single field is supported.
    *
@@ -140,7 +147,9 @@ class SearchIpResourcesRequest extends \Google\Collection
    * format. It has some limitations. You can only specify top level
    * conjunctions or attribute level negations. Each restriction can only be
    * used once except the attribute restriction. The available restrictions for
-   * Ranges are: - `realm`: The Realm name to search in. - `ip_address`: The IP
+   * Ranges are: - `resource_id`: The resource ID to search for within Ranges
+   * (only substring matching using the format `resource_id="*value*"` is
+   * supported). - `realm`: The Realm name to search in. - `ip_address`: The IP
    * address to search for within Ranges. - `ip_version`: The IP version to
    * filter by (e.g., "IPV4", "IPV6"). - `parent_range`: The parent Range of the
    * Range to search for. - `attribute_text`: The attribute text to search for
@@ -150,10 +159,11 @@ class SearchIpResourcesRequest extends \Google\Collection
    * "CNR", "USER"). Only one of attribute_text or multiple attribute filters
    * can be specified. Examples: - `realm=test-realm` - `realm=test-realm AND
    * ip_address=10.0.0.0` - `realm=test-realm AND ip_version=IPV6` -
-   * `realm=test-realm AND attribute_text=test` - `ip_address=10.0.0.0 AND
-   * attribute:(key1=value1) AND attribute:(key2=value2)` - `attribute_text=test
-   * AND parent_range=projects/123/locations/global/discoveredRanges/test-
-   * parent-range` - `management_type=CNR`
+   * `realm=test-realm AND resource_id="*my-range*"` - `realm=test-realm AND
+   * attribute_text=test` - `ip_address=10.0.0.0 AND attribute:(key1=value1) AND
+   * attribute:(key2=value2)` - `attribute_text=test AND
+   * parent_range=projects/123/locations/global/discoveredRanges/test-parent-
+   * range` - `management_type=CNR`
    *
    * @param string $query
    */

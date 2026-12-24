@@ -97,11 +97,19 @@ class Spaces extends \Google\Service\Resource
    * @param Space $postBody
    * @param array $optParams Optional parameters.
    *
-   * @opt_param string requestId Optional. A unique identifier for this request. A
-   * random UUID is recommended. Specifying an existing request ID returns the
-   * space created with that ID instead of creating a new space. Specifying an
-   * existing request ID from the same Chat app with a different authenticated
-   * user returns an error.
+   * @opt_param string requestId Optional. A unique ID for this request. A random
+   * UUID is recommended. Specifying a request ID makes the request idempotent,
+   * which ensures that multiple identical requests with the same request ID
+   * result in only a single space being created. Subsequent requests with the
+   * same request ID return the existing space and do not update the space, even
+   * if the requested details differ from the current state. To use this field
+   * effectively: - Ensure that subsequent requests are identical and use the same
+   * authentication credentials as the original request. - If a space was already
+   * created with the provided request ID, the request returns that space. Note
+   * that the returned space might not be fully populated; the API echoes the
+   * space in your request with the system-assigned resource name populated. To
+   * retrieve the latest metadata for the space, call `GetSpace`. - Reusing an
+   * existing request ID with a different authenticated user results in an error.
    * @return Space
    * @throws \Google\Service\Exception
    */
@@ -385,37 +393,51 @@ class Spaces extends \Google\Service\Resource
    * @opt_param string updateMask Required. The updated field paths, comma
    * separated if there are multiple. You can update the following fields for a
    * space: `space_details`: Updates the space's description and guidelines. You
-   * must pass both description and guidelines in the update request as
-   * `SpaceDetails`. If you only want to update one of the fields, pass the
-   * existing value for the other field. `display_name`: Only supports updating
-   * the display name for spaces where `spaceType` field is `SPACE`. If you
-   * receive the error message `ALREADY_EXISTS`, try a different value. An
-   * existing space within the Google Workspace organization might already use
-   * this display name. `space_type`: Only supports changing a `GROUP_CHAT` space
-   * type to `SPACE`. Include `display_name` together with `space_type` in the
-   * update mask and ensure that the specified space has a non-empty display name
-   * and the `SPACE` space type. Including the `space_type` mask and the `SPACE`
-   * type in the specified space when updating the display name is optional if the
-   * existing space already has the `SPACE` type. Trying to update the space type
-   * in other ways results in an invalid argument error. `space_type` is not
-   * supported with `useAdminAccess`. `space_history_state`: Updates [space
-   * history settings](https://support.google.com/chat/answer/7664687) by turning
-   * history on or off for the space. Only supported if history settings are
-   * enabled for the Google Workspace organization. To update the space history
-   * state, you must omit all other field masks in your request.
-   * `space_history_state` is not supported with `useAdminAccess`.
-   * `access_settings.audience`: Updates the [access
-   * setting](https://support.google.com/chat/answer/11971020) of who can discover
-   * the space, join the space, and preview the messages in named space where
-   * `spaceType` field is `SPACE`. If the existing space has a target audience,
-   * you can remove the audience and restrict space access by omitting a value for
-   * this field mask. To update access settings for a space, the authenticating
-   * user must be a space manager and omit all other field masks in your request.
-   * You can't update this field if the space is in [import
+   * must pass description and guidelines in the update request as `SpaceDetails`.
+   * If you only want to update one of the fields, pass the existing value for the
+   * other field. `display_name`: Only supports updating the display name for
+   * spaces where `spaceType` field is `SPACE`. If you receive the error message
+   * `ALREADY_EXISTS`, try a different value. An existing space within the Google
+   * Workspace organization might already use this display name. `space_type`:
+   * Only supports changing a `GROUP_CHAT` space type to `SPACE`. Include
+   * `display_name` together with `space_type` in the update mask and ensure that
+   * the specified space has a non-empty display name and the `SPACE` space type.
+   * Including the `space_type` mask and the `SPACE` type in the specified space
+   * when updating the display name is optional if the existing space already has
+   * the `SPACE` type. Trying to update the space type in other ways results in an
+   * invalid argument error. `space_type` is not supported with `useAdminAccess`.
+   * `space_history_state`: Updates [space history
+   * settings](https://support.google.com/chat/answer/7664687) by turning history
+   * on or off for the space. Only supported if history settings are enabled for
+   * the Google Workspace organization. To update the space history state, you
+   * must omit all other field masks in your request. `space_history_state` is not
+   * supported with `useAdminAccess`. `access_settings.audience`: Updates the
+   * [access setting](https://support.google.com/chat/answer/11971020) of who can
+   * discover the space, join the space, and preview the messages in named space
+   * where `spaceType` field is `SPACE`. If the existing space has a target
+   * audience, you can remove the audience and restrict space access by omitting a
+   * value for this field mask. To update access settings for a space, the
+   * authenticating user must be a space manager and omit all other field masks in
+   * your request. You can't update this field if the space is in [import
    * mode](https://developers.google.com/workspace/chat/import-data-overview). To
    * learn more, see [Make a space discoverable to specific
    * users](https://developers.google.com/workspace/chat/space-target-audience).
    * `access_settings.audience` is not supported with `useAdminAccess`.
+   * `access_settings.access_permission_settings`: Updates the [access permission
+   * settings](https://support.google.com/chat/answer/11971020) of who can
+   * discover and join the space where `spaceType` field is `SPACE`. Principals
+   * allowed to join the space must also be allowed to discover it. To update
+   * access permission settings for a space, the authenticating user must be a
+   * space manager or assistant manager and omit all other field masks in the
+   * request. You can't update this field if the space is in [import
+   * mode](https://developers.google.com/workspace/chat/import-data-overview). To
+   * learn more, see [Make a space discoverable to specific
+   * users](https://developers.google.com/workspace/chat/space-target-audience).
+   * `access_settings.access_permission_settings` is not supported with
+   * `useAdminAccess`. The supported field masks include: -
+   * `access_settings.access_permission_settings.discoverSpaceSetting` -
+   * `access_settings.access_permission_settings.joinSpaceSetting` -
+   * `access_settings.access_permission_settings.viewSpaceMembershipSetting`
    * `permission_settings`: Supports changing the [permission
    * settings](https://support.google.com/chat/answer/13340792) of a space. When
    * updating permission settings, you can only specify `permissionSettings` field
@@ -424,7 +446,8 @@ class Spaces extends \Google\Service\Resource
    * `permission_settings.modifySpaceDetails` -
    * `permission_settings.toggleHistory` - `permission_settings.useAtMentionAll` -
    * `permission_settings.manageApps` - `permission_settings.manageWebhooks` -
-   * `permission_settings.replyMessages`
+   * `permission_settings.replyMessages` -
+   * `permission_settings.viewSpaceMembership`
    * @opt_param bool useAdminAccess Optional. When `true`, the method runs using
    * the user's Google Workspace administrator privileges. The calling user must
    * be a Google Workspace administrator with the [manage chat and spaces
@@ -479,10 +502,12 @@ class Spaces extends \Google\Service\Resource
    * `membership_count.joined_direct_human_user_count ASC` - `last_active_time
    * DESC` - `last_active_time ASC` - `create_time DESC` - `create_time ASC` When
    * `useAdminAccess` is set to `false`: - `create_time DESC` - `relevance DESC`
+   * [Developer Preview](https://developers.google.com/workspace/preview).
    * @opt_param int pageSize The maximum number of spaces to return. The service
    * may return fewer than this value. If unspecified, at most 100 spaces are
-   * returned. The maximum value is 1000. If you use a value more than 1000, it's
-   * automatically changed to 1000.
+   * returned. The maximum value is 1000 when `useAdminAccess` is set to `true`.
+   * Otherwise, the maximum value is 100. If you use a value more than the maximum
+   * value, it's automatically changed to the maximum value.
    * @opt_param string pageToken A token, received from the previous search spaces
    * call. Provide this parameter to retrieve the subsequent page. When
    * paginating, all other parameters provided should match the call that provided
@@ -492,14 +517,15 @@ class Spaces extends \Google\Service\Resource
    * following parameters when `useAdminAccess` is set to `true`: - `create_time`
    * - `customer` - `display_name` - `external_user_allowed` - `last_active_time`
    * - `space_history_state` - `space_type` When `useAdminAccess` is set to
-   * `false`: - `display_name` - `external_user_allowed` `create_time` and
-   * `last_active_time` accept a timestamp in [RFC-3339](https://www.rfc-
-   * editor.org/rfc/rfc3339) format and the supported comparison operators are:
-   * `=`, `<`, `>`, `<=`, `>=`. `customer` is required and is used to indicate
-   * which customer to fetch spaces from. `customers/my_customer` is the only
-   * supported value. `display_name` only accepts the `HAS` (`:`) operator. The
-   * text to match is first tokenized into tokens and each token is prefix-matched
-   * case-insensitively and independently as a substring anywhere in the space's
+   * `false`: - `display_name` - `external_user_allowed` - `space_type`
+   * `create_time` and `last_active_time` accept a timestamp in
+   * [RFC-3339](https://www.rfc-editor.org/rfc/rfc3339) format and the supported
+   * comparison operators are: `=`, `<`, `>`, `<=`, `>=`. `customer` is required
+   * when `useAdminAccess` is set to `true`, and is used to indicate which
+   * customer to fetch spaces from. `customers/my_customer` is the only supported
+   * value. `display_name` only accepts the `HAS` (`:`) operator. The text to
+   * match is first tokenized into tokens and each token is prefix-matched case-
+   * insensitively and independently as a substring anywhere in the space's
    * `display_name`. For example, `Fun Eve` matches `Fun event` or `The evening
    * was fun`, but not `notFun event` or `even`. When `useAdminAccess` is set to
    * `false`, `display_name` is required to retrieve meaningful results.
@@ -530,9 +556,13 @@ class Spaces extends \Google\Service\Resource
    * create_time < "2020-01-01T00:00:00+00:00") AND (external_user_allowed =
    * "true") AND (space_history_state = "HISTORY_ON" OR space_history_state =
    * "HISTORY_OFF") ``` The following example queries are valid when
-   * `useAdminAccess` is set to `false`: ``` display_name:"Hello World"
-   * (display_name:"Hello" OR display_name:"Fun") (external_user_allowed = "true")
-   * (external_user_allowed = "true" AND display_name:"Hello") ```
+   * `useAdminAccess` is set to `false`: ``` display_name:"Hello World" AND
+   * space_type = "SPACE" (display_name:"Hello" OR display_name:"Fun") AND
+   * space_type = "SPACE" (external_user_allowed = "true" AND space_type =
+   * "SPACE") // Returns an empty response. (external_user_allowed = "true" AND
+   * display_name:"Hello" AND space_type = "SPACE") ``` The maximum query length
+   * is 1,000 characters. Invalid queries are rejected by the server with an
+   * `INVALID_ARGUMENT` error.
    * @opt_param bool useAdminAccess When `true`, the method runs using the user's
    * Google Workspace administrator privileges. The calling user must be a Google
    * Workspace administrator with the [manage chat and spaces conversations

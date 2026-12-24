@@ -89,7 +89,7 @@ class GooglePrivacyDlpV2FileStoreDataProfile extends \Google\Collection
   public $fileStoreIsEmpty;
   /**
    * The location of the file store. * Cloud Storage:
-   * https://cloud.google.com/storage/docs/locations#available-locations *
+   * https://docs.cloud.google.com/storage/docs/locations#available-locations *
    * Amazon S3:
    * https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints
    *
@@ -98,7 +98,7 @@ class GooglePrivacyDlpV2FileStoreDataProfile extends \Google\Collection
   public $fileStoreLocation;
   /**
    * The file store path. * Cloud Storage: `gs://{bucket}` * Amazon S3:
-   * `s3://{bucket}` * Vertex AI dataset:
+   * `s3://{bucket}` * Managed dataset in Gemini:
    * `projects/{project_number}/locations/{location}/datasets/{dataset_id}`
    *
    * @var string
@@ -334,7 +334,7 @@ class GooglePrivacyDlpV2FileStoreDataProfile extends \Google\Collection
   }
   /**
    * The location of the file store. * Cloud Storage:
-   * https://cloud.google.com/storage/docs/locations#available-locations *
+   * https://docs.cloud.google.com/storage/docs/locations#available-locations *
    * Amazon S3:
    * https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints
    *
@@ -353,7 +353,7 @@ class GooglePrivacyDlpV2FileStoreDataProfile extends \Google\Collection
   }
   /**
    * The file store path. * Cloud Storage: `gs://{bucket}` * Amazon S3:
-   * `s3://{bucket}` * Vertex AI dataset:
+   * `s3://{bucket}` * Managed dataset in Gemini:
    * `projects/{project_number}/locations/{location}/datasets/{dataset_id}`
    *
    * @param string $fileStorePath

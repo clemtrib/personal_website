@@ -34,11 +34,16 @@ use Google\Client;
  */
 class Assuredworkloads extends \Google\Service
 {
+  /** See, edit, configure, and delete your Google Cloud Assured Workloads data and see the email address for your Google Account. */
+  const ASSUREDWORKLOADS =
+      "https://www.googleapis.com/auth/assuredworkloads";
+  /** See your Google Cloud Assured Workloads data and the email address of your Google Account. */
+  const ASSUREDWORKLOADS_READONLY =
+      "https://www.googleapis.com/auth/assuredworkloads.readonly";
   /** See, edit, configure, and delete your Google Cloud data and see the email address for your Google Account.. */
   const CLOUD_PLATFORM =
       "https://www.googleapis.com/auth/cloud-platform";
 
-  public $assuredworkloads;
   public $organizations_locations_operations;
   public $organizations_locations_workloads;
   public $organizations_locations_workloads_updates;
@@ -62,24 +67,6 @@ class Assuredworkloads extends \Google\Service
     $this->version = 'v1';
     $this->serviceName = 'assuredworkloads';
 
-    $this->assuredworkloads = new Assuredworkloads\Resource\Assuredworkloads(
-        $this,
-        $this->serviceName,
-        'assuredworkloads',
-        [
-          'methods' => [
-            'archiveResourceEvents' => [
-              'path' => 'v1/assuredworkloads:archiveResourceEvents',
-              'httpMethod' => 'POST',
-              'parameters' => [],
-            ],'revertArchivedResourceEvents' => [
-              'path' => 'v1/assuredworkloads:revertArchivedResourceEvents',
-              'httpMethod' => 'POST',
-              'parameters' => [],
-            ],
-          ]
-        ]
-    );
     $this->organizations_locations_operations = new Assuredworkloads\Resource\OrganizationsLocationsOperations(
         $this,
         $this->serviceName,
@@ -331,16 +318,6 @@ class Assuredworkloads extends \Google\Service
                   'required' => true,
                 ],
               ],
-            ],'batchAcknowledgeViolations' => [
-              'path' => 'v1/{+parent}/violations:batchAcknowledgeViolations',
-              'httpMethod' => 'POST',
-              'parameters' => [
-                'parent' => [
-                  'location' => 'path',
-                  'type' => 'string',
-                  'required' => true,
-                ],
-              ],
             ],'get' => [
               'path' => 'v1/{+name}',
               'httpMethod' => 'GET',
@@ -349,6 +326,10 @@ class Assuredworkloads extends \Google\Service
                   'location' => 'path',
                   'type' => 'string',
                   'required' => true,
+                ],
+                'view' => [
+                  'location' => 'query',
+                  'type' => 'string',
                 ],
               ],
             ],'list' => [
@@ -372,11 +353,19 @@ class Assuredworkloads extends \Google\Service
                   'location' => 'query',
                   'type' => 'string',
                 ],
+                'orderBy' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
                 'pageSize' => [
                   'location' => 'query',
                   'type' => 'integer',
                 ],
                 'pageToken' => [
+                  'location' => 'query',
+                  'type' => 'string',
+                ],
+                'view' => [
                   'location' => 'query',
                   'type' => 'string',
                 ],

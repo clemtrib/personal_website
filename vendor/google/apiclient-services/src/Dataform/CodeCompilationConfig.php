@@ -61,6 +61,16 @@ class CodeCompilationConfig extends \Google\Model
    */
   public $defaultSchema;
   /**
+   * Output only. Whether OpenLineage events are emitted for actions in this
+   * workflow. Reflects the `lineage.enabled` setting from
+   * `workflow_settings.yaml`.
+   *
+   * @var bool
+   */
+  public $lineageEnabled;
+  protected $pipelineConfigType = PipelineConfig::class;
+  protected $pipelineConfigDataType = '';
+  /**
    * Optional. The suffix that should be appended to all schema (BigQuery
    * dataset ID) names.
    *
@@ -195,6 +205,41 @@ class CodeCompilationConfig extends \Google\Model
   public function getDefaultSchema()
   {
     return $this->defaultSchema;
+  }
+  /**
+   * Output only. Whether OpenLineage events are emitted for actions in this
+   * workflow. Reflects the `lineage.enabled` setting from
+   * `workflow_settings.yaml`.
+   *
+   * @param bool $lineageEnabled
+   */
+  public function setLineageEnabled($lineageEnabled)
+  {
+    $this->lineageEnabled = $lineageEnabled;
+  }
+  /**
+   * @return bool
+   */
+  public function getLineageEnabled()
+  {
+    return $this->lineageEnabled;
+  }
+  /**
+   * Optional. The pipeline options which defines the pipeline type and path
+   * within the Git repository.
+   *
+   * @param PipelineConfig $pipelineConfig
+   */
+  public function setPipelineConfig(PipelineConfig $pipelineConfig)
+  {
+    $this->pipelineConfig = $pipelineConfig;
+  }
+  /**
+   * @return PipelineConfig
+   */
+  public function getPipelineConfig()
+  {
+    return $this->pipelineConfig;
   }
   /**
    * Optional. The suffix that should be appended to all schema (BigQuery

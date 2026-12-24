@@ -68,6 +68,10 @@ class Repository extends \Google\Model
    */
   public const FORMAT_RUBY = 'RUBY';
   /**
+   * Conda package format.
+   */
+  public const FORMAT_CONDA = 'CONDA';
+  /**
    * Unspecified mode.
    */
   public const MODE_MODE_UNSPECIFIED = 'MODE_UNSPECIFIED';
@@ -147,6 +151,15 @@ class Repository extends \Google\Model
   public $labels;
   protected $mavenConfigType = MavenRepositoryConfig::class;
   protected $mavenConfigDataType = '';
+  /**
+   * Optional. The maximum allowed size of the repository in bytes. If set to a
+   * positive value, pushes and uploads to the repository will be rejected once
+   * the repository size reaches or exceeds this limit. If `0`, no size limit is
+   * enforced. Only supported for `STANDARD_REPOSITORY`.
+   *
+   * @var string
+   */
+  public $maxSizeBytes;
   /**
    * Optional. The mode of the repository.
    *
@@ -309,7 +322,7 @@ class Repository extends \Google\Model
    * Optional. The format of packages that are stored in the repository.
    *
    * Accepted values: FORMAT_UNSPECIFIED, DOCKER, MAVEN, NPM, APT, YUM, GOOGET,
-   * PYTHON, KFP, GO, GENERIC, RUBY
+   * PYTHON, KFP, GO, GENERIC, RUBY, CONDA
    *
    * @param self::FORMAT_* $format
    */
@@ -378,6 +391,25 @@ class Repository extends \Google\Model
   public function getMavenConfig()
   {
     return $this->mavenConfig;
+  }
+  /**
+   * Optional. The maximum allowed size of the repository in bytes. If set to a
+   * positive value, pushes and uploads to the repository will be rejected once
+   * the repository size reaches or exceeds this limit. If `0`, no size limit is
+   * enforced. Only supported for `STANDARD_REPOSITORY`.
+   *
+   * @param string $maxSizeBytes
+   */
+  public function setMaxSizeBytes($maxSizeBytes)
+  {
+    $this->maxSizeBytes = $maxSizeBytes;
+  }
+  /**
+   * @return string
+   */
+  public function getMaxSizeBytes()
+  {
+    return $this->maxSizeBytes;
   }
   /**
    * Optional. The mode of the repository.

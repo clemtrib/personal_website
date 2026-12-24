@@ -19,6 +19,9 @@ namespace Google\Service\YouTube;
 
 class VideoRating extends \Google\Model
 {
+  /**
+   * The entity has not been rated.
+   */
   public const RATING_none = 'none';
   /**
    * The entity is liked.
@@ -29,7 +32,8 @@ class VideoRating extends \Google\Model
    */
   public const RATING_dislike = 'dislike';
   /**
-   * Rating of a video.
+   * The rating that the authorized user gave to the video. A value of `none`
+   * indicates the user hasn't rated the video or removed a previous rating.
    *
    * @var string
    */
@@ -42,7 +46,8 @@ class VideoRating extends \Google\Model
   public $videoId;
 
   /**
-   * Rating of a video.
+   * The rating that the authorized user gave to the video. A value of `none`
+   * indicates the user hasn't rated the video or removed a previous rating.
    *
    * Accepted values: none, like, dislike
    *

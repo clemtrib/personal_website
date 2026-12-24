@@ -32,7 +32,9 @@ class GoogleCloudDiscoveryengineV1DynamicTool extends \Google\Model
    */
   public $displayName;
   /**
-   * Optional. Whether the tool is enabled.
+   * Optional. Whether the tool is enabled. Because this is a proto3 `bool`,
+   * omitting it defaults to `false` (disabled), so callers declaring tools must
+   * pass `enabled: true` explicitly for the tool to be active.
    *
    * @var bool
    */
@@ -43,6 +45,13 @@ class GoogleCloudDiscoveryengineV1DynamicTool extends \Google\Model
    * @var string
    */
   public $name;
+  /**
+   * Optional. Indicates whether the tool is read-only and does not perform
+   * write operations.
+   *
+   * @var bool
+   */
+  public $readonly;
 
   /**
    * Optional. The description of the tool.
@@ -77,7 +86,9 @@ class GoogleCloudDiscoveryengineV1DynamicTool extends \Google\Model
     return $this->displayName;
   }
   /**
-   * Optional. Whether the tool is enabled.
+   * Optional. Whether the tool is enabled. Because this is a proto3 `bool`,
+   * omitting it defaults to `false` (disabled), so callers declaring tools must
+   * pass `enabled: true` explicitly for the tool to be active.
    *
    * @param bool $enabled
    */
@@ -107,6 +118,23 @@ class GoogleCloudDiscoveryengineV1DynamicTool extends \Google\Model
   public function getName()
   {
     return $this->name;
+  }
+  /**
+   * Optional. Indicates whether the tool is read-only and does not perform
+   * write operations.
+   *
+   * @param bool $readonly
+   */
+  public function setReadonly($readonly)
+  {
+    $this->readonly = $readonly;
+  }
+  /**
+   * @return bool
+   */
+  public function getReadonly()
+  {
+    return $this->readonly;
   }
 }
 

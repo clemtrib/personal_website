@@ -72,9 +72,9 @@ class GoogleCloudDataplexV1DataScanJob extends \Google\Model
    */
   public const TYPE_DATA_DOCUMENTATION = 'DATA_DOCUMENTATION';
   /**
-   * Unstructured data profile scan.
+   * Data quality rollup scan.
    */
-  public const TYPE_UNSTRUCTURED_DATA_PROFILE = 'UNSTRUCTURED_DATA_PROFILE';
+  public const TYPE_DATA_QUALITY_ROLLUP = 'DATA_QUALITY_ROLLUP';
   /**
    * Output only. The time when the DataScanJob was created.
    *
@@ -95,6 +95,10 @@ class GoogleCloudDataplexV1DataScanJob extends \Google\Model
   protected $dataProfileSpecDataType = '';
   protected $dataQualityResultType = GoogleCloudDataplexV1DataQualityResult::class;
   protected $dataQualityResultDataType = '';
+  protected $dataQualityRollupResultType = GoogleCloudDataplexV1DataQualityRollupResult::class;
+  protected $dataQualityRollupResultDataType = '';
+  protected $dataQualityRollupSpecType = GoogleCloudDataplexV1DataQualityRollupSpec::class;
+  protected $dataQualityRollupSpecDataType = '';
   protected $dataQualitySpecType = GoogleCloudDataplexV1DataQualitySpec::class;
   protected $dataQualitySpecDataType = '';
   /**
@@ -148,10 +152,6 @@ class GoogleCloudDataplexV1DataScanJob extends \Google\Model
    * @var string
    */
   public $uid;
-  protected $unstructuredDataProfileResultType = GoogleCloudDataplexV1UnstructuredDataProfileResult::class;
-  protected $unstructuredDataProfileResultDataType = '';
-  protected $unstructuredDataProfileSpecType = GoogleCloudDataplexV1UnstructuredDataProfileSpec::class;
-  protected $unstructuredDataProfileSpecDataType = '';
 
   /**
    * Output only. The time when the DataScanJob was created.
@@ -282,6 +282,38 @@ class GoogleCloudDataplexV1DataScanJob extends \Google\Model
     return $this->dataQualityResult;
   }
   /**
+   * Output only. The result of a data quality rollup scan.
+   *
+   * @param GoogleCloudDataplexV1DataQualityRollupResult $dataQualityRollupResult
+   */
+  public function setDataQualityRollupResult(GoogleCloudDataplexV1DataQualityRollupResult $dataQualityRollupResult)
+  {
+    $this->dataQualityRollupResult = $dataQualityRollupResult;
+  }
+  /**
+   * @return GoogleCloudDataplexV1DataQualityRollupResult
+   */
+  public function getDataQualityRollupResult()
+  {
+    return $this->dataQualityRollupResult;
+  }
+  /**
+   * Output only. Settings for a data quality rollup scan.
+   *
+   * @param GoogleCloudDataplexV1DataQualityRollupSpec $dataQualityRollupSpec
+   */
+  public function setDataQualityRollupSpec(GoogleCloudDataplexV1DataQualityRollupSpec $dataQualityRollupSpec)
+  {
+    $this->dataQualityRollupSpec = $dataQualityRollupSpec;
+  }
+  /**
+   * @return GoogleCloudDataplexV1DataQualityRollupSpec
+   */
+  public function getDataQualityRollupSpec()
+  {
+    return $this->dataQualityRollupSpec;
+  }
+  /**
    * Output only. Settings for a data quality scan.
    *
    * @param GoogleCloudDataplexV1DataQualitySpec $dataQualitySpec
@@ -403,7 +435,7 @@ class GoogleCloudDataplexV1DataScanJob extends \Google\Model
    * Output only. The type of the parent DataScan.
    *
    * Accepted values: DATA_SCAN_TYPE_UNSPECIFIED, DATA_QUALITY, DATA_PROFILE,
-   * DATA_DISCOVERY, DATA_DOCUMENTATION, UNSTRUCTURED_DATA_PROFILE
+   * DATA_DISCOVERY, DATA_DOCUMENTATION, DATA_QUALITY_ROLLUP
    *
    * @param self::TYPE_* $type
    */
@@ -433,38 +465,6 @@ class GoogleCloudDataplexV1DataScanJob extends \Google\Model
   public function getUid()
   {
     return $this->uid;
-  }
-  /**
-   * Output only. The result of an unstructured data profile scan.
-   *
-   * @param GoogleCloudDataplexV1UnstructuredDataProfileResult $unstructuredDataProfileResult
-   */
-  public function setUnstructuredDataProfileResult(GoogleCloudDataplexV1UnstructuredDataProfileResult $unstructuredDataProfileResult)
-  {
-    $this->unstructuredDataProfileResult = $unstructuredDataProfileResult;
-  }
-  /**
-   * @return GoogleCloudDataplexV1UnstructuredDataProfileResult
-   */
-  public function getUnstructuredDataProfileResult()
-  {
-    return $this->unstructuredDataProfileResult;
-  }
-  /**
-   * Output only. Settings for an unstructured data profile scan.
-   *
-   * @param GoogleCloudDataplexV1UnstructuredDataProfileSpec $unstructuredDataProfileSpec
-   */
-  public function setUnstructuredDataProfileSpec(GoogleCloudDataplexV1UnstructuredDataProfileSpec $unstructuredDataProfileSpec)
-  {
-    $this->unstructuredDataProfileSpec = $unstructuredDataProfileSpec;
-  }
-  /**
-   * @return GoogleCloudDataplexV1UnstructuredDataProfileSpec
-   */
-  public function getUnstructuredDataProfileSpec()
-  {
-    return $this->unstructuredDataProfileSpec;
   }
 }
 

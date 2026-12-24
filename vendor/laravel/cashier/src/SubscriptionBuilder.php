@@ -16,8 +16,8 @@ use Laravel\Cashier\Concerns\HandlesTaxes;
 use Laravel\Cashier\Concerns\InteractsWithPaymentBehavior;
 use Laravel\Cashier\Concerns\InteractsWithStripe;
 use Laravel\Cashier\Concerns\Prorates;
-use Laravel\Cashier\Exceptions\InvalidCoupon;
 use Stripe\Subscription as StripeSubscription;
+use Stripe\Util\ApiVersion as StripeApiVersion;
 
 class SubscriptionBuilder
 {
@@ -120,7 +120,7 @@ class SubscriptionBuilder
             $options['quantity'] = $quantity;
         }
 
-        if ($taxRates = $this->getPriceTaxRatesForPayload($price)) {
+        if (isset($options['price']) && $taxRates = $this->getPriceTaxRatesForPayload($options['price'])) {
             $options['tax_rates'] = $taxRates;
         }
 
@@ -396,6 +396,9 @@ class SubscriptionBuilder
             'line_items' => Collection::make($this->items)->values()->all(),
             'mode' => 'subscription',
             'subscription_data' => array_filter([
+                'billing_mode' => ! Arr::has($sessionOptions, 'subscription_data.billing_mode')
+                    ? $this->getBillingModeForPayload()
+                    : null,
                 'default_tax_rates' => $this->getTaxRatesForPayload(),
                 'trial_end' => $trialEnd?->getTimestamp(),
                 'billing_cycle_anchor' => $billingCycleAnchor,
@@ -439,6 +442,7 @@ class SubscriptionBuilder
         $payload = array_filter([
             'automatic_tax' => $this->automaticTaxPayload(),
             'billing_cycle_anchor' => $this->billingCycleAnchor,
+            'billing_mode' => $this->getBillingModeForPayload(),
             'billing_thresholds' => $this->billingThresholds,
             'expand' => ['latest_invoice.confirmation_secret'],
             'metadata' => $this->metadata,
@@ -454,9 +458,6 @@ class SubscriptionBuilder
             $discounts = [];
 
             if ($this->couponId) {
-                // Validate the coupon before applying...
-                $this->validateCouponForSubscriptionApplication($this->couponId);
-
                 $discounts[] = ['coupon' => $this->couponId];
             }
 
@@ -509,10 +510,10 @@ class SubscriptionBuilder
     /**
      * Get the price tax rates for the Stripe payload.
      *
-     * @param  string|array  $price
+     * @param  string  $price
      * @return array|null
      */
-    protected function getPriceTaxRatesForPayload(string|array $price): ?array
+    protected function getPriceTaxRatesForPayload(string $price): ?array
     {
         if ($taxRates = $this->owner->priceTaxRates()) {
             return $taxRates[$price] ?? null;
@@ -522,26 +523,14 @@ class SubscriptionBuilder
     }
 
     /**
-     * Validate that a coupon can be applied to a subscription.
-     *
-     * @param  string  $couponId
-     * @return void
-     *
-     * @throws \Laravel\Cashier\Exceptions\InvalidCoupon
-     * @throws \Stripe\Exception\ApiErrorException
+     * Get the billing mode for the Stripe payload.
      */
-    protected function validateCouponForSubscriptionApplication(string $couponId): void
+    protected function getBillingModeForPayload(): ?array
     {
-        /** @var \Stripe\Service\CouponService $couponsService */
-        $couponsService = $this->owner::stripe()->coupons;
-
-        $stripeCoupon = $couponsService->retrieve($couponId);
-
-        $coupon = new Coupon($stripeCoupon);
-
-        if ($coupon->isForeverAmountOff()) {
-            throw InvalidCoupon::cannotApplyForeverAmountOffToSubscription($couponId);
-        }
+        return match (StripeApiVersion::CURRENT_MAJOR) {
+            'basil' => null,
+            default => ['type' => 'classic'],
+        };
     }
 
     /**

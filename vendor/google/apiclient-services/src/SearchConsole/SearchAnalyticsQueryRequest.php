@@ -39,6 +39,18 @@ class SearchAnalyticsQueryRequest extends \Google\Collection
    * Include hourly data, full and partial. Required when grouping by HOUR.
    */
   public const DATA_STATE_HOURLY_ALL = 'HOURLY_ALL';
+  /**
+   * Default value, should not be used.
+   */
+  public const SCOPE_SCOPE_UNSPECIFIED = 'SCOPE_UNSPECIFIED';
+  /**
+   * Overall performance, including generative AI.
+   */
+  public const SCOPE_OVERALL = 'OVERALL';
+  /**
+   * Performance in generative AI features only.
+   */
+  public const SCOPE_GENERATIVE_AI = 'GENERATIVE_AI';
   public const SEARCH_TYPE_WEB = 'WEB';
   public const SEARCH_TYPE_IMAGE = 'IMAGE';
   public const SEARCH_TYPE_VIDEO = 'VIDEO';
@@ -54,6 +66,10 @@ class SearchAnalyticsQueryRequest extends \Google\Collection
    * Google News (news.google.com or mobile app).
    */
   public const SEARCH_TYPE_GOOGLE_NEWS = 'GOOGLE_NEWS';
+  /**
+   * Web multimodal search.
+   */
+  public const SEARCH_TYPE_WEB_MULTIMODAL = 'WEB_MULTIMODAL';
   public const TYPE_WEB = 'WEB';
   public const TYPE_IMAGE = 'IMAGE';
   public const TYPE_VIDEO = 'VIDEO';
@@ -69,6 +85,10 @@ class SearchAnalyticsQueryRequest extends \Google\Collection
    * Google News (news.google.com or mobile app).
    */
   public const TYPE_GOOGLE_NEWS = 'GOOGLE_NEWS';
+  /**
+   * Web multimodal search.
+   */
+  public const TYPE_WEB_MULTIMODAL = 'WEB_MULTIMODAL';
   protected $collection_key = 'dimensions';
   /**
    * [Optional; Default is \"auto\"] How data is aggregated. If aggregated by
@@ -119,6 +139,14 @@ class SearchAnalyticsQueryRequest extends \Google\Collection
    * @var int
    */
   public $rowLimit;
+  /**
+   * Optional. [Optional] The performance scope within the requested `type`:
+   * overall performance (default), or performance in generative AI features
+   * only.
+   *
+   * @var string
+   */
+  public $scope;
   /**
    * [Optional; Default is \"web\"] The search type to filter for.
    *
@@ -269,9 +297,30 @@ class SearchAnalyticsQueryRequest extends \Google\Collection
     return $this->rowLimit;
   }
   /**
+   * Optional. [Optional] The performance scope within the requested `type`:
+   * overall performance (default), or performance in generative AI features
+   * only.
+   *
+   * Accepted values: SCOPE_UNSPECIFIED, OVERALL, GENERATIVE_AI
+   *
+   * @param self::SCOPE_* $scope
+   */
+  public function setScope($scope)
+  {
+    $this->scope = $scope;
+  }
+  /**
+   * @return self::SCOPE_*
+   */
+  public function getScope()
+  {
+    return $this->scope;
+  }
+  /**
    * [Optional; Default is \"web\"] The search type to filter for.
    *
-   * Accepted values: WEB, IMAGE, VIDEO, NEWS, DISCOVER, GOOGLE_NEWS
+   * Accepted values: WEB, IMAGE, VIDEO, NEWS, DISCOVER, GOOGLE_NEWS,
+   * WEB_MULTIMODAL
    *
    * @param self::SEARCH_TYPE_* $searchType
    */
@@ -325,7 +374,8 @@ class SearchAnalyticsQueryRequest extends \Google\Collection
    * Optional. [Optional; Default is \"web\"] Type of report: search type, or
    * either Discover or Gnews.
    *
-   * Accepted values: WEB, IMAGE, VIDEO, NEWS, DISCOVER, GOOGLE_NEWS
+   * Accepted values: WEB, IMAGE, VIDEO, NEWS, DISCOVER, GOOGLE_NEWS,
+   * WEB_MULTIMODAL
    *
    * @param self::TYPE_* $type
    */

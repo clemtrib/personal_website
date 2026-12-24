@@ -17,11 +17,12 @@ use League\CommonMark\Extension\CommonMark\Node\Block\FencedCode;
 use League\CommonMark\Parser\Block\AbstractBlockContinueParser;
 use League\CommonMark\Parser\Block\BlockContinue;
 use League\CommonMark\Parser\Block\BlockContinueParserInterface;
+use League\CommonMark\Parser\Block\BlockContinueParserWithFastPathInterface;
 use League\CommonMark\Parser\Cursor;
 use League\CommonMark\Util\ArrayCollection;
 use League\CommonMark\Util\RegexHelper;
 
-final class FencedCodeParser extends AbstractBlockContinueParser
+final class FencedCodeParser extends AbstractBlockContinueParser implements BlockContinueParserWithFastPathInterface
 {
     /** @psalm-readonly */
     private FencedCode $block;
@@ -40,6 +41,23 @@ final class FencedCodeParser extends AbstractBlockContinueParser
         return $this->block;
     }
 
+    public function tryContinueWithoutCursor(string $line): bool
+    {
+        // An indented fence strips up to its offset from each line, which needs the cursor's column tracking
+        if ($this->block->getOffset() !== 0) {
+            return false;
+        }
+
+        // Only lines containing the fence character could close the block
+        if (\strpos($line, $this->block->getChar()) !== false) {
+            return false;
+        }
+
+        $this->addLine($line);
+
+        return true;
+    }
+
     public function tryContinue(Cursor $cursor, BlockContinueParserInterface $activeBlockParser): ?BlockContinue
     {
         // Check for closing code fence
@@ -51,10 +69,11 @@ final class FencedCodeParser extends AbstractBlockContinueParser
             }
         }
 
-        // Skip optional spaces of fence offset
-        // Optimization: don't attempt to match if we're at a non-space position
-        if ($cursor->getNextNonSpacePosition() > $cursor->getPosition()) {
-            $cursor->match('/^ {0,' . $this->block->getOffset() . '}/');
+        // Skip optional spaces of fence offset, counting columns instead of characters
+        // so that tabs are only partially consumed when needed
+        $fenceOffset = $this->block->getOffset();
+        while ($fenceOffset > 0 && $cursor->advanceBySpaceOrTab()) {
+            $fenceOffset--;
         }
 
         return BlockContinue::at($cursor);

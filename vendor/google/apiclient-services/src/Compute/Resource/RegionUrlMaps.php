@@ -33,6 +33,8 @@ use Google\Service\Compute\UrlMapsValidateResponse;
  */
 class RegionUrlMaps extends \Google\Service\Resource
 {
+  protected $apiVersion = '2026-11-01';
+
   /**
    * Deletes the specified UrlMap resource. (regionUrlMaps.delete)
    *
@@ -41,8 +43,7 @@ class RegionUrlMaps extends \Google\Service\Resource
    * @param string $urlMap Name of the UrlMap resource to delete.
    * @param array $optParams Optional parameters.
    *
-   * @opt_param string requestId begin_interface: MixerMutationRequestBuilder
-   * Request ID to support idempotency.
+   * @opt_param string requestId Request ID to support idempotency.
    * @return Operation
    * @throws \Google\Service\Exception
    */
@@ -77,8 +78,7 @@ class RegionUrlMaps extends \Google\Service\Resource
    * @param UrlMap $postBody
    * @param array $optParams Optional parameters.
    *
-   * @opt_param string requestId begin_interface: MixerMutationRequestBuilder
-   * Request ID to support idempotency.
+   * @opt_param string requestId Request ID to support idempotency.
    * @return Operation
    * @throws \Google\Service\Exception
    */
@@ -140,6 +140,9 @@ class RegionUrlMaps extends \Google\Service\Resource
    * you would use `name ne .*instance`.
    *
    * You cannot combine constraints on multiple fields using regular expressions.
+   *
+   * Note: For non-aggregated `list` requests, `filter` and `orderBy` cannot be
+   * combined in the same request.
    * @opt_param string maxResults The maximum number of results per page that
    * should be returned. If the number of available results is larger than
    * `maxResults`, Compute Engine returns a `nextPageToken` that can be used to
@@ -154,17 +157,17 @@ class RegionUrlMaps extends \Google\Service\Resource
    * first). Use this to sort resources like operations so that the newest
    * operation is returned first.
    *
-   * Currently, only sorting by `name` or `creationTimestamp desc` is supported.
+   * Currently, only sorting by `name` (or `name asc`) and `creationTimestamp
+   * desc` is supported. Sorting by `name desc` or `creationTimestamp` (which
+   * defaults to ascending order) is not supported.
+   *
+   * For `aggregatedList` requests, `orderBy` sorts resources within each
+   * individual location (`zones`, `regions`, or `global`) rather than across all
+   * locations. For non-aggregated `list` requests, `orderBy` cannot be combined
+   * with `filter` in the same request.
    * @opt_param string pageToken Specifies a page token to use. Set `pageToken` to
    * the `nextPageToken` returned by a previous list request to get the next page
    * of results.
-   * @opt_param bool returnPartialSuccess Opt-in for partial success behavior
-   * which provides partial results in case of failure. The default value is
-   * false.
-   *
-   * For example, when partial success behavior is enabled, aggregatedList for a
-   * single zone scope either returns all resources in the zone or no resources,
-   * with an error code.
    * @return UrlMapList
    * @throws \Google\Service\Exception
    */
@@ -185,8 +188,7 @@ class RegionUrlMaps extends \Google\Service\Resource
    * @param UrlMap $postBody
    * @param array $optParams Optional parameters.
    *
-   * @opt_param string requestId begin_interface: MixerMutationRequestBuilder
-   * Request ID to support idempotency.
+   * @opt_param string requestId Request ID to support idempotency.
    * @return Operation
    * @throws \Google\Service\Exception
    */
@@ -206,8 +208,7 @@ class RegionUrlMaps extends \Google\Service\Resource
    * @param UrlMap $postBody
    * @param array $optParams Optional parameters.
    *
-   * @opt_param string requestId begin_interface: MixerMutationRequestBuilder
-   * Request ID to support idempotency.
+   * @opt_param string requestId Request ID to support idempotency.
    * @return Operation
    * @throws \Google\Service\Exception
    */

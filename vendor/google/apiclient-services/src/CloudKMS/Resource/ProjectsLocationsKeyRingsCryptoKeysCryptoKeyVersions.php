@@ -25,7 +25,9 @@ use Google\Service\CloudKMS\CryptoKeyVersion;
 use Google\Service\CloudKMS\DecapsulateRequest;
 use Google\Service\CloudKMS\DecapsulateResponse;
 use Google\Service\CloudKMS\DestroyCryptoKeyVersionRequest;
+use Google\Service\CloudKMS\ExportTrustedKeyWrappedCryptoKeyVersionResponse;
 use Google\Service\CloudKMS\ImportCryptoKeyVersionRequest;
+use Google\Service\CloudKMS\ImportTrustedKeyWrappedCryptoKeyVersionRequest;
 use Google\Service\CloudKMS\ListCryptoKeyVersionsResponse;
 use Google\Service\CloudKMS\MacSignRequest;
 use Google\Service\CloudKMS\MacSignResponse;
@@ -87,7 +89,17 @@ class ProjectsLocationsKeyRingsCryptoKeysCryptoKeyVersions extends \Google\Servi
   }
   /**
    * Create a new CryptoKeyVersion in a CryptoKey. The server will assign the next
-   * sequential id. If unset, state will be set to ENABLED.
+   * sequential id. If unset, state will be set to ENABLED. # IAM Permissions
+   * Authorization requires the following IAM permission on the specified resource
+   * `parent`: - `cloudkms.cryptoKeyVersions.create` Some key configurations
+   * require the following additional permissions: - `cloudkms.ekmConnections.use`
+   * on the `EkmConnection` specified in ekm_connection_backend_override when set
+   * - `cloudkms.cryptoKeyVersions.manageRawPKCS1Keys` on `parent` when the parent
+   * key's algorithm is `RSA_SIGN_RAW_PKCS1_2048`, `RSA_SIGN_RAW_PKCS1_3072`, or
+   * `RSA_SIGN_RAW_PKCS1_4096` - `cloudkms.cryptoKeyVersions.manageRawAesCbcKeys`
+   * on `parent` when the parent key's algorithm is `AES_128_CBC` or `AES_256_CBC`
+   * - `cloudkms.cryptoKeyVersions.manageRawAesCtrKeys` on `parent` when the
+   * parent key's algorithm is `AES_128_CTR` or `AES_256_CTR`
    * (cryptoKeyVersions.create)
    *
    * @param string $parent Required. The name of the CryptoKey associated with the
@@ -163,6 +175,31 @@ class ProjectsLocationsKeyRingsCryptoKeysCryptoKeyVersions extends \Google\Servi
     return $this->call('destroy', [$params], CryptoKeyVersion::class);
   }
   /**
+   * Exports a CryptoKeyVersion with a trusted key. The CryptoKeyVersion must have
+   * trusted_wrapping_enabled set to true. The CryptoKeyVersion of the
+   * [wrapping_key] must have the AES_WRAPPING purpose. The [wrapping_key] must
+   * have the AES_256_KWP algorithm. # IAM Permissions Authorization requires the
+   * following IAM permissions: - `cloudkms.cryptoKeyVersions.get` on `name` -
+   * `cloudkms.cryptoKeyVersions.trustedImportExport` on `wrapping_key`
+   * (cryptoKeyVersions.exportTrustedKeyWrappedCryptoKeyVersion)
+   *
+   * @param string $name Required. The name of the CryptoKeyVersion to export. The
+   * CryptoKeyVersion must have trusted_wrapping_enabled set to true.
+   * @param array $optParams Optional parameters.
+   *
+   * @opt_param string wrappingKey Required. The name of the CryptoKeyVersion to
+   * use as a wrapping key. The CryptoKeyVersion must have hsm_trusted set to
+   * true.
+   * @return ExportTrustedKeyWrappedCryptoKeyVersionResponse
+   * @throws \Google\Service\Exception
+   */
+  public function exportTrustedKeyWrappedCryptoKeyVersion($name, $optParams = [])
+  {
+    $params = ['name' => $name];
+    $params = array_merge($params, $optParams);
+    return $this->call('exportTrustedKeyWrappedCryptoKeyVersion', [$params], ExportTrustedKeyWrappedCryptoKeyVersionResponse::class);
+  }
+  /**
    * Returns metadata for a given CryptoKeyVersion. (cryptoKeyVersions.get)
    *
    * @param string $name Required. The name of the CryptoKeyVersion to get.
@@ -204,7 +241,18 @@ class ProjectsLocationsKeyRingsCryptoKeysCryptoKeyVersions extends \Google\Servi
    * specify a CryptoKey. If a CryptoKeyVersion is additionally specified in the
    * request, key material will be reimported into that version. Otherwise, a new
    * version will be created, and will be assigned the next sequential id within
-   * the CryptoKey. (cryptoKeyVersions.import)
+   * the CryptoKey. # IAM Permissions Authorization requires the following IAM
+   * permissions: - `cloudkms.cryptoKeyVersions.create` on `parent` when creating
+   * a new CryptoKeyVersion (when `crypto_key_version` is not specified), or
+   * `cloudkms.cryptoKeyVersions.update` on `crypto_key_version` when reimporting
+   * into an existing version - `cloudkms.importJobs.useToImport` on `import_job`
+   * Some key configurations require the following additional permissions: -
+   * `cloudkms.cryptoKeyVersions.manageRawPKCS1Keys` on `parent` when `algorithm`
+   * is `RSA_SIGN_RAW_PKCS1_2048`, `RSA_SIGN_RAW_PKCS1_3072`, or
+   * `RSA_SIGN_RAW_PKCS1_4096` - `cloudkms.cryptoKeyVersions.manageRawAesCbcKeys`
+   * on `parent` when `algorithm` is `AES_128_CBC` or `AES_256_CBC` -
+   * `cloudkms.cryptoKeyVersions.manageRawAesCtrKeys` on `parent` when `algorithm`
+   * is `AES_128_CTR` or `AES_256_CTR` (cryptoKeyVersions.import)
    *
    * @param string $parent Required. The name of the CryptoKey to be imported
    * into. The create permission is only required on this key when creating a new
@@ -219,6 +267,33 @@ class ProjectsLocationsKeyRingsCryptoKeysCryptoKeyVersions extends \Google\Servi
     $params = ['parent' => $parent, 'postBody' => $postBody];
     $params = array_merge($params, $optParams);
     return $this->call('import', [$params], CryptoKeyVersion::class);
+  }
+  /**
+   * Import wrapped key material into a CryptoKeyVersion with a trusted key. All
+   * requests must specify a CryptoKey. If a CryptoKeyVersion is additionally
+   * specified in the request, key material will be reimported into that version.
+   * Otherwise, a new version will be created, and will be assigned the next
+   * sequential id within the CryptoKey. The CryptoKeyVersion will have
+   * trusted_wrapping_enabled set to true. # IAM Permissions Authorization
+   * requires the following IAM permissions: - `cloudkms.cryptoKeyVersions.create`
+   * on `parent` when creating a new CryptoKeyVersion (when `crypto_key_version`
+   * is not specified), or `cloudkms.cryptoKeyVersions.update` on
+   * `crypto_key_version` when reimporting into an existing version -
+   * `cloudkms.cryptoKeyVersions.trustedImportExport` on `importing_key`
+   * (cryptoKeyVersions.importTrustedKeyWrappedCryptoKeyVersion)
+   *
+   * @param string $parent Required. The name of the CryptoKey to be imported
+   * into.
+   * @param ImportTrustedKeyWrappedCryptoKeyVersionRequest $postBody
+   * @param array $optParams Optional parameters.
+   * @return CryptoKeyVersion
+   * @throws \Google\Service\Exception
+   */
+  public function importTrustedKeyWrappedCryptoKeyVersion($parent, ImportTrustedKeyWrappedCryptoKeyVersionRequest $postBody, $optParams = [])
+  {
+    $params = ['parent' => $parent, 'postBody' => $postBody];
+    $params = array_merge($params, $optParams);
+    return $this->call('importTrustedKeyWrappedCryptoKeyVersion', [$params], CryptoKeyVersion::class);
   }
   /**
    * Lists CryptoKeyVersions.
@@ -291,10 +366,16 @@ class ProjectsLocationsKeyRingsCryptoKeysCryptoKeyVersions extends \Google\Servi
   /**
    * Update a CryptoKeyVersion's metadata. state may be changed between ENABLED
    * and DISABLED using this method. See DestroyCryptoKeyVersion and
-   * RestoreCryptoKeyVersion to move between other states.
-   * (cryptoKeyVersions.patch)
+   * RestoreCryptoKeyVersion to move between other states. # IAM Permissions
+   * Authorization requires the following IAM permission on the specified resource
+   * `crypto_key_version.name`: - `cloudkms.cryptoKeyVersions.update` In addition,
+   * when changing the `EkmConnection` associated with an `EXTERNAL_VPC` key
+   * version (for example, when updating ekm_connection_backend_override or
+   * changing protection_level from `EXTERNAL` to `EXTERNAL_VPC`), authorization
+   * requires the following IAM permission on the target `EkmConnection`: -
+   * `cloudkms.ekmConnections.use` (cryptoKeyVersions.patch)
    *
-   * @param string $name Output only. The resource name for this CryptoKeyVersion
+   * @param string $name Identifier. The resource name for this CryptoKeyVersion
    * in the format `projects/locations/keyRings/cryptoKeys/cryptoKeyVersions`.
    * @param CryptoKeyVersion $postBody
    * @param array $optParams Optional parameters.

@@ -21,20 +21,22 @@ class SqlServerUserDetails extends \Google\Collection
 {
   protected $collection_key = 'serverRoles';
   /**
-   * If the user has been disabled
+   * Indicates if the user has been disabled.
    *
    * @var bool
    */
   public $disabled;
+  protected $passwordPolicyType = SqlServerUserPasswordPolicy::class;
+  protected $passwordPolicyDataType = '';
   /**
-   * The server roles for this user
+   * Indicates the server roles for this user.
    *
    * @var string[]
    */
   public $serverRoles;
 
   /**
-   * If the user has been disabled
+   * Indicates if the user has been disabled.
    *
    * @param bool $disabled
    */
@@ -50,7 +52,25 @@ class SqlServerUserDetails extends \Google\Collection
     return $this->disabled;
   }
   /**
-   * The server roles for this user
+   * Optional. Lists the password policy boolean flags for this user. This
+   * includes flags to enable or disable password policy and password expiration
+   * rules configured on the Cloud SQL for SQL Server instance.
+   *
+   * @param SqlServerUserPasswordPolicy $passwordPolicy
+   */
+  public function setPasswordPolicy(SqlServerUserPasswordPolicy $passwordPolicy)
+  {
+    $this->passwordPolicy = $passwordPolicy;
+  }
+  /**
+   * @return SqlServerUserPasswordPolicy
+   */
+  public function getPasswordPolicy()
+  {
+    return $this->passwordPolicy;
+  }
+  /**
+   * Indicates the server roles for this user.
    *
    * @param string[] $serverRoles
    */

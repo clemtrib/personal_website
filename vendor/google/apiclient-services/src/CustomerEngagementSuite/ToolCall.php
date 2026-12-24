@@ -20,6 +20,13 @@ namespace Google\Service\CustomerEngagementSuite;
 class ToolCall extends \Google\Model
 {
   /**
+   * Output only. Human-readable name of the agent that issued this call, e.g.
+   * "Contract Architect". Empty when the root agent issued it.
+   *
+   * @var string
+   */
+  public $agentName;
+  /**
    * Optional. The input parameters and values for the tool in JSON object
    * format.
    *
@@ -40,6 +47,24 @@ class ToolCall extends \Google\Model
    */
   public $id;
   /**
+   * Output only. The id of the tool call that caused this one, when it was
+   * issued by a sub-agent working on behalf of a parent call. Empty for top-
+   * level calls. Lets a client group a sub-agent's work under the call that
+   * started it instead of rendering every step as a sibling.
+   *
+   * @var string
+   */
+  public $parentToolCallId;
+  /**
+   * Output only. The app this call targets, derived by the assistant from the
+   * call's resource arguments: an app resource name, `PROJECT` for location-
+   * scoped tools, or empty for session-local tools. Set only in project-scoped
+   * assistant sessions.
+   *
+   * @var string
+   */
+  public $targetApp;
+  /**
    * Optional. The name of the tool to execute. Format:
    * `projects/{project}/locations/{location}/apps/{app}/tools/{tool}`
    *
@@ -49,6 +74,23 @@ class ToolCall extends \Google\Model
   protected $toolsetToolType = ToolsetTool::class;
   protected $toolsetToolDataType = '';
 
+  /**
+   * Output only. Human-readable name of the agent that issued this call, e.g.
+   * "Contract Architect". Empty when the root agent issued it.
+   *
+   * @param string $agentName
+   */
+  public function setAgentName($agentName)
+  {
+    $this->agentName = $agentName;
+  }
+  /**
+   * @return string
+   */
+  public function getAgentName()
+  {
+    return $this->agentName;
+  }
   /**
    * Optional. The input parameters and values for the tool in JSON object
    * format.
@@ -98,6 +140,44 @@ class ToolCall extends \Google\Model
   public function getId()
   {
     return $this->id;
+  }
+  /**
+   * Output only. The id of the tool call that caused this one, when it was
+   * issued by a sub-agent working on behalf of a parent call. Empty for top-
+   * level calls. Lets a client group a sub-agent's work under the call that
+   * started it instead of rendering every step as a sibling.
+   *
+   * @param string $parentToolCallId
+   */
+  public function setParentToolCallId($parentToolCallId)
+  {
+    $this->parentToolCallId = $parentToolCallId;
+  }
+  /**
+   * @return string
+   */
+  public function getParentToolCallId()
+  {
+    return $this->parentToolCallId;
+  }
+  /**
+   * Output only. The app this call targets, derived by the assistant from the
+   * call's resource arguments: an app resource name, `PROJECT` for location-
+   * scoped tools, or empty for session-local tools. Set only in project-scoped
+   * assistant sessions.
+   *
+   * @param string $targetApp
+   */
+  public function setTargetApp($targetApp)
+  {
+    $this->targetApp = $targetApp;
+  }
+  /**
+   * @return string
+   */
+  public function getTargetApp()
+  {
+    return $this->targetApp;
   }
   /**
    * Optional. The name of the tool to execute. Format:

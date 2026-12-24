@@ -64,6 +64,16 @@ class GooglePrivacyDlpV2TableDataProfile extends \Google\Collection
    */
   public const STATE_DONE = 'DONE';
   protected $collection_key = 'tags';
+  /**
+   * The name of the cluster containing the table, if the resource profiled is
+   * contained within a cluster. For example, if an AlloyDB table was profiled,
+   * the value of this field is the name of the [AlloyDB
+   * cluster](https://docs.cloud.google.com/alloydb/docs/overview#clusters) that
+   * contains the table.
+   *
+   * @var string
+   */
+  public $cluster;
   protected $configSnapshotType = GooglePrivacyDlpV2DataProfileConfigSnapshot::class;
   protected $configSnapshotDataType = '';
   /**
@@ -77,6 +87,20 @@ class GooglePrivacyDlpV2TableDataProfile extends \Google\Collection
   protected $dataSourceTypeType = GooglePrivacyDlpV2DataSourceType::class;
   protected $dataSourceTypeDataType = '';
   /**
+   * For resources that have multiple storage locations, these are those
+   * regions. This will always include the processing location.
+   *
+   * @var string[]
+   */
+  public $dataStorageLocations;
+  /**
+   * The name of the database containing the table, if the resource profiled is
+   * contained within a database.
+   *
+   * @var string
+   */
+  public $databaseId;
+  /**
    * If the resource is BigQuery, the dataset ID.
    *
    * @var string
@@ -84,7 +108,8 @@ class GooglePrivacyDlpV2TableDataProfile extends \Google\Collection
   public $datasetId;
   /**
    * If supported, the location where the dataset's data is stored. See
-   * https://cloud.google.com/bigquery/docs/locations for supported locations.
+   * https://docs.cloud.google.com/bigquery/docs/locations for supported
+   * locations.
    *
    * @var string
    */
@@ -182,6 +207,13 @@ class GooglePrivacyDlpV2TableDataProfile extends \Google\Collection
    * @var string
    */
   public $scannedColumnCount;
+  /**
+   * The name of the schema containing the table, if the resource profiled is
+   * contained within a schema, as, for example, with Cloud SQL.
+   *
+   * @var string
+   */
+  public $schemaId;
   protected $sensitivityScoreType = GooglePrivacyDlpV2SensitivityScore::class;
   protected $sensitivityScoreDataType = '';
   /**
@@ -206,6 +238,26 @@ class GooglePrivacyDlpV2TableDataProfile extends \Google\Collection
   protected $tagsType = GooglePrivacyDlpV2Tag::class;
   protected $tagsDataType = 'array';
 
+  /**
+   * The name of the cluster containing the table, if the resource profiled is
+   * contained within a cluster. For example, if an AlloyDB table was profiled,
+   * the value of this field is the name of the [AlloyDB
+   * cluster](https://docs.cloud.google.com/alloydb/docs/overview#clusters) that
+   * contains the table.
+   *
+   * @param string $cluster
+   */
+  public function setCluster($cluster)
+  {
+    $this->cluster = $cluster;
+  }
+  /**
+   * @return string
+   */
+  public function getCluster()
+  {
+    return $this->cluster;
+  }
   /**
    * The snapshot of the configurations used to generate the profile.
    *
@@ -271,6 +323,40 @@ class GooglePrivacyDlpV2TableDataProfile extends \Google\Collection
     return $this->dataSourceType;
   }
   /**
+   * For resources that have multiple storage locations, these are those
+   * regions. This will always include the processing location.
+   *
+   * @param string[] $dataStorageLocations
+   */
+  public function setDataStorageLocations($dataStorageLocations)
+  {
+    $this->dataStorageLocations = $dataStorageLocations;
+  }
+  /**
+   * @return string[]
+   */
+  public function getDataStorageLocations()
+  {
+    return $this->dataStorageLocations;
+  }
+  /**
+   * The name of the database containing the table, if the resource profiled is
+   * contained within a database.
+   *
+   * @param string $databaseId
+   */
+  public function setDatabaseId($databaseId)
+  {
+    $this->databaseId = $databaseId;
+  }
+  /**
+   * @return string
+   */
+  public function getDatabaseId()
+  {
+    return $this->databaseId;
+  }
+  /**
    * If the resource is BigQuery, the dataset ID.
    *
    * @param string $datasetId
@@ -288,7 +374,8 @@ class GooglePrivacyDlpV2TableDataProfile extends \Google\Collection
   }
   /**
    * If supported, the location where the dataset's data is stored. See
-   * https://cloud.google.com/bigquery/docs/locations for supported locations.
+   * https://docs.cloud.google.com/bigquery/docs/locations for supported
+   * locations.
    *
    * @param string $datasetLocation
    */
@@ -619,6 +706,23 @@ class GooglePrivacyDlpV2TableDataProfile extends \Google\Collection
     return $this->scannedColumnCount;
   }
   /**
+   * The name of the schema containing the table, if the resource profiled is
+   * contained within a schema, as, for example, with Cloud SQL.
+   *
+   * @param string $schemaId
+   */
+  public function setSchemaId($schemaId)
+  {
+    $this->schemaId = $schemaId;
+  }
+  /**
+   * @return string
+   */
+  public function getSchemaId()
+  {
+    return $this->schemaId;
+  }
+  /**
    * The sensitivity score of this table.
    *
    * @param GooglePrivacyDlpV2SensitivityScore $sensitivityScore
@@ -687,8 +791,9 @@ class GooglePrivacyDlpV2TableDataProfile extends \Google\Collection
   }
   /**
    * The tags attached to the table, including any tags attached during
-   * profiling. Because tags are attached to Cloud SQL instances rather than
-   * Cloud SQL tables, this field is empty for Cloud SQL table profiles.
+   * profiling. Because tags are attached to Cloud SQL instances and AlloyDB
+   * clusters rather than individual tables, this field is empty for Cloud SQL
+   * and AlloyDB table profiles.
    *
    * @param GooglePrivacyDlpV2Tag[] $tags
    */
