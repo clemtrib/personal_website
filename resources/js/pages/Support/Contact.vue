@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RecaptchaNotice from '@/components/RecaptchaNotice.vue';
 import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -83,6 +84,7 @@ async function submit() {
                 </div>
                 <InputError :message="form.errors.recaptcha" />
                 <Button type="submit" class="w-full" :disabled="form.processing">{{ $t('Envoyer le message') }}</Button>
+                <RecaptchaNotice class="text-center" />
             </form>
         </div>
 

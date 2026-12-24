@@ -6,6 +6,7 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
 import AlertBanner from './components/AlertBanner.vue';
+import CookieNotice from './components/CookieNotice.vue';
 /*import { ZiggyVue } from '../../vendor/tightenco/ziggy';*/
 import { ZiggyVue } from 'ziggy-js';
 
@@ -38,7 +39,7 @@ createInertiaApp({
     title: (title) => `${title} - ${appName}`,
     resolve: (name) => resolvePageComponent(`./pages/${name}.vue`, import.meta.glob<DefineComponent>('./pages/**/*.vue')),
     setup({ el, App, props, plugin }) {
-        const app = createApp({ render: () => [h(App, props), h(AlertBanner)] })
+        const app = createApp({ render: () => [h(App, props), h(AlertBanner), h(CookieNotice)] })
             .use(plugin)
             .use(ZiggyVue)
             .use(Toast, {
@@ -57,13 +58,10 @@ createInertiaApp({
             dsn: import.meta.env.VITE_SENTRY_DSN as string,
             environment: import.meta.env.MODE,
             enabled: !!import.meta.env.VITE_SENTRY_DSN,
-            integrations: [
-                Sentry.browserTracingIntegration(),
-                Sentry.replayIntegration(),
-            ],
+            // Pas de rejeu de session (enregistrement de l'écran) : seulement les erreurs et un échantillon de performance
+            integrations: [Sentry.browserTracingIntegration()],
             tracesSampleRate: 0.2,
-            replaysSessionSampleRate: 0,
-            replaysOnErrorSampleRate: 1.0,
+            sendDefaultPii: false,
         });
 
         app.mount(el);

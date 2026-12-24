@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RecaptchaNotice from '@/components/RecaptchaNotice.vue';
 import InputError from '@/components/InputError.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
@@ -48,6 +49,7 @@ const submit = async () => {
                         {{ $t('Envoyer le lien de réinitialisation') }}
                     </Button>
                 </div>
+                <RecaptchaNotice class="text-center" />
             </form>
 
             <div class="space-x-1 text-center text-sm text-muted-foreground">

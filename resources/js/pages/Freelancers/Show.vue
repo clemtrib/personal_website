@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RecaptchaNotice from '@/components/RecaptchaNotice.vue';
 import ServicesSection from '@/components/front/ServicesSection.vue';
 import PortfolioLayout from '@/components/portfolio/PortfolioLayout.vue';
 import ProfileHero from '@/components/portfolio/ProfileHero.vue';
@@ -6,7 +7,7 @@ import ProfileNav from '@/components/portfolio/ProfileNav.vue';
 import ProfileTextSection from '@/components/portfolio/ProfileTextSection.vue';
 import { useRecaptcha } from '@/composables/useRecaptcha';
 import { type ServiceOffer } from '@/lib/serviceOffers';
-import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import { Head, Link, useForm } from '@inertiajs/vue3';
 import { X } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
 
@@ -51,7 +52,6 @@ function offerContactUrl(offer: ServiceOffer): string | null {
     return props.freelancer.public_website || null;
 }
 
-const page = usePage();
 const saasName = import.meta.env.VITE_SAAS_NAME || 'clemtrib';
 
 // --- Signalement ---
@@ -188,6 +188,7 @@ async function submitReport() {
                             {{ reportForm.processing ? $t('Envoi…') : $t('Envoyer le signalement') }}
                         </button>
                     </div>
+                    <RecaptchaNotice class="mt-3 text-right" />
                 </form>
             </div>
         </div>

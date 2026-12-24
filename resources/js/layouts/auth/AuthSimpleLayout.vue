@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import CookieConsent from '@/components/CookieConsent.vue';
 import { Link } from '@inertiajs/vue3';
 
 defineProps<{
@@ -31,5 +30,4 @@ const saasName = import.meta.env.VITE_SAAS_NAME || 'clemtrib';
             </div>
         </div>
     </div>
-    <CookieConsent />
 </template>

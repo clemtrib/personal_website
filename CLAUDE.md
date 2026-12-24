@@ -74,6 +74,7 @@ Protégé par le middleware `EnsureSubscribed` — redirige vers la page de tari
 - Numéro de facture propre à chaque utilisateur (`bills.number`, unique par `user_id`), attribué sous verrou par `Bill::reserveNumber` (préfixe `users.invoice_prefix`, compteur `users.invoice_next_number`) ; afficher `$bill->displayNumber()`, jamais l'`id`.
 - Export complet du compte (`App\Services\AccountExporter`, ZIP) ; suppression douce (`User::closeAccount`, identifiants effacés), pièces conservées `User::RETENTION_YEARS` ans puis purgées par `accounts:purge-deleted` (planifiée).
 - Double authentification TOTP native (`App\Support\Totp`, `TwoFactorChallengeController`, `Settings\TwoFactorController`) ; obligatoire pour l'administration (`EnsureAdmin`).
+- Cookies : uniquement nécessaires, donc simple avis d'information (`components/CookieNotice.vue`, monté dans `app.ts`), sans consentement ; Sentry sans rejeu de session ; mention reCAPTCHA sous les formulaires protégés (`RecaptchaNotice.vue`). Tout ajout d'outil de mesure d'audience ou de traceur exige un vrai consentement désactivé par défaut (Loi 25).
 
 ## Multi-tenancy
 

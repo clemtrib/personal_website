@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RecaptchaNotice from '@/components/RecaptchaNotice.vue';
 import InputError from '@/components/InputError.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
@@ -108,6 +109,7 @@ const submit = async () => {
                 <TextLink :href="route('register')" :tabindex="5">{{ $t('S\'inscrire') }}</TextLink>
             </div>
 
+            <RecaptchaNotice class="text-center" />
         </form>
     </AuthBase>
 </template>

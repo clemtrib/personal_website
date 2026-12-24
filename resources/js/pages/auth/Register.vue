@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RecaptchaNotice from '@/components/RecaptchaNotice.vue';
 import InputError from '@/components/InputError.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
@@ -169,6 +170,7 @@ const saasName = import.meta.env.VITE_SAAS_NAME || 'clemtrib';
                         {{ $t('et notre') }}
                         <TextLink href="/politique-confidentialite" class="underline underline-offset-2">{{ $t('politique de confidentialité') }}</TextLink>.
                     </p>
+                    <RecaptchaNotice class="text-center" />
                 </form>
             </div>
         </div>
