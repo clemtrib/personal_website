@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import PageHeader from '@/components/layout/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import MessagesList from '../components/MessagesList.vue';
 import Toast from '../components/Toast.vue';
-import { computed } from 'vue';
 
 import { trans as t } from '@/composables/useTrans';
 const breadcrumbs: BreadcrumbItem[] = [
@@ -15,7 +16,7 @@ const breadcrumbs: BreadcrumbItem[] = [
     {
         title: t('Messages'),
         href: '/dashboard/messages/list',
-    }
+    },
 ];
 
 // Récupération des props envoyées par Inertia
@@ -28,10 +29,9 @@ const messages = computed(() => page.props.messages);
     <Head :title="$t('Messages')" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
-            <div class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 dark:border-sidebar-border md:min-h-min">
-                <MessagesList :messages="messages" />
-            </div>
+        <div class="flex flex-col gap-4 p-4">
+            <PageHeader :title="$t('Messages')" :description="$t('Messages reçus par le formulaire de contact.')" />
+            <MessagesList :messages="messages" />
         </div>
     </AppLayout>
 </template>

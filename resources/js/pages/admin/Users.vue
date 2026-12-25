@@ -1,14 +1,12 @@
 <script setup lang="ts">
+import PageHeader from '@/components/layout/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/vue3';
 import { CheckCircle, XCircle } from 'lucide-vue-next';
 
 import { trans as t } from '@/composables/useTrans';
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: t('Admin'), href: '/admin/users' },
-    { title: t('Utilisateurs') },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: t('Admin'), href: '/admin/users' }, { title: t('Utilisateurs') }];
 
 interface User {
     id: number;
@@ -30,39 +28,54 @@ defineProps<{ users: User[] }>();
     <AppLayout :breadcrumbs="breadcrumbs">
         <Head :title="$t('Utilisateurs')" />
 
-        <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
+        <div class="flex flex-col gap-4 p-4">
+            <PageHeader
+                :title="$t('Utilisateurs (:count)', { count: users.length })"
+                :description="$t('Comptes inscrits, abonnement et configuration Stripe.')"
+            />
             <div class="rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                <div class="flex items-center justify-between border-b px-6 py-4">
-                    <h1 class="text-lg font-semibold">{{ $t('Utilisateurs (:count)', { count: users.length }) }}</h1>
-                </div>
-
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm">
-                        <thead class="border-b bg-muted/40">
+                        <thead class="bg-muted/50 text-xs uppercase text-muted-foreground">
                             <tr>
-                                <th class="px-4 py-3 text-left font-medium text-muted-foreground">{{ $t('Nom') }}</th>
-                                <th class="px-4 py-3 text-left font-medium text-muted-foreground">Email</th>
-                                <th class="px-4 py-3 text-center font-medium text-muted-foreground">{{ $t('Admin') }}</th>
-                                <th class="px-4 py-3 text-center font-medium text-muted-foreground">{{ $t('Statut') }}</th>
-                                <th class="px-4 py-3 text-center font-medium text-muted-foreground">{{ $t('Onboarding') }}</th>
-                                <th class="px-4 py-3 text-center font-medium text-muted-foreground">{{ $t('Stripe paiement') }}</th>
-                                <th class="px-4 py-3 text-left font-medium text-muted-foreground">{{ $t('Inscrit le') }}</th>
+                                <th class="px-4 py-3 text-left">{{ $t('Nom') }}</th>
+                                <th class="px-4 py-3 text-left">Email</th>
+                                <th class="px-4 py-3 text-center">{{ $t('Admin') }}</th>
+                                <th class="px-4 py-3 text-center">{{ $t('Statut') }}</th>
+                                <th class="px-4 py-3 text-center">{{ $t('Onboarding') }}</th>
+                                <th class="px-4 py-3 text-center">{{ $t('Stripe paiement') }}</th>
+                                <th class="px-4 py-3 text-left">{{ $t('Inscrit le') }}</th>
                                 <th class="px-4 py-3"></th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y">
-                            <tr v-for="user in users" :key="user.id" class="hover:bg-muted/20">
+                        <tbody class="divide-y border-t">
+                            <tr v-for="user in users" :key="user.id">
                                 <td class="px-4 py-3 font-medium">{{ user.name }}</td>
                                 <td class="px-4 py-3 text-muted-foreground">{{ user.email }}</td>
                                 <td class="px-4 py-3 text-center">
-                                    <span v-if="user.is_admin" class="rounded-full bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-700 dark:bg-purple-900/30 dark:text-purple-300">{{ $t('Admin') }}</span>
+                                    <span
+                                        v-if="user.is_admin"
+                                        class="rounded-full bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-700 dark:bg-purple-900/30 dark:text-purple-300"
+                                        >{{ $t('Admin') }}</span
+                                    >
                                 </td>
                                 <td class="px-4 py-3 text-center">
-                                    <span v-if="user.subscribed" class="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700 dark:bg-green-900/30 dark:text-green-300">{{ $t('Abonné') }}</span>
-                                    <span v-else-if="user.on_trial" class="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-900/30 dark:text-blue-300">
-                                        {{ $t('Essai jusqu\'au :trial_ends_at', { trial_ends_at: user.trial_ends_at }) }}
+                                    <span
+                                        v-if="user.subscribed"
+                                        class="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700 dark:bg-green-900/30 dark:text-green-300"
+                                        >{{ $t('Abonné') }}</span
+                                    >
+                                    <span
+                                        v-else-if="user.on_trial"
+                                        class="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-900/30 dark:text-blue-300"
+                                    >
+                                        {{ $t("Essai jusqu'au :trial_ends_at", { trial_ends_at: user.trial_ends_at }) }}
                                     </span>
-                                    <span v-else class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-400">{{ $t('Inactif') }}</span>
+                                    <span
+                                        v-else
+                                        class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-400"
+                                        >{{ $t('Inactif') }}</span
+                                    >
                                 </td>
                                 <td class="px-4 py-3 text-center">
                                     <CheckCircle v-if="user.onboarding_completed_at" class="mx-auto h-4 w-4 text-green-500" />

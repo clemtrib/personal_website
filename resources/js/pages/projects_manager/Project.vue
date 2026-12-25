@@ -1,13 +1,14 @@
 <script setup lang="ts">
+import PageHeader from '@/components/layout/PageHeader.vue';
 import Toast from '@/components/Toast.vue';
+import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { Head, usePage } from '@inertiajs/vue3';
-import { Activity, Clock, DollarSign, TrendingUp } from 'lucide-vue-next';
+import { Head, Link, usePage } from '@inertiajs/vue3';
+import { Activity, Clock, DollarSign, Pencil, TrendingUp } from 'lucide-vue-next';
 import { onMounted } from 'vue';
 
-import { trans as t } from '@/composables/useTrans';
-import { currentHtmlLang } from '@/composables/useTrans';
+import { currentHtmlLang, trans as t } from '@/composables/useTrans';
 // Récupération des données via Inertia props
 const page = usePage();
 
@@ -66,56 +67,66 @@ const formatCurrency = (amount?: number): string => amount?.toLocaleString(curre
     <Head :title="$t('Statistiques du projet')" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <template #header>
-            <h2 class="text-xl font-semibold leading-tight text-gray-800">{{ $t('Statistiques du projet :name', { name: project.name }) }}</h2>
-        </template>
+        <div class="flex flex-col gap-4 p-4">
+            <PageHeader :title="project.name" :description="$t('Statistiques du projet')">
+                <Button variant="outline" as-child>
+                    <Link :href="route('project.show', project.id)"><Pencil class="h-4 w-4" /> {{ $t('Modifier') }}</Link>
+                </Button>
+            </PageHeader>
 
-        <div class="flex flex-col gap-6 p-4">
-            <!-- Bloc stats principales -->
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-                <div class="flex flex-col items-center rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
-                    <Activity class="mb-2 h-6 w-6 text-green-500" />
-                    <span class="text-sm text-gray-500 dark:text-gray-400">{{ $t('Nombre de tâches') }}</span>
-                    <span class="mt-1 text-2xl font-bold">{{ stats.total_tasks }}</span>
+            <h2 class="text-sm font-semibold">{{ $t('Tâches') }}</h2>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
+                    <p class="flex items-center gap-2 text-sm text-muted-foreground">
+                        <Activity class="h-4 w-4 text-green-500" /> {{ $t('Nombre de tâches') }}
+                    </p>
+                    <p class="mt-1 text-2xl font-bold">{{ stats.total_tasks }}</p>
                 </div>
-                <div class="flex flex-col items-center rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
-                    <TrendingUp class="mb-2 h-6 w-6 text-blue-500" />
-                    <span class="text-sm text-gray-500 dark:text-gray-400">{{ $t('Tâches terminées') }}</span>
-                    <span class="mt-1 text-2xl font-bold">{{ stats.completed_tasks }}</span>
+                <div class="rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
+                    <p class="flex items-center gap-2 text-sm text-muted-foreground">
+                        <TrendingUp class="h-4 w-4 text-blue-500" /> {{ $t('Tâches terminées') }}
+                    </p>
+                    <p class="mt-1 text-2xl font-bold">{{ stats.completed_tasks }}</p>
                 </div>
-                <div class="flex flex-col items-center rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
-                    <Clock class="mb-2 h-6 w-6 text-yellow-500" />
-                    <span class="text-sm text-gray-500 dark:text-gray-400">{{ $t('Tâches en attente') }}</span>
-                    <span class="mt-1 text-2xl font-bold">{{ stats.pending_tasks }}</span>
+                <div class="rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
+                    <p class="flex items-center gap-2 text-sm text-muted-foreground">
+                        <Clock class="h-4 w-4 text-yellow-500" /> {{ $t('Tâches en attente') }}
+                    </p>
+                    <p class="mt-1 text-2xl font-bold">{{ stats.pending_tasks }}</p>
                 </div>
-                <div class="flex flex-col items-center rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
-                    <Activity class="mb-2 h-6 w-6 text-indigo-500" />
-                    <span class="text-sm text-gray-500 dark:text-gray-400">{{ $t('Tâches en cours') }}</span>
-                    <span class="mt-1 text-2xl font-bold">{{ stats.in_progress_tasks }}</span>
+                <div class="rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
+                    <p class="flex items-center gap-2 text-sm text-muted-foreground">
+                        <Activity class="h-4 w-4 text-indigo-500" /> {{ $t('Tâches en cours') }}
+                    </p>
+                    <p class="mt-1 text-2xl font-bold">{{ stats.in_progress_tasks }}</p>
                 </div>
             </div>
 
-            <!-- Stats heures et montants -->
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-                <div class="flex flex-col items-center rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
-                    <Clock class="mb-2 h-6 w-6 text-indigo-500" />
-                    <span class="text-sm text-gray-500 dark:text-gray-400">{{ $t('Total d\'heures estimées') }}</span>
-                    <span class="text-xl font-bold">{{ stats.total_hours }}</span>
+            <h2 class="text-sm font-semibold">{{ $t('Heures et montants') }}</h2>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
+                    <p class="flex items-center gap-2 text-sm text-muted-foreground">
+                        <Clock class="h-4 w-4 text-indigo-500" /> {{ $t("Total d'heures estimées") }}
+                    </p>
+                    <p class="mt-1 text-2xl font-bold">{{ stats.total_hours }}</p>
                 </div>
-                <div class="flex flex-col items-center rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
-                    <DollarSign class="mb-2 h-6 w-6 text-green-600" />
-                    <span class="text-sm text-gray-500 dark:text-gray-400">{{ $t('Montant total') }}</span>
-                    <span class="text-xl font-bold">{{ formatCurrency(stats.total_amount) }}</span>
+                <div class="rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
+                    <p class="flex items-center gap-2 text-sm text-muted-foreground">
+                        <DollarSign class="h-4 w-4 text-green-600" /> {{ $t('Montant total') }}
+                    </p>
+                    <p class="mt-1 text-2xl font-bold">{{ formatCurrency(stats.total_amount) }}</p>
                 </div>
-                <div class="flex flex-col items-center rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
-                    <DollarSign class="mb-2 h-6 w-6 text-yellow-500" />
-                    <span class="text-sm text-gray-500 dark:text-gray-400">{{ $t('Montant à facturer') }}</span>
-                    <span class="text-xl font-bold">{{ formatCurrency(stats.pending_amount) }}</span>
+                <div class="rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
+                    <p class="flex items-center gap-2 text-sm text-muted-foreground">
+                        <DollarSign class="h-4 w-4 text-yellow-500" /> {{ $t('Montant à facturer') }}
+                    </p>
+                    <p class="mt-1 text-2xl font-bold">{{ formatCurrency(stats.pending_amount) }}</p>
                 </div>
-                <div class="flex flex-col items-center rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
-                    <DollarSign class="mb-2 h-6 w-6 text-green-500" />
-                    <span class="text-sm text-gray-500 dark:text-gray-400">{{ $t('Montant facturé') }}</span>
-                    <span class="text-xl font-bold">{{ formatCurrency(stats.paid_amount) }}</span>
+                <div class="rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
+                    <p class="flex items-center gap-2 text-sm text-muted-foreground">
+                        <DollarSign class="h-4 w-4 text-green-500" /> {{ $t('Montant facturé') }}
+                    </p>
+                    <p class="mt-1 text-2xl font-bold">{{ formatCurrency(stats.paid_amount) }}</p>
                 </div>
             </div>
         </div>

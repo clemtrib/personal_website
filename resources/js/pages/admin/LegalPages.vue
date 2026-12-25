@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import ActionIcon from '@/components/layout/ActionIcon.vue';
+import PageHeader from '@/components/layout/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
+import { Head } from '@inertiajs/vue3';
+import { Pencil } from 'lucide-vue-next';
 
 import { trans as t } from '@/composables/useTrans';
 defineProps<{
@@ -14,9 +17,12 @@ const breadcrumbs: BreadcrumbItem[] = [{ title: t('Pages légales'), href: '/adm
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
         <Head :title="$t('Pages légales')" />
-        <div class="p-6 space-y-4">
-            <h1 class="text-2xl font-bold">{{ $t('Pages légales') }}</h1>
-            <div class="rounded-lg border divide-y">
+        <div class="flex flex-col gap-4 p-4">
+            <PageHeader
+                :title="$t('Pages légales')"
+                :description="$t('Conditions d’utilisation, politique de confidentialité et autres pages publiques.')"
+            />
+            <div class="divide-y rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
                 <div v-for="page in pages" :key="page.id" class="flex items-center justify-between px-4 py-3">
                     <div>
                         <p class="font-medium">{{ page.title }}</p>
@@ -24,9 +30,7 @@ const breadcrumbs: BreadcrumbItem[] = [{ title: t('Pages légales'), href: '/adm
                             {{ $t('Mis à jour le :date', { date: new Date(page.updated_at).toLocaleDateString($htmlLang()) }) }}
                         </p>
                     </div>
-                    <Link :href="`/admin/legal/${page.id}/edit`" class="rounded-md border px-3 py-1.5 text-sm hover:bg-muted">
-                        {{ $t('Modifier') }}
-                    </Link>
+                    <ActionIcon :icon="Pencil" :title="$t('Modifier')" :href="`/admin/legal/${page.id}/edit`" />
                 </div>
             </div>
         </div>

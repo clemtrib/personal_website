@@ -1,19 +1,22 @@
 <script setup lang="ts">
-import AppLayout from '@/layouts/AppLayout.vue';
-import { type BreadcrumbItem } from '@/types';
-import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
-import axios from 'axios';
-import { CirclePlus, ExternalLink, Eye, EyeOff, LoaderCircle, Pencil, Eraser, Sparkles, Star, GripVertical } from 'lucide-vue-next';
-import { computed, ref, watch } from 'vue';
-import draggable from 'vuedraggable';
-import DeleteModale from '../components/DeleteModale.vue';
-import Toast from '../components/Toast.vue';
+import FormSection from '@/components/form/FormSection.vue';
 import InputError from '@/components/InputError.vue';
+import ActionIcon from '@/components/layout/ActionIcon.vue';
+import PageHeader from '@/components/layout/PageHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import AppLayout from '@/layouts/AppLayout.vue';
 import { serviceOfferIcon, type ServiceOffer } from '@/lib/serviceOffers';
+import { type BreadcrumbItem } from '@/types';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
+import axios from 'axios';
+import { CirclePlus, ExternalLink, Eye, EyeOff, GripVertical, LoaderCircle, Pencil, Sparkles, Star, Trash2 } from 'lucide-vue-next';
+import { computed, ref, watch } from 'vue';
+import draggable from 'vuedraggable';
+import DeleteModale from '../components/DeleteModale.vue';
+import Toast from '../components/Toast.vue';
 
 import { trans as t } from '@/composables/useTrans';
 const props = defineProps<{
@@ -88,25 +91,33 @@ const visibleCount = computed(() => offersList.value.filter((o) => o.is_visible)
 
     <AppLayout :breadcrumbs="breadcrumbs">
         <div class="flex flex-col gap-4 p-4">
+            <PageHeader :title="$t('Offres de service')" :description="$t('Affichées sur votre portfolio et votre profil public.')">
+                <Button v-if="public_url" variant="outline" as-child>
+                    <a :href="public_url" target="_blank" rel="noopener"><ExternalLink class="h-4 w-4" /> {{ $t('Voir la page publique') }}</a>
+                </Button>
+                <Button variant="outline" :disabled="addingSuggestions" @click="addSuggestions">
+                    <Sparkles class="h-4 w-4" /> {{ $t('Ajouter les offres suggérées') }}
+                </Button>
+                <Button as-child>
+                    <Link :href="route('service-offers.create')"><CirclePlus class="h-4 w-4" /> {{ $t('Ajouter une offre') }}</Link>
+                </Button>
+            </PageHeader>
+
             <!-- Paramètres -->
-            <div class="rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
-                <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-                    <h2 class="text-xl font-bold">{{ $t('Section « Offres de service »') }}</h2>
-                    <a v-if="public_url" :href="public_url" target="_blank" class="flex items-center gap-1 text-sm text-primary hover:underline">
-                        <ExternalLink class="h-4 w-4" /> {{ $t('Voir la page publique') }}
-                    </a>
-                    <p v-else class="text-sm text-muted-foreground">
-                        {{ $t('Vos offres s\'afficheront sur votre profil public une fois celui-ci activé (') }}<Link :href="route('freelancer.edit')" class="text-primary hover:underline">{{ $t('Paramètres › Profil freelance') }}</Link>).
-                    </p>
-                </div>
+            <FormSection :title="$t('Section « Offres de service »')">
+                <p v-if="!public_url" class="-mt-2 text-sm text-muted-foreground">
+                    {{ $t("Vos offres s'afficheront sur votre profil public une fois celui-ci activé (")
+                    }}<Link :href="route('freelancer.edit')" class="text-primary hover:underline">{{ $t('Paramètres › Profil freelance') }}</Link
+                    >).
+                </p>
 
                 <form class="grid gap-4 md:grid-cols-2" @submit.prevent="saveSettings">
-                    <div class="grid gap-2">
+                    <div class="grid content-start gap-2">
                         <Label for="services_title">{{ $t('Titre de la section') }}</Label>
                         <Input id="services_title" v-model="settingsForm.services_title" maxlength="100" :placeholder="default_title" />
                         <InputError :message="settingsForm.errors.services_title" />
                     </div>
-                    <div class="grid gap-2">
+                    <div class="grid content-start gap-2">
                         <Label for="daily_rate">{{ $t('TJM (CAD / jour)') }}</Label>
                         <Input
                             id="daily_rate"
@@ -117,13 +128,27 @@ const visibleCount = computed(() => offersList.value.filter((o) => o.is_visible)
                             :placeholder="default_daily_rate ? $t(':rate (valeur par défaut)', { rate: default_daily_rate }) : $t('Ex. 600')"
                         />
                         <p class="text-xs text-muted-foreground">
-                            {{ $t('Affiché avec vos offres') }}<span v-if="default_daily_rate"> {{ $t('et dans la section TJM du portfolio. Laissez vide pour utiliser la valeur par défaut (:default_daily_rate CAD)', { default_daily_rate: default_daily_rate }) }}</span>.
+                            {{ $t('Affiché avec vos offres')
+                            }}<span v-if="default_daily_rate">
+                                {{
+                                    $t(
+                                        'et dans la section TJM du portfolio. Laissez vide pour utiliser la valeur par défaut (:default_daily_rate CAD)',
+                                        { default_daily_rate: default_daily_rate },
+                                    )
+                                }}</span
+                            >.
                         </p>
                         <InputError :message="settingsForm.errors.daily_rate" />
                     </div>
-                    <div class="grid gap-2 md:col-span-2">
+                    <div class="grid content-start gap-2 md:col-span-2">
                         <Label for="services_intro">{{ $t('Introduction (optionnel)') }}</Label>
-                        <Textarea id="services_intro" v-model="settingsForm.services_intro" maxlength="500" rows="2" :placeholder="$t('Ex. Trois façons de travailler ensemble, selon votre besoin.')" />
+                        <Textarea
+                            id="services_intro"
+                            v-model="settingsForm.services_intro"
+                            maxlength="500"
+                            rows="2"
+                            :placeholder="$t('Ex. Trois façons de travailler ensemble, selon votre besoin.')"
+                        />
                         <InputError :message="settingsForm.errors.services_intro" />
                     </div>
                     <div class="md:col-span-2">
@@ -133,84 +158,80 @@ const visibleCount = computed(() => offersList.value.filter((o) => o.is_visible)
                         </Button>
                     </div>
                 </form>
-            </div>
-
-            <!-- Actions -->
-            <div class="flex flex-wrap items-center gap-2 rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                <Link :href="route('service-offers.create')" class="flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent">
-                    <CirclePlus /> <span>{{ $t('Ajouter une offre') }}</span>
-                </Link>
-                <button
-                    type="button"
-                    class="flex items-center gap-x-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-50"
-                    :disabled="addingSuggestions"
-                    @click="addSuggestions"
-                >
-                    <Sparkles class="h-5 w-5" /> <span>{{ $t('Ajouter les offres suggérées') }}</span>
-                </button>
-            </div>
+            </FormSection>
 
             <!-- Liste -->
-            <div class="rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
-                <div class="mb-4 flex items-baseline justify-between">
-                    <h2 class="text-2xl font-bold">{{ $t('Offres') }}</h2>
-                    <span class="text-sm text-muted-foreground">{{ $t(':visible_count publiée(s) · glissez pour réordonner', { visible_count: visibleCount }) }}</span>
+            <section class="flex flex-col gap-3">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <h2 class="text-sm font-semibold">{{ $t('Offres') }}</h2>
+                    <span class="text-sm text-muted-foreground">{{
+                        $t(':visible_count publiée(s) · glissez pour réordonner', { visible_count: visibleCount })
+                    }}</span>
                 </div>
 
-                <div v-if="!offersList.length" class="rounded-lg border border-dashed p-8 text-center text-muted-foreground">
+                <div v-if="!offersList.length" class="rounded-xl border border-dashed p-10 text-center text-muted-foreground">
                     <p class="mb-4">{{ $t('Aucune offre pour le moment.') }}</p>
                     <Button type="button" :disabled="addingSuggestions" @click="addSuggestions">
                         <Sparkles class="h-4 w-4" /> {{ $t('Commencer avec les offres suggérées') }}
                     </Button>
                 </div>
 
-                <draggable v-else v-model="offersList" item-key="id" handle=".drag-handle" class="space-y-4" ghost-class="ghost-class" @end="updateOrder">
+                <draggable
+                    v-else
+                    v-model="offersList"
+                    item-key="id"
+                    handle=".drag-handle"
+                    class="flex flex-col gap-3"
+                    ghost-class="line-ghost"
+                    @end="updateOrder"
+                >
                     <template #item="{ element: offer }">
-                        <div class="rounded-lg bg-white p-4 shadow dark:bg-gray-800" :class="{ 'opacity-60': !offer.is_visible }">
+                        <div
+                            class="rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border"
+                            :class="{ 'opacity-60': !offer.is_visible }"
+                        >
                             <div class="flex items-start gap-3">
                                 <GripVertical class="drag-handle mt-1 h-5 w-5 cursor-grab text-muted-foreground" />
                                 <component :is="serviceOfferIcon(offer.icon)" class="mt-1 h-5 w-5 text-green-500" />
                                 <div class="flex-1">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <h3 class="text-lg font-semibold">{{ offer.title }}</h3>
-                                        <span v-if="offer.is_featured" class="flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
+                                        <h3 class="font-semibold">{{ offer.title }}</h3>
+                                        <span
+                                            v-if="offer.is_featured"
+                                            class="flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800 dark:bg-amber-900/40 dark:text-amber-200"
+                                        >
                                             <Star class="h-3 w-3" /> {{ $t('En vedette') }}
                                         </span>
                                         <span
                                             class="rounded-full px-2 py-0.5 text-xs"
-                                            :class="offer.is_visible ? 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200' : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300'"
+                                            :class="
+                                                offer.is_visible
+                                                    ? 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200'
+                                                    : 'bg-muted text-muted-foreground'
+                                            "
                                         >
                                             {{ offer.is_visible ? $t('Publiée') : $t('Brouillon') }}
                                         </span>
                                     </div>
-                                    <p v-if="offer.audience" class="text-sm text-muted-foreground">{{ $t('Pour : :audience', { audience: offer.audience }) }}</p>
+                                    <p v-if="offer.audience" class="text-sm text-muted-foreground">
+                                        {{ $t('Pour : :audience', { audience: offer.audience }) }}
+                                    </p>
                                     <p class="mt-1 text-sm">{{ offer.summary }}</p>
                                 </div>
-                            </div>
-                            <div class="mt-4 flex flex-wrap gap-2">
-                                <Link :href="route('service-offers.edit', offer.id)" class="flex items-center gap-2 rounded-lg bg-blue-100 px-3 py-2 text-sm transition hover:bg-blue-200 dark:bg-blue-900/30 dark:hover:bg-blue-900/50">
-                                    <Pencil class="h-4 w-4" /> {{ $t('Modifier') }}
-                                </Link>
-                                <button
-                                    type="button"
-                                    class="flex items-center gap-2 rounded-lg bg-gray-100 px-3 py-2 text-sm transition hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600"
-                                    @click="toggleVisibility(offer)"
-                                >
-                                    <component :is="offer.is_visible ? EyeOff : Eye" class="h-4 w-4" />
-                                    {{ offer.is_visible ? $t('Masquer') : $t('Publier') }}
-                                </button>
-                                <button
-                                    type="button"
-                                    class="flex items-center gap-2 rounded-lg bg-red-100 px-3 py-2 text-sm transition hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50"
-                                    @click="openDeleteModal(offer.id)"
-                                >
-                                    <Eraser class="h-4 w-4" /> {{ $t('Supprimer') }}
-                                </button>
+                                <div class="flex shrink-0 gap-1">
+                                    <ActionIcon :icon="Pencil" :title="$t('Modifier')" :href="route('service-offers.edit', offer.id)" />
+                                    <ActionIcon
+                                        :icon="offer.is_visible ? EyeOff : Eye"
+                                        :title="offer.is_visible ? $t('Masquer') : $t('Publier')"
+                                        @click="toggleVisibility(offer)"
+                                    />
+                                    <ActionIcon :icon="Trash2" :title="$t('Supprimer')" danger @click="openDeleteModal(offer.id)" />
+                                </div>
                             </div>
                         </div>
                     </template>
                 </draggable>
-            </div>
+            </section>
         </div>
 
         <DeleteModale :show="showDeleteModal" :object-id="objectIdToDelete" @close="closeDeleteModal" action-form="service-offers.destroy" />

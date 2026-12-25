@@ -1,17 +1,22 @@
 <script setup lang="ts">
+import FormActions from '@/components/form/FormActions.vue';
+import FormSection from '@/components/form/FormSection.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
-import HeadingSmall from '@/components/HeadingSmall.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 import { trans as t } from '@/composables/useTrans';
-interface User { id: number; name: string; email: string; }
+interface User {
+    id: number;
+    name: string;
+    email: string;
+}
 
 const props = defineProps<{
     user: User;
@@ -54,14 +59,13 @@ const removeKey = () => {
     <AppLayout :breadcrumbs="breadcrumbs">
         <Head :title="`Stripe — ${user.name}`" />
 
-        <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
-            <div class="mx-auto w-full max-w-xl rounded-xl border border-sidebar-border/70 bg-card p-6 dark:border-sidebar-border">
-                <HeadingSmall
-                    :title="`Paiement Stripe — ${user.name}`"
-                    :description="user.email"
-                />
-
-                <div class="mt-6 space-y-6">
+        <div class="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
+            <div>
+                <h1 class="text-xl font-bold">{{ $t('Paiement Stripe — :name', { name: user.name }) }}</h1>
+                <p class="text-sm text-muted-foreground">{{ user.email }}</p>
+            </div>
+            <FormSection :title="$t('Clé Stripe de paiement des factures')">
+                <div class="space-y-4">
                     <!-- Statut -->
                     <div
                         v-if="has_payment_stripe_key"
@@ -95,15 +99,15 @@ const removeKey = () => {
 
                         <p v-if="showSuccess" class="text-sm font-medium text-green-600">{{ $t('Clé enregistrée.') }}</p>
 
-                        <div class="flex gap-3">
-                            <Button type="submit" :disabled="form.processing || !form.payment_stripe_secret_key">
-                                {{ $t('Enregistrer') }}
-                            </Button>
-                            <Button variant="outline" as="a" href="/admin/users">{{ $t('Retour') }}</Button>
-                        </div>
+                        <FormActions
+                            :label="$t('Enregistrer')"
+                            :processing="form.processing"
+                            :disabled="!form.payment_stripe_secret_key"
+                            cancel-href="/admin/users"
+                        />
                     </form>
                 </div>
-            </div>
+            </FormSection>
         </div>
     </AppLayout>
 </template>

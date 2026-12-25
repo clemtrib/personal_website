@@ -3,12 +3,10 @@ import { createCalendar, createViewDay, createViewMonthAgenda, createViewMonthGr
 import '@schedule-x/theme-default/dist/index.css';
 import { ScheduleXCalendar } from '@schedule-x/vue';
 
-import { Eraser } from 'lucide-vue-next';
-
 const emit = defineEmits(['open-delete-modal']);
 
 const props = defineProps<{
-  timeslots: Array<any>;
+    timeslots: Array<any>;
 }>();
 
 // Création du calendrier
@@ -47,29 +45,24 @@ const openDeleteModal = (id: number) => {
 </script>
 
 <template>
-    <div class="relative h-full w-full">
-        <div class="relative z-10 p-4">
-            <h2 class="mb-4 text-2xl font-bold">{{ $t('Rencontres') }}</h2>
-
-            <ScheduleXCalendar :calendar-app="calendarApp">
-                <template #timeGridEvent="{ calendarEvent }">
-                    <div v-if="calendarEvent.meta.deletable" :class="calendarEvent.classNames">
-                        <div @click="openDeleteModal(calendarEvent.id)">
-                            <p>{{ calendarEvent.meta.start }} - {{ calendarEvent.meta.end }}</p>
-                            <p class="font-bold">{{ calendarEvent.title }}</p>
-                            <p class="italic">{{ calendarEvent.meta.summary }}</p>
-                        </div>
+    <div class="overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
+        <ScheduleXCalendar :calendar-app="calendarApp">
+            <template #timeGridEvent="{ calendarEvent }">
+                <div v-if="calendarEvent.meta.deletable" :class="calendarEvent.classNames">
+                    <div @click="openDeleteModal(calendarEvent.id)">
+                        <p>{{ calendarEvent.meta.start }} - {{ calendarEvent.meta.end }}</p>
+                        <p class="font-bold">{{ calendarEvent.title }}</p>
+                        <p class="italic">{{ calendarEvent.meta.summary }}</p>
                     </div>
-                    <div v-else :class="calendarEvent.classNames">
-                        <a :href="calendarEvent.meta.joinUrl" :title="calendarEvent.meta.title" target="_blank">
-                            <p>{{ calendarEvent.meta.start }} - {{ calendarEvent.meta.end }}</p>
-                            <p class="font-bold">{{ calendarEvent.title }}</p>
-                        </a>
-                    </div>
-                </template>
-            </ScheduleXCalendar>
-
-        </div>
+                </div>
+                <div v-else :class="calendarEvent.classNames">
+                    <a :href="calendarEvent.meta.joinUrl" :title="calendarEvent.meta.title" target="_blank">
+                        <p>{{ calendarEvent.meta.start }} - {{ calendarEvent.meta.end }}</p>
+                        <p class="font-bold">{{ calendarEvent.title }}</p>
+                    </a>
+                </div>
+            </template>
+        </ScheduleXCalendar>
     </div>
 </template>
 

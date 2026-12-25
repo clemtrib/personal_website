@@ -1,78 +1,54 @@
 <script setup lang="ts">
-import { Pencil, Eraser } from 'lucide-vue-next';
-import { Link } from '@inertiajs/vue3';
-import draggable from 'vuedraggable';
+import ActionIcon from '@/components/layout/ActionIcon.vue';
+import EmptyState from '@/components/layout/EmptyState.vue';
 import axios from 'axios';
+import { BadgeCheck, GripVertical, Pencil, Trash2 } from 'lucide-vue-next';
 import { ref } from 'vue';
+import draggable from 'vuedraggable';
 
-const props = defineProps < {
-    skills: Array < {
-        id: number;
-        label: string;
-        order: number;
-    } > ;
-} > ();
-
+const props = defineProps<{
+    skills: Array<{ id: number; label: string; order: number }>;
+}>();
 const emit = defineEmits(['open-delete-modal']);
-const skillList = ref([...props.skills]);
+const items = ref([...props.skills]);
 
-const openDeleteModal = (id: number) => {
-    emit('open-delete-modal', id);
-};
-
+// Ordre d'affichage sur la page publique : enregistré après chaque déplacement
 const updateOrder = async () => {
     try {
-        const payload = skillList.value.map((skill, index) => ({
-            id: skill.id,
-            order: index + 1,
-        }));
-
+        const payload = items.value.map((item, index) => ({ id: item.id, order: index + 1 }));
         await axios.post(route('skills.reorder'), { skills: payload });
     } catch (error) {
-        console.error('Erreur lors de la mise à jour de l\'ordre des compétences', error);
+        console.error("Erreur lors de la mise à jour de l'ordre", error);
     }
 };
 </script>
 
 <template>
-    <div class="relative w-full h-full">
-        <div class="relative z-10 p-4">
-            <h2 class="text-2xl font-bold mb-4">{{ $t('Compétences') }}</h2>
-            <ul class="list-none">
-            <draggable v-model="skillList" item-key="id" @end="updateOrder" class="space-y-4" ghost-class="ghost-class">
-                <template #item="{ element: skill }">
-              <li class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow">
-                <h3 class="font-semibold">{{ skill.label }}</h3>
-                <div class="flex gap-2 mt-4">
-                  <Link
-                    :href="route('skills.edit', skill.id)"
-                    class="flex items-center gap-2 px-3 py-2 text-sm bg-blue-100 dark:bg-blue-900/30 hover:bg-blue-200 dark:hover:bg-blue-900/50 rounded-lg transition"
-                  >
-                    <Pencil class="h-4 w-4" /> {{ $t('Modifier') }}
-                  </Link>
-                  <button
-                    @click="openDeleteModal(skill.id)"
-                    class="flex items-center gap-2 px-3 py-2 text-sm bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:hover:bg-red-900/50 rounded-lg transition"
-                  >
-                    <Eraser class="h-4 w-4" /> {{ $t('Supprimer') }}
-                  </button>
+    <EmptyState v-if="!items.length" :icon="BadgeCheck" :text="$t('Aucune compétence pour l\'instant.')" />
+    <draggable
+        v-else
+        v-model="items"
+        item-key="id"
+        handle=".line-handle"
+        ghost-class="line-ghost"
+        :animation="150"
+        class="flex flex-col gap-2"
+        @end="updateOrder"
+    >
+        <template #item="{ element: item }">
+            <div class="flex items-center gap-3 rounded-xl border border-sidebar-border/70 px-3 py-2 dark:border-sidebar-border">
+                <GripVertical
+                    class="line-handle h-4 w-4 shrink-0 cursor-grab text-muted-foreground hover:text-foreground"
+                    :aria-label="$t('Déplacer')"
+                />
+                <p class="min-w-0 flex-1 truncate text-sm">
+                    <span class="font-medium">{{ item.label }}</span>
+                </p>
+                <div class="flex shrink-0 gap-1">
+                    <ActionIcon :icon="Pencil" :title="$t('Modifier')" :href="route('skills.edit', item.id)" />
+                    <ActionIcon :icon="Trash2" :title="$t('Supprimer')" danger @click="emit('open-delete-modal', item.id)" />
                 </div>
-              </li>
-            </template>
-      </draggable>
-      </ul>
-    </div>
-  </div>
+            </div>
+        </template>
+    </draggable>
 </template>
-
-<style scoped>
-
-.ghost-class {
-    background-color: #f3f4f6;
-}
-
-.dark .ghost-class {
-    background-color: #374151;
-}
-
-</style>

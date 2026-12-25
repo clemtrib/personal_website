@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import api from '@/api';
+import PageHeader from '@/components/layout/PageHeader.vue';
+import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { Head, usePage } from '@inertiajs/vue3';
-import EducationList from '../components/EducationList.vue';
-import DeleteModale from '../components/DeleteModale.vue';
-import Toast from '../components/Toast.vue';
-import { onMounted, ref, computed } from 'vue';
-import axios from 'axios';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { CirclePlus } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
+import DeleteModale from '../components/DeleteModale.vue';
+import EducationList from '../components/EducationList.vue';
+import Toast from '../components/Toast.vue';
 
 import { trans as t } from '@/composables/useTrans';
 const breadcrumbs: BreadcrumbItem[] = [
@@ -27,19 +27,18 @@ const showDeleteModal = ref(false);
 const objectIdToDelete = ref<number | null>(null);
 
 const openDeleteModal = (id: number) => {
-  objectIdToDelete.value = id;
-  showDeleteModal.value = true;
+    objectIdToDelete.value = id;
+    showDeleteModal.value = true;
 };
 
 const closeDeleteModal = () => {
-  showDeleteModal.value = false;
-  objectIdToDelete.value = null;
+    showDeleteModal.value = false;
+    objectIdToDelete.value = null;
 };
 
 // Récupération des props envoyées par Inertia
 const page = usePage();
 const educations = computed(() => page.props.educations);
-
 </script>
 
 <template>
@@ -47,29 +46,16 @@ const educations = computed(() => page.props.educations);
     <Head :title="$t('Diplômes')" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex h-auto min-h-[50px] flex-col gap-4 rounded-xl p-4">
-            <div class="relative h-full rounded-xl border border-sidebar-border/70 dark:border-sidebar-border overflow-hidden">
-                <a :href="route('education.create')" class="flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent">
-                    <component :is="CirclePlus" />
-                    <span>{{ $t('Ajouter') }}</span>
-                </a>
-            </div>
-        </div>
-        <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
-            <div class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 dark:border-sidebar-border md:min-h-min">
-                <EducationList
-                    :educations="educations"
-                    @open-delete-modal="openDeleteModal"
-                />
-            </div>
+        <div class="flex flex-col gap-4 p-4">
+            <PageHeader :title="$t('Diplômes')" :description="$t('Section Formation de votre page publique.')">
+                <Button as-child>
+                    <Link :href="route('education.create')"><CirclePlus class="h-4 w-4" /> {{ $t('Nouveau diplôme') }}</Link>
+                </Button>
+            </PageHeader>
+            <EducationList :educations="educations" @open-delete-modal="openDeleteModal" />
         </div>
 
         <!-- Modale de suppression -->
-        <DeleteModale
-            :show="showDeleteModal"
-            :object-id="objectIdToDelete"
-            @close="closeDeleteModal"
-            action-form="education.destroy"
-            />
+        <DeleteModale :show="showDeleteModal" :object-id="objectIdToDelete" @close="closeDeleteModal" action-form="education.destroy" />
     </AppLayout>
 </template>

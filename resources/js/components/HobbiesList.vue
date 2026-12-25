@@ -1,63 +1,55 @@
 <script setup lang="ts">
-import { Pencil, Eraser } from 'lucide-vue-next';
-import { Link } from '@inertiajs/vue3';
-import draggable from 'vuedraggable';
+import ActionIcon from '@/components/layout/ActionIcon.vue';
+import EmptyState from '@/components/layout/EmptyState.vue';
 import axios from 'axios';
+import { Gamepad2, GripVertical, Pencil, Trash2 } from 'lucide-vue-next';
 import { ref } from 'vue';
+import draggable from 'vuedraggable';
 
-const props = defineProps < {
-    hobbies: Array < {
-        id: number;
-        title: string;
-        description: string;
-        order: number;
-    } > ;
-} > ();
-
-const hobbiesList = ref([...props.hobbies]);
-
+const props = defineProps<{
+    hobbies: Array<{ id: number; title: string; description: string; order: number }>;
+}>();
 const emit = defineEmits(['open-delete-modal']);
+const items = ref([...props.hobbies]);
 
-const openDeleteModal = (id: number) => {
-    emit('open-delete-modal', id);
-};
-
+// Ordre d'affichage sur la page publique : enregistré après chaque déplacement
 const updateOrder = async () => {
     try {
-        const payload = hobbiesList.value.map((hobby, index) => ({
-            id: hobby.id,
-            order: index + 1,
-        }));
-
+        const payload = items.value.map((item, index) => ({ id: item.id, order: index + 1 }));
         await axios.post(route('hobbies.reorder'), { hobbies: payload });
     } catch (error) {
-        console.error('Erreur lors de la mise à jour de l\'ordre des compétences', error);
+        console.error("Erreur lors de la mise à jour de l'ordre", error);
     }
 };
 </script>
 
 <template>
-    <div class="relative w-full h-full">
-        <div class="relative z-10 p-4">
-            <h2 class="text-2xl font-bold mb-4">{{ $t('Loisirs') }}</h2>
-            <ul class="list-none">
-                <draggable v-model="hobbiesList" item-key="id" @end="updateOrder" class="space-y-4" ghost-class="ghost-class">
-                    <template #item="{ element: hobby }">
-                        <li class="bg-white dark:bg-gray-800 p-4 rounded-lg shadow">
-                            <h3><span  class="font-semibold">{{ hobby.title }}</span> {{hobby.description}} </h3>
-                            <div class="flex gap-2 mt-4">
-                                <Link :href="route('hobbies.edit', hobby.id)" class="flex items-center gap-2 px-3 py-2 text-sm bg-blue-100 dark:bg-blue-900/30 hover:bg-blue-200 dark:hover:bg-blue-900/50 rounded-lg transition">
-                                    <Pencil class="h-4 w-4" /> {{ $t('Modifier') }}
-                                </Link>
-                                <button @click="openDeleteModal(hobby.id)" class="flex items-center gap-2 px-3 py-2 text-sm bg-red-100 dark:bg-red-900/30 hover:bg-red-200 dark:hover:bg-red-900/50 rounded-lg transition">
-                                    <Eraser class="h-4 w-4" />
-                                    {{ $t('Supprimer') }}
-                                </button>
-                            </div>
-                        </li>
-                    </template>
-                </draggable>
-            </ul>
-        </div>
-    </div>
+    <EmptyState v-if="!items.length" :icon="Gamepad2" :text="$t('Aucun loisir pour l\'instant.')" />
+    <draggable
+        v-else
+        v-model="items"
+        item-key="id"
+        handle=".line-handle"
+        ghost-class="line-ghost"
+        :animation="150"
+        class="flex flex-col gap-2"
+        @end="updateOrder"
+    >
+        <template #item="{ element: item }">
+            <div class="flex items-center gap-3 rounded-xl border border-sidebar-border/70 px-3 py-2 dark:border-sidebar-border">
+                <GripVertical
+                    class="line-handle h-4 w-4 shrink-0 cursor-grab text-muted-foreground hover:text-foreground"
+                    :aria-label="$t('Déplacer')"
+                />
+                <p class="min-w-0 flex-1 truncate text-sm">
+                    <span class="font-medium">{{ item.title }}</span
+                    ><span v-if="item.description" class="text-muted-foreground"> · {{ item.description }}</span>
+                </p>
+                <div class="flex shrink-0 gap-1">
+                    <ActionIcon :icon="Pencil" :title="$t('Modifier')" :href="route('hobbies.edit', item.id)" />
+                    <ActionIcon :icon="Trash2" :title="$t('Supprimer')" danger @click="emit('open-delete-modal', item.id)" />
+                </div>
+            </div>
+        </template>
+    </draggable>
 </template>

@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { Flag, ExternalLink, CheckCheck, X, EyeOff } from 'lucide-vue-next';
+import EmptyState from '@/components/layout/EmptyState.vue';
+import PageHeader from '@/components/layout/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { CheckCheck, ExternalLink, EyeOff, Flag, X } from 'lucide-vue-next';
 
-import { trans as t } from '@/composables/useTrans';
-import { currentHtmlLang } from '@/composables/useTrans';
+import { currentHtmlLang, trans as t } from '@/composables/useTrans';
 interface Freelancer {
     id: number;
     name: string;
@@ -71,24 +72,20 @@ function formatDate(iso: string): string {
     <AppLayout :breadcrumbs="breadcrumbs">
         <Head :title="$t('Signalements de profils')" />
 
-        <div class="p-6 space-y-6">
-            <div class="flex items-center gap-3">
-                <Flag class="h-5 w-5 text-destructive" />
-                <h1 class="text-xl font-semibold">{{ $t('Signalements de profils') }}</h1>
-                <span v-if="pending_count > 0" class="rounded-full bg-destructive px-2 py-0.5 text-xs font-bold text-white">
-                    {{ pending_count }}
+        <div class="flex flex-col gap-4 p-4">
+            <PageHeader :title="$t('Signalements de profils')" :description="$t('Profils du répertoire freelance signalés par les visiteurs.')">
+                <span v-if="pending_count > 0" class="rounded-full bg-destructive px-2.5 py-0.5 text-xs font-bold text-white">
+                    {{ $tc(':count en attente|:count en attente', pending_count) }}
                 </span>
-            </div>
+            </PageHeader>
 
-            <div v-if="reports.data.length === 0" class="py-20 text-center text-muted-foreground">
-                {{ $t('Aucun signalement pour l\'instant.') }}
-            </div>
+            <EmptyState v-if="reports.data.length === 0" :icon="Flag" :text="$t('Aucun signalement pour l\'instant.')" />
 
             <div v-else class="space-y-4">
                 <div
                     v-for="report in reports.data"
                     :key="report.id"
-                    class="rounded-xl border bg-card p-5 space-y-3"
+                    class="space-y-3 rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border"
                     :class="{ 'opacity-60': report.status !== 'pending' }"
                 >
                     <!-- En-tête -->
@@ -112,7 +109,9 @@ function formatDate(iso: string): string {
                             </div>
                             <p class="text-xs text-muted-foreground">
                                 {{ $t('Signalé le :created_at', { created_at: formatDate(report.created_at) }) }}
-                                <template v-if="report.reporter_email"> {{ $t('· par :reporter_email', { reporter_email: report.reporter_email }) }}</template>
+                                <template v-if="report.reporter_email">
+                                    {{ $t('· par :reporter_email', { reporter_email: report.reporter_email }) }}</template
+                                >
                             </p>
                         </div>
                         <span class="flex-shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium" :class="statusClass[report.status]">
@@ -121,13 +120,13 @@ function formatDate(iso: string): string {
                     </div>
 
                     <!-- Motif -->
-                    <p class="rounded-lg bg-muted/50 p-3 text-sm whitespace-pre-line">{{ report.reason }}</p>
+                    <p class="whitespace-pre-line rounded-lg bg-muted/50 p-3 text-sm">{{ report.reason }}</p>
 
                     <!-- Actions -->
                     <div v-if="report.status === 'pending'" class="flex flex-wrap gap-2">
                         <button
                             type="button"
-                            class="inline-flex items-center gap-1.5 rounded-md bg-destructive/10 px-3 py-1.5 text-xs font-medium text-destructive hover:bg-destructive/20 transition-colors"
+                            class="inline-flex items-center gap-1.5 rounded-md bg-destructive/10 px-3 py-1.5 text-xs font-medium text-destructive transition-colors hover:bg-destructive/20"
                             :disabled="!report.freelancer.profile_visible"
                             @click="hideProfile(report)"
                         >
@@ -136,7 +135,7 @@ function formatDate(iso: string): string {
                         </button>
                         <button
                             type="button"
-                            class="inline-flex items-center gap-1.5 rounded-md bg-green-100 px-3 py-1.5 text-xs font-medium text-green-800 hover:bg-green-200 transition-colors dark:bg-green-900/30 dark:text-green-300"
+                            class="inline-flex items-center gap-1.5 rounded-md bg-green-100 px-3 py-1.5 text-xs font-medium text-green-800 transition-colors hover:bg-green-200 dark:bg-green-900/30 dark:text-green-300"
                             @click="markAs(report, 'reviewed')"
                         >
                             <CheckCheck class="h-3.5 w-3.5" />
@@ -144,7 +143,7 @@ function formatDate(iso: string): string {
                         </button>
                         <button
                             type="button"
-                            class="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium hover:bg-muted transition-colors"
+                            class="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors hover:bg-muted"
                             @click="markAs(report, 'dismissed')"
                         >
                             <X class="h-3.5 w-3.5" />
@@ -156,21 +155,13 @@ function formatDate(iso: string): string {
 
             <!-- Pagination -->
             <div v-if="reports.last_page > 1" class="flex justify-center gap-2">
-                <Link
-                    v-if="reports.prev_page_url"
-                    :href="reports.prev_page_url"
-                    class="rounded-md border px-3 py-1.5 text-sm hover:bg-muted"
-                >
+                <Link v-if="reports.prev_page_url" :href="reports.prev_page_url" class="rounded-md border px-3 py-1.5 text-sm hover:bg-muted">
                     {{ $t('← Précédent') }}
                 </Link>
                 <span class="rounded-md border px-3 py-1.5 text-sm text-muted-foreground">
                     {{ $t('Page :current_page / :last_page', { current_page: reports.current_page, last_page: reports.last_page }) }}
                 </span>
-                <Link
-                    v-if="reports.next_page_url"
-                    :href="reports.next_page_url"
-                    class="rounded-md border px-3 py-1.5 text-sm hover:bg-muted"
-                >
+                <Link v-if="reports.next_page_url" :href="reports.next_page_url" class="rounded-md border px-3 py-1.5 text-sm hover:bg-muted">
                     {{ $t('Suivant →') }}
                 </Link>
             </div>

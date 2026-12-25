@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { Head, Link, router } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
+import ActionIcon from '@/components/layout/ActionIcon.vue';
+import EmptyState from '@/components/layout/EmptyState.vue';
+import PageHeader from '@/components/layout/PageHeader.vue';
 import { Button } from '@/components/ui/button';
+import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { CirclePlus, Megaphone, Pencil, Trash2 } from 'lucide-vue-next';
 
-import { trans as t } from '@/composables/useTrans';
-import { currentHtmlLang } from '@/composables/useTrans';
+import { currentHtmlLang, trans as t } from '@/composables/useTrans';
 interface AlertItem {
     id: number;
     content: string;
@@ -37,17 +40,16 @@ function destroy(alert: AlertItem) {
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
         <Head :title="$t('Alertes')" />
-        <div class="p-6 space-y-4">
-            <div class="flex items-center justify-between">
-                <h1 class="text-2xl font-bold">{{ $t('Alertes') }}</h1>
-                <Link href="/admin/alerts/create">
-                    <Button>{{ $t('Créer une alerte') }}</Button>
-                </Link>
-            </div>
+        <div class="flex flex-col gap-4 p-4">
+            <PageHeader :title="$t('Alertes')" :description="$t('Bandeaux d’information affichés aux utilisateurs pendant une période donnée.')">
+                <Button as-child>
+                    <Link href="/admin/alerts/create"><CirclePlus class="h-4 w-4" /> {{ $t('Créer une alerte') }}</Link>
+                </Button>
+            </PageHeader>
 
-            <p v-if="!alerts.length" class="text-sm text-muted-foreground">{{ $t('Aucune alerte pour le moment.') }}</p>
+            <EmptyState v-if="!alerts.length" :icon="Megaphone" :text="$t('Aucune alerte pour le moment.')" />
 
-            <div v-else class="rounded-lg border divide-y">
+            <div v-else class="divide-y rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
                 <div v-for="alert in alerts" :key="alert.id" class="flex items-start justify-between gap-4 px-4 py-3">
                     <div class="min-w-0 flex-1">
                         <p class="truncate text-sm font-medium">{{ strip(alert.content) }}</p>
@@ -62,13 +64,9 @@ function destroy(alert: AlertItem) {
                             <span>{{ $t('Fin : :ends_at', { ends_at: formatDate(alert.ends_at) }) }}</span>
                         </div>
                     </div>
-                    <div class="flex shrink-0 gap-2">
-                        <Link :href="`/admin/alerts/${alert.id}/edit`" class="rounded-md border px-3 py-1.5 text-sm hover:bg-muted">
-                            {{ $t('Modifier') }}
-                        </Link>
-                        <button @click="destroy(alert)" class="rounded-md border border-destructive/30 px-3 py-1.5 text-sm text-destructive hover:bg-destructive/10">
-                            {{ $t('Supprimer') }}
-                        </button>
+                    <div class="flex shrink-0 gap-1">
+                        <ActionIcon :icon="Pencil" :title="$t('Modifier')" :href="`/admin/alerts/${alert.id}/edit`" />
+                        <ActionIcon :icon="Trash2" :title="$t('Supprimer')" danger @click="destroy(alert)" />
                     </div>
                 </div>
             </div>

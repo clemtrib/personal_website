@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { GripVertical } from 'lucide-vue-next';
-import { ref, watch } from 'vue';
-import draggable from 'vuedraggable';
-import AppLayout from '@/layouts/AppLayout.vue';
+import ActionIcon from '@/components/layout/ActionIcon.vue';
+import PageHeader from '@/components/layout/PageHeader.vue';
 import Toast from '@/components/Toast.vue';
 import { Button } from '@/components/ui/button';
 import { trans as t } from '@/composables/useTrans';
+import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { CirclePlus, GripVertical, Pencil, Trash2 } from 'lucide-vue-next';
+import { ref, watch } from 'vue';
+import draggable from 'vuedraggable';
 
 interface LanguageItem {
     id: number;
@@ -50,15 +52,14 @@ function destroy(language: LanguageItem) {
     <Toast :flash="page.props.flash" />
     <AppLayout :breadcrumbs="breadcrumbs">
         <Head :title="$t('Langues')" />
-        <div class="space-y-4 p-6">
-            <div class="flex items-center justify-between">
-                <h1 class="text-2xl font-bold">{{ $t('Langues') }}</h1>
-                <Link href="/admin/languages/create">
-                    <Button>{{ $t('Ajouter une langue') }}</Button>
-                </Link>
-            </div>
+        <div class="flex flex-col gap-4 p-4">
+            <PageHeader :title="$t('Langues')">
+                <Button as-child>
+                    <Link href="/admin/languages/create"><CirclePlus class="h-4 w-4" /> {{ $t('Ajouter une langue') }}</Link>
+                </Button>
+            </PageHeader>
 
-            <p class="max-w-3xl text-sm text-muted-foreground">
+            <p class="-mt-2 max-w-3xl text-sm text-muted-foreground">
                 {{
                     $t(
                         "Les langues actives sont proposées pour l'interface et les contenus. Tant qu'une seule langue est active, aucun sélecteur n'est affiché. Les langues de communication sont proposées sur la fiche client pour les factures et les relances. Une traduction incomplète retombe sur le français.",
@@ -66,7 +67,7 @@ function destroy(language: LanguageItem) {
                 }}
             </p>
 
-            <div class="divide-y rounded-lg border">
+            <div class="divide-y rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
                 <draggable v-model="list" item-key="id" handle=".drag-handle" @end="saveOrder">
                     <template #item="{ element: language }">
                         <div class="flex flex-wrap items-center justify-between gap-4 px-4 py-3">
@@ -87,7 +88,10 @@ function destroy(language: LanguageItem) {
                                         >
                                             {{ language.is_active ? $t('Active') : $t('Inactive') }}
                                         </span>
-                                        <span v-if="language.for_communication" class="rounded-full bg-blue-500/15 px-2 py-0.5 font-medium text-blue-500">
+                                        <span
+                                            v-if="language.for_communication"
+                                            class="rounded-full bg-blue-500/15 px-2 py-0.5 font-medium text-blue-500"
+                                        >
                                             {{ $t('Communication') }}
                                         </span>
                                         <span v-if="language.url_prefix">{{ $t('Préfixe : /:prefix', { prefix: language.url_prefix }) }}</span>
@@ -104,22 +108,18 @@ function destroy(language: LanguageItem) {
                                                 })
                                             }}
                                         </span>
-                                        <span v-if="language.customers_count">{{ $tc(':count client|:count clients', language.customers_count) }}</span>
-                                        <span v-if="language.users_count">{{ $tc(':count utilisateur|:count utilisateurs', language.users_count) }}</span>
+                                        <span v-if="language.customers_count">{{
+                                            $tc(':count client|:count clients', language.customers_count)
+                                        }}</span>
+                                        <span v-if="language.users_count">{{
+                                            $tc(':count utilisateur|:count utilisateurs', language.users_count)
+                                        }}</span>
                                     </div>
                                 </div>
                             </div>
-                            <div class="flex shrink-0 gap-2">
-                                <Link :href="`/admin/languages/${language.id}/edit`" class="rounded-md border px-3 py-1.5 text-sm hover:bg-muted">
-                                    {{ $t('Modifier') }}
-                                </Link>
-                                <button
-                                    v-if="!language.is_default"
-                                    @click="destroy(language)"
-                                    class="rounded-md border border-destructive/30 px-3 py-1.5 text-sm text-destructive hover:bg-destructive/10"
-                                >
-                                    {{ $t('Supprimer') }}
-                                </button>
+                            <div class="flex shrink-0 gap-1">
+                                <ActionIcon :icon="Pencil" :title="$t('Modifier')" :href="`/admin/languages/${language.id}/edit`" />
+                                <ActionIcon v-if="!language.is_default" :icon="Trash2" :title="$t('Supprimer')" danger @click="destroy(language)" />
                             </div>
                         </div>
                     </template>

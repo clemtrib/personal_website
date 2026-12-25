@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
+import { GripVertical, Inbox } from 'lucide-vue-next';
 import { onMounted, reactive, ref, watch } from 'vue';
 import draggable from 'vuedraggable';
 
@@ -10,6 +11,7 @@ interface Task {
     name: string;
     status: string; // pending, in_progress, completed, cancelled
     isDragging?: boolean;
+    project?: { name: string } | null;
 }
 
 interface TasksByStatus {
@@ -34,7 +36,6 @@ const statuses = [
 // État réactif
 const columns = reactive<TasksByStatus>({});
 const isDraggingOver = reactive<{ [key: string]: boolean }>({});
-const draggedTask = ref<Task | null>(null);
 const originalColumns = ref<TasksByStatus>({});
 
 // Initialiser les colonnes
@@ -127,23 +128,23 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="flex h-full gap-4">
+    <div class="flex h-full flex-col gap-4 md:flex-row">
         <div
             v-for="status in statuses"
             :key="status.key"
-            class="min-h-[400px] flex-1 rounded-md bg-gray-100 p-4"
-            :class="{ 'bg-blue-100': isDraggingOver[status.key] }"
+            class="flex min-h-[400px] flex-1 flex-col rounded-xl border border-sidebar-border/70 bg-muted/40 p-3 transition-colors dark:border-sidebar-border"
+            :class="{ 'bg-accent': isDraggingOver[status.key] }"
         >
-            <h2 class="mb-4 font-bold text-gray-800">
+            <h2 class="mb-3 flex items-center justify-between px-1 text-xs font-semibold uppercase text-muted-foreground">
                 {{ status.label }}
-                <span class="text-sm font-normal text-gray-600"> ({{ columns[status.key]?.length || 0 }}) </span>
+                <span class="rounded-full bg-background px-2 py-0.5 text-xs font-medium">{{ columns[status.key]?.length || 0 }}</span>
             </h2>
 
             <draggable
                 v-model="columns[status.key]"
                 :group="{ name: 'tasks' }"
                 item-key="id"
-                class="min-h-[300px] space-y-2"
+                class="flex min-h-[300px] flex-1 flex-col gap-2"
                 @change="(evt) => onColumnChange(evt, status.key)"
                 ghost-class="drag-ghost"
                 chosen-class="drag-chosen"
@@ -151,45 +152,25 @@ onMounted(() => {
                 animation="200"
             >
                 <template #item="{ element: task }">
-                    <div
-                        class="group cursor-move rounded border-l-4 border-blue-500 bg-white p-3 shadow transition-all duration-200 hover:shadow-md"
-                        :class="{ 'bg-blue-50': task.isDragging }"
-                    >
-                        <div class="flex items-center justify-between">
-                            <h3 class="flex-1 truncate font-medium text-gray-900">
-                                {{ task.name }}
-                            </h3>
-
-                            <!-- Icône de drag -->
-                            <div class="ml-2 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                                <svg class="h-4 w-4 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                                    <path d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z"></path>
-                                </svg>
-                            </div>
+                    <div class="group cursor-move rounded-lg border bg-background p-3 shadow-sm transition hover:shadow-md">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="flex-1 truncate text-sm font-medium">{{ task.name }}</h3>
+                            <GripVertical class="h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
                         </div>
-
-                        <!-- Lien pour voir les détails -->
-                        <a
-                            :href="`/projects_manager/tasks/${task.id}/view`"
-                            class="mt-2 inline-block text-xs text-blue-600 hover:text-blue-800"
+                        <p v-if="task.project?.name" class="mt-1 truncate text-xs text-muted-foreground">{{ task.project.name }}</p>
+                        <Link
+                            :href="route('task.view', task.id)"
+                            class="mt-2 inline-block text-xs text-muted-foreground hover:text-foreground hover:underline"
                             @click.stop
                         >
                             {{ $t('Voir détails →') }}
-                        </a>
+                        </Link>
                     </div>
                 </template>
 
-                <!-- Template pour colonne vide -->
                 <template #footer>
-                    <div v-if="columns[status.key]?.length === 0" class="py-8 text-center text-gray-500">
-                        <svg class="mx-auto mb-2 h-12 w-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a1 1 0 011-1h6a1 1 0 011 1v2M7 7v0"
-                            ></path>
-                        </svg>
+                    <div v-if="columns[status.key]?.length === 0" class="rounded-lg border border-dashed py-8 text-center text-muted-foreground">
+                        <Inbox class="mx-auto mb-2 h-8 w-8 opacity-50" />
                         <p class="text-sm">{{ $t('Aucune tâche') }}</p>
                         <p class="text-xs">{{ $t('Glissez une tâche ici') }}</p>
                     </div>
@@ -200,36 +181,17 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.space-y-2 > * + * {
-    margin-top: 0.5rem;
-}
-
-/* Classes de drag & drop */
 .drag-ghost {
     opacity: 0.5;
-    background: #dbeafe;
-    transform: rotate(2deg);
+    background: hsl(var(--accent));
 }
 
 .drag-chosen {
-    background: #eff6ff;
-    box-shadow: 0 0 0 2px #3b82f6;
-    border-radius: 0.375rem;
+    box-shadow: 0 0 0 2px hsl(var(--ring));
 }
 
 .drag-active {
     transform: rotate(2deg);
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-}
-
-/* Responsive pour mobile */
-@media (max-width: 768px) {
-    .flex {
-        flex-direction: column;
-    }
-
-    .flex-1 {
-        min-width: 100%;
-    }
 }
 </style>

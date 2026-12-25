@@ -1,5 +1,11 @@
 <script setup lang="ts">
+import FormActions from '@/components/form/FormActions.vue';
+import FormSection from '@/components/form/FormSection.vue';
+import InputError from '@/components/InputError.vue';
 import Toast from '@/components/Toast.vue';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { NativeSelect } from '@/components/ui/native-select';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router, usePage } from '@inertiajs/vue3';
@@ -13,11 +19,11 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
     {
         title: t('Contacts'),
-        href:  route('contact.list'),
+        href: route('contact.list'),
     },
     {
-        title: t('Édition')
-    }
+        title: t('Édition'),
+    },
 ];
 
 // Types
@@ -81,21 +87,9 @@ watch(
     { immediate: true },
 );
 
-// Flash message handling
 const page = usePage();
-const showAlert = ref(false);
-watch(
-    () => page.props.flash,
-    (flash) => {
-        if (flash?.success) {
-            showAlert.value = true;
-            setTimeout(() => {
-                showAlert.value = false;
-            }, 3000);
-        }
-    },
-    { immediate: true },
-);
+const processing = ref(false);
+const errors = ref<Record<string, string>>({});
 
 // Submit handler
 const handleSubmit = () => {
@@ -108,102 +102,66 @@ const handleSubmit = () => {
     const url = formData.id ? `/projects_manager/contacts/${formData.id}` : '/projects_manager/contacts/create';
     const method = formData.id ? 'put' : 'post';
 
+    processing.value = true;
     router[method](url, data, {
-        onSuccess: () => {},
-        onError: (errors) => {
-            console.error(errors);
-        },
+        onError: (e) => (errors.value = e),
+        onFinish: () => (processing.value = false),
     });
-};
-
-// Navigation for cancel button
-const cancelEdit = () => {
-    router.get('/projects_manager/contacts');
 };
 </script>
 
 <template>
     <Toast :flash="page.props.flash" />
-
     <Head :title="$t('Contact')" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
-            <div class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 dark:border-sidebar-border md:min-h-min">
-                <form @submit.prevent="handleSubmit" class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
-                    <h2 class="mb-4 text-xl font-semibold">
-                        {{ formData.id ? $t('Modifier un contact') : $t('Nouveau contact') }}
-                    </h2>
-
-                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                        <div>
-                            <label for="customer_id" class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{ $t('Entreprise') }}</label>
-                            <select
-                                v-model="formData.customer_id"
-                                name="customer_id"
-                                required
-                                id="customer_id"
-                                class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                            >
-                                <option value="">{{ $t('Sélectionner une entreprise') }}</option>
-                                <option v-for="c in customers" :key="c.id" :value="c.id">{{ c.name }}</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label for="name" class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{ $t('Nom') }}</label>
-                            <input
-                                v-model="formData.name"
-                                type="text"
-                                name="name"
-                                id="name"
-                                required
-                                maxlength="255"
-                                class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                            />
-                        </div>
-
-                        <div>
-                            <label for="email" class="mb-2 block text-sm text-gray-700 dark:text-gray-300">Email</label>
-                            <input
-                                v-model="formData.email"
-                                type="email"
-                                name="email"
-                                id="email"
-                                class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                            />
-                        </div>
-
-                        <div>
-                            <label for="phone" class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{ $t('Téléphone') }}</label>
-                            <input
-                                v-model="formData.phone"
-                                type="tel"
-                                name="phone"
-                                id="phone"
-                                class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                            />
-                        </div>
-
-                        <div>
-                            <label for="position" class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{ $t('Poste') }}</label>
-                            <input
-                                v-model="formData.position"
-                                type="text"
-                                name="position"
-                                id="position"
-                                class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                            />
-                        </div>
-                    </div>
-
-                    <div class="mt-4">
-                        <button type="submit" class="w-full rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700">
-                            {{ formData.id ? $t('Modifier') : $t('Créer') }}
-                        </button>
-                    </div>
-                </form>
+        <div class="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
+            <div>
+                <h1 class="text-xl font-bold">{{ formData.id ? $t('Modifier un contact') : $t('Nouveau contact') }}</h1>
+                <p class="text-sm text-muted-foreground">{{ $t('Interlocuteur chez un client, que vous pourrez rattacher à un projet.') }}</p>
             </div>
+
+            <form class="flex flex-col gap-4" @submit.prevent="handleSubmit">
+                <FormSection :title="$t('Contact')">
+                    <div class="grid gap-4 md:grid-cols-2">
+                        <div class="grid content-start gap-2">
+                            <Label for="customer_id">{{ $t('Entreprise') }} *</Label>
+                            <NativeSelect id="customer_id" v-model="formData.customer_id" required>
+                                <option :value="undefined">{{ $t('Sélectionner une entreprise') }}</option>
+                                <option v-for="c in customers" :key="c.id" :value="c.id">{{ c.name }}</option>
+                            </NativeSelect>
+                            <InputError :message="errors.customer_id" />
+                        </div>
+                        <div class="grid content-start gap-2">
+                            <Label for="name">{{ $t('Nom') }} *</Label>
+                            <Input id="name" v-model="formData.name" required maxlength="255" />
+                            <InputError :message="errors.name" />
+                        </div>
+                        <div class="grid content-start gap-2">
+                            <Label for="position">{{ $t('Poste') }}</Label>
+                            <Input id="position" v-model="formData.position" />
+                            <InputError :message="errors.position" />
+                        </div>
+                    </div>
+                </FormSection>
+
+                <FormSection :title="$t('Coordonnées')">
+                    <div class="grid gap-4 md:grid-cols-2">
+                        <div class="grid content-start gap-2">
+                            <Label for="email">{{ $t('Courriel') }}</Label>
+                            <Input id="email" v-model="formData.email" type="email" />
+                            <InputError :message="errors.email" />
+                        </div>
+                        <div class="grid content-start gap-2">
+                            <Label for="phone">{{ $t('Téléphone') }}</Label>
+                            <Input id="phone" v-model="formData.phone" type="tel" />
+                            <InputError :message="errors.phone" />
+                        </div>
+                    </div>
+                </FormSection>
+
+                <FormActions :label="formData.id ? $t('Enregistrer') : $t('Créer')" :processing="processing" :cancel-href="route('contact.list')" />
+            </form>
         </div>
     </AppLayout>
 </template>

@@ -1,8 +1,12 @@
 <script setup lang="ts">
+import ActionIcon from '@/components/layout/ActionIcon.vue';
+import EmptyState from '@/components/layout/EmptyState.vue';
+import PageHeader from '@/components/layout/PageHeader.vue';
+import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { CirclePlus, Pencil, Trash } from 'lucide-vue-next';
+import { CirclePlus, Contact, Pencil, Trash2 } from 'lucide-vue-next';
 import { onMounted, ref } from 'vue';
 import DeleteModale from '../../components/DeleteModale.vue';
 import Toast from '../../components/Toast.vue';
@@ -70,62 +74,40 @@ const closeDeleteModal = () => {
     <Head :title="$t('Contacts')" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <template #header>
-            <h2 class="text-xl font-semibold leading-tight text-gray-800">{{ $t('Contacts') }}</h2>
-        </template>
+        <div class="flex flex-col gap-4 p-4">
+            <PageHeader :title="$t('Contacts')" :description="$t('Interlocuteurs chez vos clients, rattachés à vos projets.')">
+                <Button as-child>
+                    <Link :href="route('contact.create')"><CirclePlus class="h-4 w-4" /> {{ $t('Nouveau contact') }}</Link>
+                </Button>
+            </PageHeader>
 
-        <!-- Bouton ajouter -->
-        <div class="flex h-auto min-h-[50px] flex-col gap-4 rounded-xl p-4">
-            <div class="relative h-full overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                <a :href="route('contact.create')" class="flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent">
-                    <component :is="CirclePlus" />
-                    <span>{{ $t('Ajouter') }}</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Liste des contacts -->
-        <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
-            <div class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 dark:border-sidebar-border md:min-h-min">
-                <table class="min-w-full border border-gray-200 dark:border-gray-600">
-                    <thead class="bg-gray-100 dark:bg-gray-700">
+            <EmptyState v-if="!contacts.length" :icon="Contact" :text="$t('Aucun contact pour l\'instant.')" />
+            <div v-else class="overflow-x-auto rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
+                <table class="w-full text-sm">
+                    <thead class="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
                         <tr>
-                            <th class="px-4 py-2 text-left">{{ $t('Nom') }}</th>
-                            <th class="px-4 py-2 text-left">Email</th>
-                            <th class="px-4 py-2 text-left">{{ $t('Téléphone') }}</th>
-                            <th class="px-4 py-2 text-left">{{ $t('Poste') }}</th>
-                            <th class="px-4 py-2 text-left">{{ $t('Entreprise') }}</th>
-                            <th class="px-4 py-2 text-left">{{ $t('Actions') }}</th>
+                            <th class="px-4 py-3">{{ $t('Nom') }}</th>
+                            <th class="px-4 py-3">{{ $t('Courriel') }}</th>
+                            <th class="px-4 py-3">{{ $t('Téléphone') }}</th>
+                            <th class="px-4 py-3">{{ $t('Poste') }}</th>
+                            <th class="px-4 py-3">{{ $t('Entreprise') }}</th>
+                            <th class="px-4 py-3 text-right">{{ $t('Actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr
-                            v-for="contact in contacts"
-                            :key="contact.id"
-                            class="border-t border-gray-200 hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-800"
-                        >
-                            <td class="px-4 py-2">{{ contact.name }}</td>
-                            <td class="px-4 py-2">{{ contact.email || '-' }}</td>
-                            <td class="px-4 py-2">{{ contact.phone || '-' }}</td>
-                            <td class="px-4 py-2">{{ contact.position || '-' }}</td>
-                            <td class="px-4 py-2">{{ contact.customer?.name || '-' }}</td>
-                            <td class="flex gap-2 px-4 py-2">
-                                <!-- Modifier -->
-                                <Link
-                                    :href="route('contact.show', contact.id)"
-                                    class="flex items-center gap-2 rounded-lg bg-blue-100 px-3 py-2 text-sm transition hover:bg-blue-200 dark:bg-blue-900/30 dark:hover:bg-blue-900/50"
-                                >
-                                    <Pencil class="h-4 w-4" /> {{ $t('Modifier') }}
-                                </Link>
-
-                                <!-- Supprimer -->
-                                <button
-                                    @click="openDeleteModal(contact.id)"
-                                    class="flex items-center gap-2 rounded-lg bg-red-100 px-3 py-2 text-sm transition hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50"
-                                >
-                                    <Trash class="h-4 w-4" />
-                                    <span>{{ $t('Supprimer') }}</span>
-                                </button>
+                        <tr v-for="contact in contacts" :key="contact.id" class="border-t">
+                            <td class="px-4 py-3">
+                                <Link :href="route('contact.show', contact.id)" class="font-medium hover:underline">{{ contact.name }}</Link>
+                            </td>
+                            <td class="px-4 py-3 text-muted-foreground">{{ contact.email || '—' }}</td>
+                            <td class="px-4 py-3 text-muted-foreground">{{ contact.phone || '—' }}</td>
+                            <td class="px-4 py-3 text-muted-foreground">{{ contact.position || '—' }}</td>
+                            <td class="px-4 py-3 text-muted-foreground">{{ contact.customer?.name || '—' }}</td>
+                            <td class="px-4 py-3">
+                                <div class="flex justify-end gap-1">
+                                    <ActionIcon :icon="Pencil" :title="$t('Modifier')" :href="route('contact.show', contact.id)" />
+                                    <ActionIcon :icon="Trash2" :title="$t('Supprimer')" danger @click="openDeleteModal(contact.id)" />
+                                </div>
                             </td>
                         </tr>
                     </tbody>

@@ -4,7 +4,7 @@ import type { HTMLAttributes } from 'vue';
 
 /** Liste déroulante native au style des champs Input. */
 const props = defineProps<{ class?: HTMLAttributes['class'] }>();
-const model = defineModel<string | number | null>();
+const model = defineModel<string | number | Array<string | number> | null | undefined>();
 </script>
 
 <template>

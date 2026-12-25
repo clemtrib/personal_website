@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import api from '@/api';
+import PageHeader from '@/components/layout/PageHeader.vue';
+import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { Head, usePage } from '@inertiajs/vue3';
-import HobbiesList from '../components/HobbiesList.vue';
-import DeleteModale from '../components/DeleteModale.vue';
-import Toast from '../components/Toast.vue';
-import { onMounted, ref, computed } from 'vue';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { CirclePlus } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
+import DeleteModale from '../components/DeleteModale.vue';
+import HobbiesList from '../components/HobbiesList.vue';
+import Toast from '../components/Toast.vue';
 
 import { trans as t } from '@/composables/useTrans';
 const breadcrumbs: BreadcrumbItem[] = [
@@ -23,7 +24,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 // État de la modale
 const showDeleteModal = ref(false);
-const objectIdToDelete = ref < number | null > (null);
+const objectIdToDelete = ref<number | null>(null);
 
 const openDeleteModal = (id: number) => {
     objectIdToDelete.value = id;
@@ -37,7 +38,6 @@ const closeDeleteModal = () => {
 
 const page = usePage();
 const hobbies = computed(() => page.props.hobbies);
-
 </script>
 
 <template>
@@ -45,21 +45,13 @@ const hobbies = computed(() => page.props.hobbies);
     <Head :title="$t('Loisirs')" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <!-- Contenu principal -->
-        <div class="flex h-auto min-h-[50px] flex-col gap-4 rounded-xl p-4">
-            <div class="relative h-full rounded-xl border border-sidebar-border/70 dark:border-sidebar-border overflow-hidden">
-                <a :href="route('hobbies.create')" class="flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent">
-                    <component :is="CirclePlus" />
-                    <span>{{ $t('Ajouter') }}</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Liste des expériences -->
-        <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
-            <div class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 dark:border-sidebar-border md:min-h-min">
-                <HobbiesList :hobbies="hobbies" @open-delete-modal="openDeleteModal" />
-            </div>
+        <div class="flex flex-col gap-4 p-4">
+            <PageHeader :title="$t('Loisirs')" :description="$t('Section Loisirs de votre page publique ; glissez pour changer l’ordre.')">
+                <Button as-child>
+                    <Link :href="route('hobbies.create')"><CirclePlus class="h-4 w-4" /> {{ $t('Nouveau loisir') }}</Link>
+                </Button>
+            </PageHeader>
+            <HobbiesList :hobbies="hobbies" @open-delete-modal="openDeleteModal" />
         </div>
 
         <!-- Modale de suppression -->

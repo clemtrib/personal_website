@@ -1,9 +1,15 @@
 <script setup lang="ts">
+import FormActions from '@/components/form/FormActions.vue';
+import FormSection from '@/components/form/FormSection.vue';
+import InputError from '@/components/InputError.vue';
 import Toast from '@/components/Toast.vue';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { NativeSelect } from '@/components/ui/native-select';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
-import { computed, ref, watch } from 'vue';
+import { computed, watch } from 'vue';
 
 import { trans as t } from '@/composables/useTrans';
 const breadcrumbs: BreadcrumbItem[] = [
@@ -95,17 +101,6 @@ function onContractChange() {
 }
 
 const page = usePage();
-const showAlert = ref(false);
-watch(
-    () => page.props.flash,
-    (flash) => {
-        if ((flash as any)?.success) {
-            showAlert.value = true;
-            setTimeout(() => (showAlert.value = false), 3000);
-        }
-    },
-    { immediate: true },
-);
 
 const handleSubmit = () => {
     if (props.project?.id) {
@@ -121,149 +116,121 @@ const handleSubmit = () => {
     <Head :title="$t('Projet')" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
-            <div class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 dark:border-sidebar-border md:min-h-min">
-                <form @submit.prevent="handleSubmit" class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
-                    <h2 class="mb-4 text-xl font-semibold">
-                        {{ project?.id ? $t('Modifier un projet') : $t('Nouveau projet') }}
-                    </h2>
+        <div class="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
+            <div>
+                <h1 class="text-xl font-bold">{{ project?.id ? $t('Modifier un projet') : $t('Nouveau projet') }}</h1>
+                <p class="text-sm text-muted-foreground">
+                    {{ $t('Un projet regroupe les tâches réalisées pour un client et sert de base à la facturation.') }}
+                </p>
+            </div>
 
-                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-                        <div>
-                            <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{ $t('Nom du projet') }}</label>
-                            <input
-                                v-model="form.name"
-                                type="text"
-                                required
-                                maxlength="255"
-                                class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                :class="{ 'border-red-500': form.errors.name }"
-                            />
-                            <p v-if="form.errors.name" class="mt-1 text-sm text-red-500">{{ form.errors.name }}</p>
+            <form class="flex flex-col gap-4" @submit.prevent="handleSubmit">
+                <FormSection :title="$t('Projet')">
+                    <div class="grid content-start gap-2">
+                        <Label for="name">{{ $t('Nom du projet') }} *</Label>
+                        <Input id="name" v-model="form.name" required maxlength="255" />
+                        <InputError :message="form.errors.name" />
+                    </div>
+                    <div class="grid content-start gap-2">
+                        <Label for="description">{{ $t('Description') }}</Label>
+                        <textarea
+                            id="description"
+                            v-model="form.description"
+                            rows="3"
+                            class="flex min-h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        ></textarea>
+                        <InputError :message="form.errors.description" />
+                    </div>
+                    <div class="grid gap-4 md:grid-cols-2">
+                        <div class="grid content-start gap-2">
+                            <Label for="total_budget">{{ $t('Budget total') }}</Label>
+                            <Input id="total_budget" v-model.number="form.total_budget" type="number" min="0" step="0.01" />
+                            <InputError :message="form.errors.total_budget" />
                         </div>
-
-                        <div>
-                            <label for="contract_number" class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{
-                                $t('Numéro de contrat')
-                            }}</label>
-                            <div class="flex flex-col gap-2 sm:flex-row">
-                                <select
-                                    v-if="contracts.length"
-                                    v-model="form.contract_id"
-                                    class="rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white sm:w-1/2"
-                                    :aria-label="$t('Contrat de l\'application')"
-                                    @change="onContractChange"
-                                >
-                                    <option :value="null">{{ $t('Saisie libre') }}</option>
-                                    <option v-for="c in contracts" :key="c.id" :value="c.id">
-                                        {{ c.reference }} — {{ c.title }}{{ c.customer_name ? ` (${c.customer_name})` : '' }} ·
-                                        {{ statusLabel(c.status) }}
-                                    </option>
-                                </select>
-                                <input
-                                    id="contract_number"
-                                    v-model="form.contract_number"
-                                    type="text"
-                                    :required="!form.contract_id"
-                                    :readonly="!!form.contract_id"
-                                    maxlength="255"
-                                    :placeholder="$t('Ex. : PO-2025-014')"
-                                    class="w-full rounded border p-2 read-only:bg-gray-100 dark:border-gray-600 dark:bg-gray-700 dark:text-white dark:read-only:bg-gray-800"
-                                    :class="{ 'border-red-500': form.errors.contract_number }"
-                                />
-                            </div>
-                            <p v-if="linkedContract" class="mt-1 text-xs text-gray-500">
-                                <a :href="route('contracts.edit', linkedContract.id)" class="text-green-700 hover:underline dark:text-green-400">{{
-                                    $t('Ouvrir le contrat :reference', { reference: linkedContract.reference })
-                                }}</a>
-                            </p>
-                            <p v-else-if="contracts.length" class="mt-1 text-xs text-gray-500">
-                                {{
-                                    $t(
-                                        "Choisissez un contrat créé dans l'application ou saisissez librement le numéro (bon de commande, contrat du client…).",
-                                    )
-                                }}
-                            </p>
-                            <p v-if="form.errors.contract_number" class="mt-1 text-sm text-red-500">{{ form.errors.contract_number }}</p>
-                            <p v-if="form.errors.contract_id" class="mt-1 text-sm text-red-500">{{ form.errors.contract_id }}</p>
-                        </div>
-
-                        <div>
-                            <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{ $t('Entreprise') }}</label>
-                            <select
-                                v-model="form.customer_id"
-                                required
-                                class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                :class="{ 'border-red-500': form.errors.customer_id }"
-                            >
-                                <option :value="undefined">{{ $t('Sélectionner une entreprise') }}</option>
-                                <option v-for="c in customers" :key="c.id" :value="c.id">{{ c.name }}</option>
-                            </select>
-                            <p v-if="form.errors.customer_id" class="mt-1 text-sm text-red-500">{{ form.errors.customer_id }}</p>
-                        </div>
-
-                        <div>
-                            <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{ $t('Contact') }}</label>
-                            <select
-                                v-model="form.contact_id"
-                                required
-                                class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                                :class="{ 'border-red-500': form.errors.contact_id }"
-                            >
-                                <option :value="undefined">{{ $t('Sélectionner un contact') }}</option>
-                                <option v-for="c in contacts" :key="c.id" :value="c.id">{{ c.name }}</option>
-                            </select>
-                            <p v-if="form.errors.contact_id" class="mt-1 text-sm text-red-500">{{ form.errors.contact_id }}</p>
-                        </div>
-
-                        <div>
-                            <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{ $t('Description') }}</label>
-                            <textarea
-                                v-model="form.description"
-                                class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                            ></textarea>
-                        </div>
-
-                        <div>
-                            <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{ $t('Budget total') }}</label>
-                            <input
-                                v-model.number="form.total_budget"
-                                type="number"
-                                min="0"
-                                step="0.01"
-                                class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                            />
-                        </div>
-
-                        <div>
-                            <label class="mb-2 block text-sm text-gray-700 dark:text-gray-300">{{ $t('Statut') }}</label>
-                            <select v-model="form.status" class="w-full rounded border p-2 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
+                        <div class="grid content-start gap-2">
+                            <Label for="status">{{ $t('Statut') }}</Label>
+                            <NativeSelect id="status" v-model="form.status">
                                 <option value="active">{{ $t('Actif') }}</option>
                                 <option value="completed">{{ $t('Terminé') }}</option>
                                 <option value="on_hold">{{ $t('En pause') }}</option>
                                 <option value="cancelled">{{ $t('Annulé') }}</option>
-                            </select>
+                            </NativeSelect>
+                            <InputError :message="form.errors.status" />
                         </div>
                     </div>
+                </FormSection>
 
-                    <div class="mt-4 flex gap-3">
-                        <button
-                            type="submit"
-                            :disabled="form.processing"
-                            class="flex-1 rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700 disabled:opacity-50"
-                        >
-                            {{ form.processing ? $t('Enregistrement…') : project?.id ? $t('Modifier') : $t('Créer') }}
-                        </button>
-                        <button
-                            type="button"
-                            @click="$inertia.get('/projects_manager/projects')"
-                            class="rounded border px-4 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-700"
-                        >
-                            {{ $t('Annuler') }}
-                        </button>
+                <FormSection :title="$t('Client')">
+                    <div class="grid gap-4 md:grid-cols-2">
+                        <div class="grid content-start gap-2">
+                            <Label for="customer_id">{{ $t('Entreprise') }} *</Label>
+                            <NativeSelect id="customer_id" v-model="form.customer_id" required>
+                                <option :value="undefined">{{ $t('Sélectionner une entreprise') }}</option>
+                                <option v-for="c in customers" :key="c.id" :value="c.id">{{ c.name }}</option>
+                            </NativeSelect>
+                            <InputError :message="form.errors.customer_id" />
+                        </div>
+                        <div class="grid content-start gap-2">
+                            <Label for="contact_id">{{ $t('Contact') }} *</Label>
+                            <NativeSelect id="contact_id" v-model="form.contact_id" required>
+                                <option :value="undefined">{{ $t('Sélectionner un contact') }}</option>
+                                <option v-for="c in contacts" :key="c.id" :value="c.id">{{ c.name }}</option>
+                            </NativeSelect>
+                            <InputError :message="form.errors.contact_id" />
+                        </div>
                     </div>
-                </form>
-            </div>
+                </FormSection>
+
+                <FormSection :title="$t('Contrat')">
+                    <div class="grid content-start gap-2">
+                        <Label for="contract_number">{{ $t('Numéro de contrat') }}</Label>
+                        <div class="flex flex-col gap-2 sm:flex-row">
+                            <NativeSelect
+                                v-if="contracts.length"
+                                v-model="form.contract_id"
+                                class="sm:w-1/2"
+                                :aria-label="$t('Contrat de l\'application')"
+                                @change="onContractChange"
+                            >
+                                <option :value="null">{{ $t('Saisie libre') }}</option>
+                                <option v-for="c in contracts" :key="c.id" :value="c.id">
+                                    {{ c.reference }} — {{ c.title }}{{ c.customer_name ? ` (${c.customer_name})` : '' }} ·
+                                    {{ statusLabel(c.status) }}
+                                </option>
+                            </NativeSelect>
+                            <Input
+                                id="contract_number"
+                                v-model="form.contract_number"
+                                :required="!form.contract_id"
+                                :readonly="!!form.contract_id"
+                                maxlength="255"
+                                :placeholder="$t('Ex. : PO-2025-014')"
+                                class="read-only:bg-muted"
+                            />
+                        </div>
+                        <p v-if="linkedContract" class="text-xs text-muted-foreground">
+                            <a :href="route('contracts.edit', linkedContract.id)" class="underline hover:text-foreground">{{
+                                $t('Ouvrir le contrat :reference', { reference: linkedContract.reference })
+                            }}</a>
+                        </p>
+                        <p v-else-if="contracts.length" class="text-xs text-muted-foreground">
+                            {{
+                                $t(
+                                    "Choisissez un contrat créé dans l'application ou saisissez librement le numéro (bon de commande, contrat du client…).",
+                                )
+                            }}
+                        </p>
+                        <InputError :message="form.errors.contract_number" />
+                        <InputError :message="form.errors.contract_id" />
+                    </div>
+                </FormSection>
+
+                <FormActions
+                    :label="project?.id ? $t('Enregistrer') : $t('Créer')"
+                    :processing="form.processing"
+                    :cancel-href="route('project.list')"
+                />
+            </form>
         </div>
     </AppLayout>
 </template>

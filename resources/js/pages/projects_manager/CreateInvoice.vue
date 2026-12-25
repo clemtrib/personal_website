@@ -1,13 +1,15 @@
 <script setup lang="ts">
+import EmptyState from '@/components/layout/EmptyState.vue';
+import PageHeader from '@/components/layout/PageHeader.vue';
 import Toast from '@/components/Toast.vue';
+import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router, usePage } from '@inertiajs/vue3';
-import { FileText } from 'lucide-vue-next';
+import { Building2, ChevronRight, FileText, ListChecks } from 'lucide-vue-next';
 import { onMounted, ref } from 'vue';
 
-import { trans as t } from '@/composables/useTrans';
-import { currentHtmlLang } from '@/composables/useTrans';
+import { currentHtmlLang, trans as t } from '@/composables/useTrans';
 const breadcrumbs: BreadcrumbItem[] = [
     {
         title: t('Projets'),
@@ -15,7 +17,7 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
     {
         title: t('Créer une facture'),
-    }
+    },
 ];
 
 // Types
@@ -38,7 +40,7 @@ interface Props {
     selectedCustomerId?: number;
     tasks?: Task[];
 }
-const props = withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<Props>(), {
     customers: () => [],
     tasks: () => [],
 });
@@ -72,10 +74,6 @@ const generateInvoice = async () => {
             },
             {
                 preserveState: false, // Pour permettre la redirection
-                onSuccess: (response) => {
-                    // La redirection se fera automatiquement avec le message flash
-                    console.log('Facture générée avec succès');
-                },
                 onError: (errors) => {
                     console.error('Erreur lors de la génération:', errors);
                 },
@@ -95,58 +93,61 @@ const formatCurrency = (amount: number) => amount.toLocaleString(currentHtmlLang
     <Head :title="$t('Création de facture')" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <template #header>
-            <h2 class="text-xl font-semibold leading-tight text-gray-800">{{ $t('Création de facture') }}</h2>
-        </template>
-
-        <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
-            <div
-                class="relative flex-1 overflow-hidden rounded-xl border border-sidebar-border/70 bg-white p-6 dark:border-sidebar-border dark:bg-gray-900"
+        <div class="flex flex-col gap-4 p-4">
+            <PageHeader
+                :title="$t('Création de facture')"
+                :description="selectedCustomerId ? $t('Cochez les tâches à reprendre sur la facture.') : $t('Choisissez le client à facturer.')"
             >
-                <!-- Clients -->
-                <section class="mb-8" v-if="!selectedCustomerId">
-                    <h3 class="mb-4 text-lg font-semibold">{{ $t('Clients à facturer') }}</h3>
-                    <div v-if="customers.length === 0" class="text-gray-500">{{ $t('Aucun client avec des tâches à facturer') }}</div>
-                    <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                        <div
-                            v-for="customer in customers"
-                            :key="customer.id"
-                            @click="handleCustomerClick(customer.id)"
-                            class="cursor-pointer rounded border bg-white p-3 transition hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:hover:bg-gray-800"
-                        >
-                            {{ customer.name }}
-                        </div>
-                    </div>
-                </section>
+                <Button v-if="selectedTasks.length > 0" @click="generateInvoice">
+                    <FileText class="h-4 w-4" />
+                    {{ $t('Générer la facture (:count tâches sélectionnées)', { count: selectedTasks.length }) }}
+                </Button>
+            </PageHeader>
 
-                <!-- Tâches -->
-                <section v-if="selectedCustomerId" class="mb-8">
-                    <h3 class="mb-4 text-lg font-semibold">{{ $t('Tâches à facturer') }}</h3>
-                    <div v-if="!tasks || tasks.length === 0" class="text-gray-500">{{ $t('Aucune tâche à facturer pour ce client') }}</div>
-                    <div v-else class="space-y-3">
-                        <div v-for="task in tasks" :key="task.id" class="flex items-center rounded border p-3 dark:border-gray-700">
-                            <input :id="`task-${task.id}`" v-model="selectedTasks" :value="task.id" type="checkbox" class="mr-3 h-5 w-5" />
-                            <div class="flex-1">
-                                <h4 class="font-medium">{{ task.name }}</h4>
-                                <p class="text-sm text-gray-600 dark:text-gray-400">
-                                    {{ $t('Projet: :name | Montant: :hourly_rate', { name: task.project.name, hourly_rate: formatCurrency(task.estimated_hours * task.hourly_rate) }) }}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Bouton Génération -->
-                <div v-if="selectedTasks.length > 0">
+            <!-- Clients -->
+            <section v-if="!selectedCustomerId" class="flex flex-col gap-3">
+                <h2 class="text-sm font-semibold">{{ $t('Clients à facturer') }}</h2>
+                <EmptyState v-if="customers.length === 0" :icon="Building2" :text="$t('Aucun client avec des tâches à facturer')" />
+                <div v-else class="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
                     <button
-                        @click="generateInvoice"
-                        class="flex items-center gap-2 rounded bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+                        v-for="customer in customers"
+                        :key="customer.id"
+                        type="button"
+                        class="flex items-center justify-between rounded-xl border border-sidebar-border/70 p-4 text-left transition hover:bg-accent dark:border-sidebar-border"
+                        @click="handleCustomerClick(customer.id)"
                     >
-                        <FileText class="h-4 w-4" />
-                        {{ $t('Générer la facture (:count tâches sélectionnées)', { count: selectedTasks.length }) }}
+                        <span class="font-medium">{{ customer.name }}</span>
+                        <ChevronRight class="h-4 w-4 text-muted-foreground" />
                     </button>
                 </div>
-            </div>
+            </section>
+
+            <!-- Tâches -->
+            <section v-else class="flex flex-col gap-3">
+                <h2 class="text-sm font-semibold">{{ $t('Tâches à facturer') }}</h2>
+                <EmptyState v-if="!tasks || tasks.length === 0" :icon="ListChecks" :text="$t('Aucune tâche à facturer pour ce client')" />
+                <div v-else class="flex flex-col gap-2">
+                    <label
+                        v-for="task in tasks"
+                        :key="task.id"
+                        :for="`task-${task.id}`"
+                        class="flex cursor-pointer items-center gap-3 rounded-xl border border-sidebar-border/70 p-4 transition hover:bg-accent/50 dark:border-sidebar-border"
+                    >
+                        <input :id="`task-${task.id}`" v-model="selectedTasks" :value="task.id" type="checkbox" class="h-4 w-4" />
+                        <div class="flex-1">
+                            <p class="font-medium">{{ task.name }}</p>
+                            <p class="text-sm text-muted-foreground">
+                                {{
+                                    $t('Projet: :name | Montant: :hourly_rate', {
+                                        name: task.project.name,
+                                        hourly_rate: formatCurrency(task.estimated_hours * task.hourly_rate),
+                                    })
+                                }}
+                            </p>
+                        </div>
+                    </label>
+                </div>
+            </section>
         </div>
     </AppLayout>
 </template>

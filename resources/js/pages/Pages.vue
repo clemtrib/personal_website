@@ -1,18 +1,19 @@
 <script setup lang="ts">
-import api from '@/api';
+import PageHeader from '@/components/layout/PageHeader.vue';
+import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { Head, usePage } from '@inertiajs/vue3';
-import PagesList from '../components/PagesList.vue';
-import DeleteModale from '../components/DeleteModale.vue';
-import Toast from '../components/Toast.vue';
-import { onMounted, ref, computed } from 'vue';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { CirclePlus } from 'lucide-vue-next';
+import { computed, onMounted, ref } from 'vue';
+import DeleteModale from '../components/DeleteModale.vue';
+import PagesList from '../components/PagesList.vue';
+import Toast from '../components/Toast.vue';
 
 import { trans as t } from '@/composables/useTrans';
 // État de la modale
 const showDeleteModal = ref(false);
-const objectIdToDelete = ref < number | null > (null);
+const objectIdToDelete = ref<number | null>(null);
 
 const openDeleteModal = (id: number) => {
     objectIdToDelete.value = id;
@@ -43,13 +44,12 @@ onMounted(async () => {
     const type = localStorage.getItem('flashType');
     if (message) {
         page.props.flash = {
-            [type]: message
+            [type]: message,
         };
         localStorage.removeItem('flashMessage');
         localStorage.removeItem('flashType');
     }
 });
-
 </script>
 
 <template>
@@ -57,21 +57,13 @@ onMounted(async () => {
     <Head :title="$t('Pages')" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <!-- Contenu principal -->
-        <div class="flex h-auto min-h-[50px] flex-col gap-4 rounded-xl p-4">
-            <div class="relative h-full rounded-xl border border-sidebar-border/70 dark:border-sidebar-border overflow-hidden">
-                <a :href="route('pages.create')" class="flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent">
-                    <component :is="CirclePlus" />
-                    <span>{{ $t('Ajouter') }}</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Liste des pages -->
-        <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
-            <div class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 dark:border-sidebar-border md:min-h-min">
-                <PagesList :pages="pages" @open-delete-modal="openDeleteModal" />
-            </div>
+        <div class="flex flex-col gap-4 p-4">
+            <PageHeader :title="$t('Pages')" :description="$t('Pages de contenu de votre site public.')">
+                <Button as-child>
+                    <Link :href="route('pages.create')"><CirclePlus class="h-4 w-4" /> {{ $t('Nouvelle page') }}</Link>
+                </Button>
+            </PageHeader>
+            <PagesList :pages="pages" @open-delete-modal="openDeleteModal" />
         </div>
 
         <!-- Modale de suppression -->

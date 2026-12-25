@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import EmptyState from '@/components/layout/EmptyState.vue';
+import PageHeader from '@/components/layout/PageHeader.vue';
+import Toast from '@/components/Toast.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { CirclePlus } from 'lucide-vue-next';
-import { computed, onMounted, ref } from 'vue';
+import { Archive } from 'lucide-vue-next';
+import { onMounted } from 'vue';
 
 import { trans as t } from '@/composables/useTrans';
 const breadcrumbs: BreadcrumbItem[] = [
@@ -12,28 +15,11 @@ const breadcrumbs: BreadcrumbItem[] = [
         href: route('projects_manager.dashboard'),
     },
     {
-        title: t('Tâches facturées')
-    }
+        title: t('Tâches facturées'),
+    },
 ];
 
-// État de la modale
-const showDeleteModal = ref(false);
-const objectIdToDelete = ref<number | null>(null);
-
-const openDeleteModal = (id: number) => {
-    objectIdToDelete.value = id;
-    showDeleteModal.value = true;
-};
-
-const closeDeleteModal = () => {
-    showDeleteModal.value = false;
-    objectIdToDelete.value = null;
-};
-
 const page = usePage();
-const bills = computed(() => page.props.bills);
-const customers = computed(() => page.props.customers);
-const filters = computed(() => page.props.filters);
 
 onMounted(async () => {
     const message = localStorage.getItem('flashMessage');
@@ -73,47 +59,28 @@ defineProps<Props>();
 </script>
 
 <template>
-    <!-- Alert -->
-    <div v-if="showAlert" class="fixed right-4 top-4 rounded border-green-400 bg-green-100 px-4 py-3 text-green-700">
-        {{ $page.props.flash.success }}
-    </div>
-
+    <Toast :flash="$page.props.flash" />
     <Head :title="$t('Tâches facturées')" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="flex h-auto min-h-[50px] flex-col gap-4 rounded-xl p-4">
-            <div class="relative h-full overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                <a :href="route('task.create')" class="flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent">
-                    <component :is="CirclePlus" />
-                    <span>{{ $t('Ajouter') }}</span>
-                </a>
-            </div>
-        </div>
-        <!-- Liste des tâches -->
-        <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
-            <div class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 dark:border-sidebar-border md:min-h-min">
-                <table class="min-w-full border border-gray-200 dark:border-gray-600">
-                    <thead class="bg-gray-100 dark:bg-gray-700">
+        <div class="flex flex-col gap-4 p-4">
+            <PageHeader :title="$t('Tâches facturées')" :description="$t('Tâches déjà reprises sur une facture.')" />
+
+            <EmptyState v-if="!tasks.length" :icon="Archive" :text="$t('Aucune tâche facturée pour l\'instant.')" />
+            <div v-else class="overflow-x-auto rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
+                <table class="w-full text-sm">
+                    <thead class="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
                         <tr>
-                            <th class="px-4 py-2 text-left">{{ $t('Tâche') }}</th>
-                            <th class="px-4 py-2 text-left">{{ $t('Projet') }}</th>
+                            <th class="px-4 py-3">{{ $t('Tâche') }}</th>
+                            <th class="px-4 py-3">{{ $t('Projet') }}</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr
-                            v-for="task in tasks"
-                            :key="task.id"
-                            class="border-t border-gray-200 hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-800"
-                        >
-                            <td class="px-4 py-2">
-                                <Link
-                                    :href="route('task.view', task.id)"
-                                    class="text-gray-500 dark:text-green-400"
-                                >
-                                    {{ task.name }}
-                                </Link>
+                        <tr v-for="task in tasks" :key="task.id" class="border-t">
+                            <td class="px-4 py-3">
+                                <Link :href="route('task.view', task.id)" class="font-medium hover:underline">{{ task.name }}</Link>
                             </td>
-                            <td class="px-4 py-2">{{ task.project.name }}</td>
+                            <td class="px-4 py-3 text-muted-foreground">{{ task.project?.name }}</td>
                         </tr>
                     </tbody>
                 </table>

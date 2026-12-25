@@ -1,8 +1,12 @@
 <script setup lang="ts">
+import ActionIcon from '@/components/layout/ActionIcon.vue';
+import EmptyState from '@/components/layout/EmptyState.vue';
+import PageHeader from '@/components/layout/PageHeader.vue';
+import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { CirclePlus, Pencil, Trash } from 'lucide-vue-next';
+import { CirclePlus, FolderKanban, Pencil, Trash2 } from 'lucide-vue-next';
 import { onMounted, ref } from 'vue';
 import DeleteModale from '../../components/DeleteModale.vue';
 import Toast from '../../components/Toast.vue';
@@ -77,18 +81,19 @@ const closeDeleteModal = () => {
 
 // Status formatter
 const getStatusClass = (status?: string) => {
-    const baseClass = 'px-2 py-1 rounded text-xs';
     switch (status) {
         case 'active':
-            return `${baseClass} bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100`;
+            return 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200';
         case 'completed':
-            return `${baseClass} bg-blue-100 text-blue-800 dark:bg-blue-800 dark:text-blue-100`;
+            return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200';
         case 'on_hold':
-            return `${baseClass} bg-yellow-100 text-yellow-800 dark:bg-yellow-800 dark:text-yellow-100`;
+            return 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200';
         default:
-            return `${baseClass} bg-red-100 text-red-800 dark:bg-red-800 dark:text-red-100`;
+            return 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200';
     }
 };
+const statusLabels: Record<string, string> = { active: t('Actif'), completed: t('Terminé'), on_hold: t('En pause'), cancelled: t('Annulé') };
+const statusLabel = (status?: string) => (status && statusLabels[status]) || status || '—';
 </script>
 
 <template>
@@ -96,78 +101,52 @@ const getStatusClass = (status?: string) => {
     <Head :title="$t('Projets')" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <template #header>
-            <h2 class="text-xl font-semibold leading-tight text-gray-800">{{ $t('Projets') }}</h2>
-        </template>
+        <div class="flex flex-col gap-4 p-4">
+            <PageHeader :title="$t('Projets')" :description="$t('Projets clients, leurs tâches et leur facturation.')">
+                <Button as-child>
+                    <Link :href="route('project.create')"><CirclePlus class="h-4 w-4" /> {{ $t('Nouveau projet') }}</Link>
+                </Button>
+            </PageHeader>
 
-        <!-- Bouton Ajouter -->
-        <div class="flex h-auto min-h-[50px] flex-col gap-4 rounded-xl p-4">
-            <div class="relative h-full overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                <a :href="route('project.create')" class="flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent">
-                    <component :is="CirclePlus" />
-                    <span>{{ $t('Ajouter') }}</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Liste des projets -->
-        <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
-            <div class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 dark:border-sidebar-border md:min-h-min">
-                <table class="min-w-full border border-gray-200 dark:border-gray-600">
-                    <thead class="bg-gray-100 dark:bg-gray-700">
+            <EmptyState v-if="!projects.length" :icon="FolderKanban" :text="$t('Aucun projet pour l\'instant.')" />
+            <div v-else class="overflow-x-auto rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
+                <table class="w-full text-sm">
+                    <thead class="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
                         <tr>
-                            <th class="px-4 py-2 text-left">{{ $t('Nom') }}</th>
-                            <th class="px-4 py-2 text-left">{{ $t('Numéro de contrat') }}</th>
-                            <th class="px-4 py-2 text-left">{{ $t('Entreprise') }}</th>
-                            <th class="px-4 py-2 text-left">{{ $t('Contact') }}</th>
-                            <th class="px-4 py-2 text-left">{{ $t('Statut') }}</th>
-                            <th class="px-4 py-2 text-left">{{ $t('Actions') }}</th>
+                            <th class="px-4 py-3">{{ $t('Nom') }}</th>
+                            <th class="px-4 py-3">{{ $t('Numéro de contrat') }}</th>
+                            <th class="px-4 py-3">{{ $t('Entreprise') }}</th>
+                            <th class="px-4 py-3">{{ $t('Contact') }}</th>
+                            <th class="px-4 py-3">{{ $t('Statut') }}</th>
+                            <th class="px-4 py-3 text-right">{{ $t('Actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr
-                            v-for="project in projects"
-                            :key="project.id"
-                            class="border-t border-gray-200 hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-800"
-                        >
-                            <td class="px-4 py-2">
-                                <Link :href="route('project.stats', project.id)" class="text-gray-500 dark:text-green-400">
-                                    {{ project.name }}
-                                </Link>
+                        <tr v-for="project in projects" :key="project.id" class="border-t">
+                            <td class="px-4 py-3">
+                                <Link :href="route('project.stats', project.id)" class="font-medium hover:underline">{{ project.name }}</Link>
                             </td>
-                            <td class="px-4 py-2">
+                            <td class="px-4 py-3">
                                 <Link
                                     v-if="project.contract_id"
                                     :href="route('contracts.edit', project.contract_id)"
-                                    class="text-green-700 hover:underline dark:text-green-400"
+                                    class="font-mono text-xs hover:underline"
                                     >{{ project.contract_number }}</Link
                                 >
-                                <template v-else>{{ project.contract_number }}</template>
+                                <span v-else class="font-mono text-xs text-muted-foreground">{{ project.contract_number || '—' }}</span>
                             </td>
-                            <td class="px-4 py-2">{{ project.customer?.name }}</td>
-                            <td class="px-4 py-2">{{ project.contact?.name }}</td>
-                            <td class="px-4 py-2">
-                                <span :class="getStatusClass(project.status)">
-                                    {{ project.status }}
-                                </span>
+                            <td class="px-4 py-3 text-muted-foreground">{{ project.customer?.name || '—' }}</td>
+                            <td class="px-4 py-3 text-muted-foreground">{{ project.contact?.name || '—' }}</td>
+                            <td class="px-4 py-3">
+                                <span class="rounded-full px-2.5 py-0.5 text-xs font-medium" :class="getStatusClass(project.status)">{{
+                                    statusLabel(project.status)
+                                }}</span>
                             </td>
-                            <td class="flex gap-2 px-4 py-2">
-                                <!-- Modifier -->
-                                <Link
-                                    :href="route('project.show', project.id)"
-                                    class="flex items-center gap-2 rounded-lg bg-blue-100 px-3 py-2 text-sm transition hover:bg-blue-200 dark:bg-blue-900/30 dark:hover:bg-blue-900/50"
-                                >
-                                    <Pencil class="h-4 w-4" /> {{ $t('Modifier') }}
-                                </Link>
-
-                                <!-- Supprimer -->
-                                <button
-                                    @click="openDeleteModal(project.id)"
-                                    class="flex items-center gap-2 rounded-lg bg-red-100 px-3 py-2 text-sm transition hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50"
-                                >
-                                    <Trash class="h-4 w-4" />
-                                    <span>{{ $t('Supprimer') }}</span>
-                                </button>
+                            <td class="px-4 py-3">
+                                <div class="flex justify-end gap-1">
+                                    <ActionIcon :icon="Pencil" :title="$t('Modifier')" :href="route('project.show', project.id)" />
+                                    <ActionIcon :icon="Trash2" :title="$t('Supprimer')" danger @click="openDeleteModal(project.id)" />
+                                </div>
                             </td>
                         </tr>
                     </tbody>
