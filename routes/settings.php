@@ -87,6 +87,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::delete('/languages/{language}', [LanguageController::class, 'destroy'])->name('admin.languages.destroy');
 
     Route::get('/alerts', [AlertController::class, 'index'])->name('admin.alerts');
+    Route::post('/alerts/reorder', [AlertController::class, 'reorder'])->name('admin.alerts.reorder');
     Route::get('/alerts/create', [AlertController::class, 'create'])->name('admin.alerts.create');
     Route::post('/alerts', [AlertController::class, 'store'])->name('admin.alerts.store');
     Route::get('/alerts/{alert}/edit', [AlertController::class, 'edit'])->name('admin.alerts.edit');

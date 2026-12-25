@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NativeSelect } from '@/components/ui/native-select';
 import { formatDate, formatMoney } from '@/composables/useFormat';
 import { trans as t } from '@/composables/useTrans';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -26,6 +27,7 @@ interface DocumentRow {
     awaiting_signature?: boolean;
     customer_name: string | null;
     amount_due: number | null;
+    related_contract: { id: number; reference: string; title: string } | null;
     updated_at: string;
 }
 interface CustomerOption {
@@ -111,6 +113,20 @@ const labels = computed(() =>
                 },
 );
 
+// Avenants et mises en demeure : filtre par contrat cité
+const citesContract = computed(() => isAmendment.value || isLetter.value);
+const contractFilter = ref<number | 'none' | ''>('');
+const citedContracts = computed(() => {
+    const seen = new Map<number, { id: number; reference: string; title: string }>();
+    props.documents.forEach((d) => d.related_contract && seen.set(d.related_contract.id, d.related_contract));
+    return [...seen.values()].sort((a, b) => a.reference.localeCompare(b.reference));
+});
+const visibleDocuments = computed(() => {
+    if (!citesContract.value || contractFilter.value === '') return props.documents;
+    if (contractFilter.value === 'none') return props.documents.filter((d) => !d.related_contract);
+    return props.documents.filter((d) => d.related_contract?.id === contractFilter.value);
+});
+
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'CRM' }, { title: labels.value.title, href: `/dashboard/${prefix.value}/list` }];
 const page = usePage();
 
@@ -162,13 +178,28 @@ const deleteId = ref<number | null>(null);
                 <Button variant="outline" @click="showCreate = true">{{ labels.first }}</Button>
             </div>
 
-            <div v-else class="overflow-x-auto rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
+            <div v-if="documents.length && citesContract" class="flex flex-wrap items-center gap-2">
+                <Label for="contract-filter" class="text-sm text-muted-foreground">{{ $t('Contrat') }}</Label>
+                <NativeSelect id="contract-filter" v-model="contractFilter" class="w-auto min-w-64">
+                    <option value="">{{ $t('Tous les contrats') }}</option>
+                    <option v-for="c in citedContracts" :key="c.id" :value="c.id">{{ c.reference }} — {{ c.title }}</option>
+                    <option value="none">{{ $t('Sans contrat cité') }}</option>
+                </NativeSelect>
+                <span class="text-sm text-muted-foreground">{{ $tc(':count document|:count documents', visibleDocuments.length) }}</span>
+            </div>
+
+            <div v-if="documents.length && !visibleDocuments.length" class="rounded-xl border border-dashed p-10 text-center text-muted-foreground">
+                {{ $t('Aucun document pour ce contrat.') }}
+            </div>
+
+            <div v-else-if="documents.length" class="overflow-x-auto rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
                 <table class="w-full text-sm">
                     <thead class="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
                         <tr>
                             <th class="px-4 py-3">{{ $t('Référence') }}</th>
                             <th class="px-4 py-3">{{ isLetter ? $t('Objet') : $t('Titre') }}</th>
                             <th class="px-4 py-3">{{ $t('Client') }}</th>
+                            <th v-if="citesContract" class="px-4 py-3">{{ $t('Contrat') }}</th>
                             <th v-if="isLetter || isQuote" class="px-4 py-3 text-right">{{ isLetter ? $t('Montant réclamé') : $t('Montant') }}</th>
                             <th class="px-4 py-3">{{ $t('Statut') }}</th>
                             <th class="px-4 py-3">{{ $t('Modifié le') }}</th>
@@ -176,12 +207,22 @@ const deleteId = ref<number | null>(null);
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="d in documents" :key="d.id" class="border-t">
+                        <tr v-for="d in visibleDocuments" :key="d.id" class="border-t">
                             <td class="px-4 py-3 font-mono text-xs">{{ d.reference }}</td>
                             <td class="px-4 py-3">
                                 <Link :href="route(`${prefix}.edit`, d.id)" class="font-medium hover:underline">{{ d.title }}</Link>
                             </td>
                             <td class="px-4 py-3">{{ d.customer_name || '—' }}</td>
+                            <td v-if="citesContract" class="px-4 py-3">
+                                <Link
+                                    v-if="d.related_contract"
+                                    :href="route('contracts.edit', d.related_contract.id)"
+                                    class="font-mono text-xs hover:underline"
+                                    :title="d.related_contract.title"
+                                    >{{ d.related_contract.reference }}</Link
+                                >
+                                <span v-else class="text-muted-foreground">—</span>
+                            </td>
                             <td v-if="isLetter || isQuote" class="px-4 py-3 text-right font-medium">{{ formatMoney(d.amount_due) }}</td>
                             <td class="px-4 py-3">
                                 <DocumentStatusBadge :status="d.status" :awaiting-signature="d.awaiting_signature" />

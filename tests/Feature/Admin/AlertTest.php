@@ -108,4 +108,43 @@ class AlertTest extends TestCase
 
         $this->assertDatabaseMissing('alerts', ['id' => $alert->id]);
     }
+
+    public function test_admin_can_reorder_alerts_and_banner_follows_the_order(): void
+    {
+        $admin = User::factory()->admin()->create(['onboarding_completed_at' => now()]);
+        $first = Alert::create(['content' => 'Première', 'scope' => 'all', 'order' => 1]);
+        $second = Alert::create(['content' => 'Seconde', 'scope' => 'all', 'order' => 2]);
+
+        $this->actingAs($admin)
+            ->post('/admin/alerts/reorder', ['ids' => [$second->id, $first->id]])
+            ->assertRedirect();
+
+        $this->assertSame(1, $second->fresh()->order);
+        $this->assertSame(2, $first->fresh()->order);
+
+        $this->actingAs($admin)
+            ->get('/admin/alerts')
+            ->assertInertia(fn ($page) => $page
+                ->where('alerts.0.id', $second->id)
+                ->where('alerts.1.id', $first->id));
+    }
+
+    public function test_new_alert_is_placed_first(): void
+    {
+        $admin = User::factory()->admin()->create(['onboarding_completed_at' => now()]);
+        $existing = Alert::create(['content' => 'Ancienne', 'scope' => 'all', 'order' => 1]);
+
+        $this->actingAs($admin)->post('/admin/alerts', ['content' => 'Nouvelle', 'scope' => 'all']);
+
+        $this->assertSame(1, Alert::where('content', 'Nouvelle')->value('order'));
+        $this->assertSame(2, $existing->fresh()->order);
+    }
+
+    public function test_non_admin_cannot_reorder_alerts(): void
+    {
+        $user = User::factory()->onboarded()->create();
+        $alert = Alert::create(['content' => 'Texte', 'scope' => 'all']);
+
+        $this->actingAs($user)->post('/admin/alerts/reorder', ['ids' => [$alert->id]])->assertForbidden();
+    }
 }

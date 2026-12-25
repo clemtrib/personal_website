@@ -12,12 +12,19 @@ class Alert extends Model
         'starts_at',
         'ends_at',
         'scope',
+        'order',
     ];
 
     protected $casts = [
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',
     ];
+
+    /** Ordre choisi dans Admin › Alertes. */
+    public function scopeOrdered(Builder $query): Builder
+    {
+        return $query->orderBy('order')->orderByDesc('id');
+    }
 
     public function scopeActive(Builder $query): Builder
     {

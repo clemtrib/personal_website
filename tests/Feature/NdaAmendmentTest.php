@@ -94,5 +94,9 @@ class NdaAmendmentTest extends TestCase
         ])->assertSessionHasNoErrors();
         $this->assertSame($contract->id, $amendment->fresh()->related_contract_id);
         $this->actingAs($user)->get("/dashboard/amendments/{$amendment->id}/pdf")->assertOk();
+
+        // La liste transmet le contrat cité (filtre par numéro de contrat)
+        $this->actingAs($user)->get('/dashboard/amendments/list')
+            ->assertInertia(fn ($p) => $p->where('documents.0.related_contract.reference', 'CT-0001')->where('documents.0.related_contract.id', $contract->id));
     }
 }

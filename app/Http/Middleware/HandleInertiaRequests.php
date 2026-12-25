@@ -82,7 +82,7 @@ class HandleInertiaRequests extends Middleware
             })(),
             'alerts' => (function () {
                 try {
-                    return Alert::active()->get(['id', 'content', 'scope']);
+                    return Alert::active()->ordered()->get(['id', 'content', 'scope']);
                 } catch (\Exception $e) {
                     return [];
                 }

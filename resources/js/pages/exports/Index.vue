@@ -131,7 +131,7 @@ const downloadUrl = (card: ExportCard) =>
     <Head :title="$t('Exports comptables')" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <div class="mx-auto w-full max-w-5xl space-y-6 p-4">
+        <div class="w-full space-y-6 p-4">
             <div>
                 <h1 class="flex items-center gap-2 text-xl font-semibold"><FileSpreadsheet class="h-5 w-5" /> {{ $t('Exports comptables') }}</h1>
                 <p class="mt-1 text-sm text-muted-foreground">

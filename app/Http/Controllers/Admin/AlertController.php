@@ -7,6 +7,7 @@ use App\Models\Alert;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -17,7 +18,7 @@ class AlertController extends Controller
     public function index(): Response
     {
         return Inertia::render('admin/Alerts', [
-            'alerts' => Alert::orderByDesc('created_at')->get(),
+            'alerts' => Alert::ordered()->get(),
         ]);
     }
 
@@ -32,7 +33,11 @@ class AlertController extends Controller
     {
         $validated = $this->validateAlert($request);
 
-        Alert::create($validated);
+        // Une nouvelle alerte s'affiche en premier
+        DB::transaction(function () use ($validated) {
+            Alert::query()->increment('order');
+            Alert::create($validated + ['order' => 1]);
+        });
 
         return to_route('admin.alerts')->with('success', __('Alerte créée.'));
     }
@@ -51,6 +56,22 @@ class AlertController extends Controller
         $alert->update($validated);
 
         return to_route('admin.alerts')->with('success', __('Alerte mise à jour.'));
+    }
+
+    public function reorder(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids'   => ['required', 'array'],
+            'ids.*' => ['integer', 'exists:alerts,id'],
+        ]);
+
+        DB::transaction(function () use ($validated) {
+            foreach ($validated['ids'] as $index => $id) {
+                Alert::whereKey($id)->update(['order' => $index + 1]);
+            }
+        });
+
+        return back();
     }
 
     public function destroy(Alert $alert): RedirectResponse

@@ -88,7 +88,8 @@ class ContractController extends Controller
                 ->ofType($type)
                 ->latest('updated_at')
                 ->withExists(['signatures as awaiting_signature' => fn ($q) => $q->whereNull('signed_at')->whereNull('cancelled_at')->where('token_expires_at', '>', now())])
-                ->get(['id', 'type', 'number', 'title', 'status', 'customer', 'provider', 'bills', 'meta', 'updated_at', 'finalized_at'])
+                ->with('relatedContract:id,type,number,title')
+                ->get(['id', 'type', 'number', 'title', 'status', 'customer', 'provider', 'bills', 'meta', 'updated_at', 'finalized_at', 'related_contract_id'])
                 ->map(fn (Contract $c) => [
                     'id'            => $c->id,
                     'reference'     => $c->reference,
@@ -97,6 +98,10 @@ class ContractController extends Controller
                     'customer_name' => ($c->customer['company'] ?? null) ?: ($c->customer['person_name'] ?? null),
                     'amount_due'    => $c->isDemandLetter() ? $c->amountDue() : ($c->isQuote() ? $c->quoteTotals()['total'] : null),
                     'awaiting_signature' => (bool) $c->awaiting_signature,
+                    // Avenant, mise en demeure : contrat cité (filtre de la liste)
+                    'related_contract' => $c->relatedContract
+                        ? ['id' => $c->relatedContract->id, 'reference' => $c->relatedContract->reference, 'title' => $c->relatedContract->title]
+                        : null,
                     'updated_at'    => $c->updated_at,
                 ]),
             'customers'     => $customers,
