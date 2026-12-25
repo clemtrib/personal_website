@@ -143,12 +143,12 @@ const getPaymentStatusClass = (paymentStatus: string): string => {
                 <div class="rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
                     <p class="flex items-center gap-2 text-sm text-muted-foreground"><DollarSign class="h-4 w-4" /> {{ $t('Montant facturé') }}</p>
                     <p class="mt-1 text-2xl font-bold">{{ formatCurrency(stats.total_revenue) }}</p>
+                    <p class="text-xs text-muted-foreground">{{ $t('Tâches déjà reprises sur une facture') }}</p>
                 </div>
                 <div class="rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
-                    <p class="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Clock class="h-4 w-4" /> {{ $t('Encaissements en attente') }}
-                    </p>
+                    <p class="flex items-center gap-2 text-sm text-muted-foreground"><Clock class="h-4 w-4" /> {{ $t('Reste à facturer') }}</p>
                     <p class="mt-1 text-2xl font-bold">{{ formatCurrency(stats.pending_payments) }}</p>
+                    <p class="text-xs text-muted-foreground">{{ $t('Tâches pas encore facturées') }}</p>
                 </div>
             </div>
 

@@ -14,15 +14,7 @@ import { trans as t } from '@/composables/useTrans';
 const page = usePage<SharedData>();
 const isAdmin = computed(() => page.props.auth?.is_admin ?? false);
 
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: t('CMS'),
-        href: route('dashboard'),
-    },
-    {
-        title: t('Dashboard'),
-    },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: t('Tableau de bord') }];
 
 defineProps<{
     name?: string;

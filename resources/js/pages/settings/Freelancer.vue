@@ -439,19 +439,4 @@ function clearPosition() {
 .custom-quill-style :deep(.ql-toolbar) {
     border-radius: 6px 6px 0 0;
 }
-.dark .custom-quill-style :deep(.ql-toolbar),
-.dark .custom-quill-style :deep(.ql-container) {
-    background: #1f2937;
-    border-color: #374151;
-    color: #f9fafb;
-}
-.dark .custom-quill-style :deep(.ql-editor.ql-blank::before) {
-    color: #6b7280;
-}
-.dark .custom-quill-style :deep(.ql-stroke) {
-    stroke: #9ca3af;
-}
-.dark .custom-quill-style :deep(.ql-fill) {
-    fill: #9ca3af;
-}
 </style>

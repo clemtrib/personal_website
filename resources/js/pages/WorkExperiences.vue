@@ -12,10 +12,7 @@ import WorkExperiencesList from '../components/WorkExperiencesList.vue';
 
 import { trans as t } from '@/composables/useTrans';
 const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: t('CMS'),
-        href: route('dashboard'),
-    },
+    { title: t('Page personnelle') },
     {
         title: t('Expériences'),
         href: '/dashboard/experiences/list',

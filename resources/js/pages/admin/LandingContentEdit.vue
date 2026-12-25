@@ -42,7 +42,7 @@ function submit() {
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
         <Head :title="$t('Modifier — Page d\'accueil')" />
-        <div class="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
+        <div class="flex w-full flex-col gap-4 p-4">
             <div>
                 <h1 class="text-xl font-bold">{{ $t("Page d'accueil (:app)", { app: saasName }) }}</h1>
                 <p class="text-sm text-muted-foreground">{{ $t('Modifie le contenu affiché sur la page de présentation publique (/).') }}</p>
@@ -75,44 +75,46 @@ function submit() {
                     </div>
                 </FormSection>
 
-                <FormSection :title="$t('Carte 1 — :app CRM', { app: saasName })">
-                    <div class="grid gap-2">
-                        <Label for="card1_title">{{ $t('Titre') }}</Label>
-                        <Input id="card1_title" v-model="form.card1_title" />
-                        <InputError :message="form.errors.card1_title" />
-                    </div>
-                    <div class="grid gap-2">
-                        <Label for="card1_description">{{ $t('Description') }}</Label>
-                        <Textarea id="card1_description" v-model="form.card1_description" rows="2" />
-                        <InputError :message="form.errors.card1_description" />
-                    </div>
-                </FormSection>
+                <div class="grid gap-4 lg:grid-cols-3">
+                    <FormSection :title="$t('Carte 1 — :app CRM', { app: saasName })">
+                        <div class="grid gap-2">
+                            <Label for="card1_title">{{ $t('Titre') }}</Label>
+                            <Input id="card1_title" v-model="form.card1_title" />
+                            <InputError :message="form.errors.card1_title" />
+                        </div>
+                        <div class="grid gap-2">
+                            <Label for="card1_description">{{ $t('Description') }}</Label>
+                            <Textarea id="card1_description" v-model="form.card1_description" rows="2" />
+                            <InputError :message="form.errors.card1_description" />
+                        </div>
+                    </FormSection>
 
-                <FormSection :title="$t('Carte 2 — Répertoire freelance')">
-                    <div class="grid gap-2">
-                        <Label for="card2_title">{{ $t('Titre') }}</Label>
-                        <Input id="card2_title" v-model="form.card2_title" />
-                        <InputError :message="form.errors.card2_title" />
-                    </div>
-                    <div class="grid gap-2">
-                        <Label for="card2_description">{{ $t('Description') }}</Label>
-                        <Textarea id="card2_description" v-model="form.card2_description" rows="2" />
-                        <InputError :message="form.errors.card2_description" />
-                    </div>
-                </FormSection>
+                    <FormSection :title="$t('Carte 2 — Répertoire freelance')">
+                        <div class="grid gap-2">
+                            <Label for="card2_title">{{ $t('Titre') }}</Label>
+                            <Input id="card2_title" v-model="form.card2_title" />
+                            <InputError :message="form.errors.card2_title" />
+                        </div>
+                        <div class="grid gap-2">
+                            <Label for="card2_description">{{ $t('Description') }}</Label>
+                            <Textarea id="card2_description" v-model="form.card2_description" rows="2" />
+                            <InputError :message="form.errors.card2_description" />
+                        </div>
+                    </FormSection>
 
-                <FormSection :title="$t('Carte 3 — Portfolio')">
-                    <div class="grid gap-2">
-                        <Label for="card3_title">{{ $t('Titre') }}</Label>
-                        <Input id="card3_title" v-model="form.card3_title" />
-                        <InputError :message="form.errors.card3_title" />
-                    </div>
-                    <div class="grid gap-2">
-                        <Label for="card3_description">{{ $t('Description') }}</Label>
-                        <Textarea id="card3_description" v-model="form.card3_description" rows="2" />
-                        <InputError :message="form.errors.card3_description" />
-                    </div>
-                </FormSection>
+                    <FormSection :title="$t('Carte 3 — Portfolio')">
+                        <div class="grid gap-2">
+                            <Label for="card3_title">{{ $t('Titre') }}</Label>
+                            <Input id="card3_title" v-model="form.card3_title" />
+                            <InputError :message="form.errors.card3_title" />
+                        </div>
+                        <div class="grid gap-2">
+                            <Label for="card3_description">{{ $t('Description') }}</Label>
+                            <Textarea id="card3_description" v-model="form.card3_description" rows="2" />
+                            <InputError :message="form.errors.card3_description" />
+                        </div>
+                    </FormSection>
+                </div>
 
                 <FormSection :title="$t('Section tarifs')">
                     <div class="grid gap-2">

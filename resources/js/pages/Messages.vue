@@ -9,10 +9,7 @@ import Toast from '../components/Toast.vue';
 
 import { trans as t } from '@/composables/useTrans';
 const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: t('CMS'),
-        href: route('dashboard'),
-    },
+    { title: t('Page personnelle') },
     {
         title: t('Messages'),
         href: '/dashboard/messages/list',

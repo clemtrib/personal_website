@@ -5,10 +5,7 @@ import HobbiesForm from '../components/HobbiesForm.vue';
 
 import { trans as t } from '@/composables/useTrans';
 const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: t('CMS'),
-        href: route('dashboard'),
-    },
+    { title: t('Page personnelle') },
     {
         title: t('Loisirs'),
         href: '/dashboard/hobbies/list',

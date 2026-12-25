@@ -10,7 +10,6 @@ interface Task {
     id: number;
     name: string;
     status: string; // pending, in_progress, completed, cancelled
-    isDragging?: boolean;
     project?: { name: string } | null;
 }
 
@@ -35,14 +34,12 @@ const statuses = [
 
 // État réactif
 const columns = reactive<TasksByStatus>({});
-const isDraggingOver = reactive<{ [key: string]: boolean }>({});
 const originalColumns = ref<TasksByStatus>({});
 
 // Initialiser les colonnes
 const initializeColumns = () => {
     statuses.forEach(({ key }) => {
         columns[key] = props.tasks.filter((t) => t.status === key);
-        isDraggingOver[key] = false;
     });
 };
 
@@ -133,7 +130,6 @@ onMounted(() => {
             v-for="status in statuses"
             :key="status.key"
             class="flex min-h-[400px] flex-1 flex-col rounded-xl border border-sidebar-border/70 bg-muted/40 p-3 transition-colors dark:border-sidebar-border"
-            :class="{ 'bg-accent': isDraggingOver[status.key] }"
         >
             <h2 class="mb-3 flex items-center justify-between px-1 text-xs font-semibold uppercase text-muted-foreground">
                 {{ status.label }}
