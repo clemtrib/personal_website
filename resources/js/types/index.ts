@@ -7,6 +7,8 @@ export interface Auth {
     subscribed: boolean;
     on_trial: boolean;
     trial_ends_at: string | null;
+    subscription_access?: 'full' | 'past_due' | 'read_only' | 'none' | null;
+    subscription_pending?: boolean;
 }
 
 export interface BreadcrumbItem {

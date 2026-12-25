@@ -40,7 +40,7 @@ watch(
     },
 );
 
-// Passer en "complet" remet le solde restant ; en "partiel" on laisse saisir
+// "Complet" : la somme reçue est le reste à payer (champ grisé, non modifiable) ; "partiel" : saisie libre jusqu'au reste à payer
 watch(
     () => form.type,
     (type) => {
@@ -73,7 +73,7 @@ const methods = [
                     <DialogTitle>{{ $t('Enregistrer un paiement — Facture #:id', { id: bill?.number ?? bill?.id }) }}</DialogTitle>
                     <DialogDescription v-if="bill">
                         {{
-                            $t('Total : :total $ · Déjà reçu : :amount_paid $ · Reste dû : :amount_due $', {
+                            $t('Total : :total $ · Déjà reçu : :amount_paid $ · Reste à payer : :amount_due $', {
                                 total: bill.total,
                                 amount_paid: bill.amount_paid.toFixed(2),
                                 amount_due: bill.amount_due.toFixed(2),
@@ -103,7 +103,21 @@ const methods = [
                 <div class="grid grid-cols-2 gap-4">
                     <div class="grid gap-2">
                         <Label for="payment-amount">{{ $t('Somme reçue ($)') }}</Label>
-                        <Input id="payment-amount" type="number" step="0.01" min="0.01" v-model="form.amount" required />
+                        <Input
+                            id="payment-amount"
+                            type="number"
+                            step="0.01"
+                            min="0.01"
+                            :max="bill?.amount_due"
+                            v-model="form.amount"
+                            :disabled="form.type === 'full'"
+                            :readonly="form.type === 'full'"
+                            class="disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-70"
+                            required
+                        />
+                        <p v-if="form.type === 'full'" class="text-xs text-muted-foreground">
+                            {{ $t('Paiement complet : la somme reçue est le reste à payer.') }}
+                        </p>
                         <InputError :message="form.errors.amount" />
                     </div>
                     <div class="grid gap-2">

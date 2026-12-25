@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use \Illuminate\Http\Request;
+use App\Services\BackupService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 
@@ -40,17 +41,41 @@ class OvhController extends Controller
      *
      * @param Request $request
      */
-    public function runMigrations(Request $request)
+    public function runMigrations(Request $request, BackupService $backups)
     {
         $this->authorizeDeploy($request);
+
+        // Sauvegarde avant toute migration en attente : sans sauvegarde réussie, on ne migre pas
+        $backup = null;
+        if ($this->hasPendingMigrations()) {
+            try {
+                $backup = basename($backups->run('pre-migration')['path']);
+            } catch (\Throwable $e) {
+                report($e);
+
+                return response()->json(['status' => 'error', 'output' => 'Sauvegarde avant migration échouée : '.$e->getMessage()], 500);
+            }
+        }
 
         // Exécute les migrations en production (sans confirmation)
         Artisan::call('migrate', ['--force' => true]);
 
         return response()->json([
             'status' => 'success',
+            'backup' => $backup,
             'output' => Artisan::output()
         ]);
+    }
+
+    private function hasPendingMigrations(): bool
+    {
+        $migrator = app('migrator');
+        if (! $migrator->repositoryExists()) {
+            return true;
+        }
+        $files = $migrator->getMigrationFiles(array_merge([database_path('migrations')], $migrator->paths()));
+
+        return count(array_diff(array_keys($files), $migrator->getRepository()->getRan())) > 0;
     }
 
     /**

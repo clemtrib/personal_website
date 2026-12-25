@@ -16,6 +16,8 @@ class Bill extends Model
     public const STATUS_UNPAID  = 'unpaid';
     public const STATUS_PARTIAL = 'partial';
     public const STATUS_PAID    = 'paid';
+    /** Entièrement annulée par des notes de crédit (réglée sans paiement) */
+    public const STATUS_CREDITED = 'credited';
 
     protected static function booted(): void
     {
@@ -198,7 +200,40 @@ class Bill extends Model
      */
     public function amountPaid(): float
     {
-        return round((float) $this->payments()->sum('amount'), 2);
+        return round((float) ($this->relationLoaded('payments') ? $this->payments->sum('amount') : $this->payments()->sum('amount')), 2);
+    }
+
+    /** Notes de crédit émises sur cette facture */
+    public function creditNotes()
+    {
+        return $this->hasMany(CreditNote::class)->orderBy('sequence');
+    }
+
+    /** Total des notes de crédit (taxes comprises) */
+    public function amountCredited(): float
+    {
+        return round((float) ($this->relationLoaded('creditNotes') ? $this->creditNotes->sum('total') : $this->creditNotes()->sum('total')), 2);
+    }
+
+    /** Montant net dû après notes de crédit (avant paiements) */
+    public function netTotal(): float
+    {
+        return max(0, round((float) $this->total - $this->amountCredited(), 2));
+    }
+
+    /** Reste à payer : total − notes de crédit − paiements */
+    public function balanceDue(): float
+    {
+        return max(0, round($this->netTotal() - $this->amountPaid(), 2));
+    }
+
+    /**
+     * Montant encore créditable : uniquement ce qui reste à payer.
+     * Une facture réglée (payée ou entièrement créditée) ne peut plus recevoir de note de crédit.
+     */
+    public function creditableAmount(): float
+    {
+        return $this->is_paid ? 0.0 : $this->balanceDue();
     }
 
     /**
@@ -236,7 +271,7 @@ class Bill extends Model
         }
 
         $amount = round($amountCents / 100, 2);
-        $isFull = $this->amountPaid() + $amount >= round((float) $this->total, 2) - 0.005;
+        $isFull = $this->amountPaid() + $amount >= $this->netTotal() - 0.005;
 
         if ($paymentIntentId) {
             $this->stripe_payment_intent_id = $paymentIntentId;
@@ -253,17 +288,25 @@ class Bill extends Model
     }
 
     /**
-     * Recalcule le statut à partir de l'historique :
-     * un paiement « complet » => payée, sinon au moins un paiement => partiellement payée.
+     * Recalcule le statut à partir des paiements et des notes de crédit :
+     * - notes de crédit couvrant tout le total => créditée (réglée) ;
+     * - paiement « complet » ou paiements couvrant le net dû => payée ;
+     * - au moins un paiement ou une note de crédit partielle => partiellement réglée (le solde passe par le lien du solde).
      */
     public function refreshPaymentStatus(): void
     {
-        $payments = $this->payments()->get(['type']);
+        $payments = $this->payments()->get(['type', 'amount']);
+        $credited = round((float) $this->creditNotes()->sum('total'), 2); // relu en base, jamais depuis une relation chargée
+        $net = round((float) $this->total - $credited, 2);
+        $paid = round((float) $payments->sum('amount'), 2);
 
-        $this->payment_status = $payments->contains('type', BillPayment::TYPE_FULL)
-            ? self::STATUS_PAID
-            : ($payments->isNotEmpty() ? self::STATUS_PARTIAL : self::STATUS_UNPAID);
-        $this->is_paid = $this->payment_status === self::STATUS_PAID;
+        $this->payment_status = match (true) {
+            $credited > 0 && $net <= 0.005 => self::STATUS_CREDITED,
+            $payments->contains('type', BillPayment::TYPE_FULL), $payments->isNotEmpty() && $paid >= $net - 0.005 => self::STATUS_PAID,
+            $payments->isNotEmpty() || $credited > 0 => self::STATUS_PARTIAL,
+            default => self::STATUS_UNPAID,
+        };
+        $this->is_paid = in_array($this->payment_status, [self::STATUS_PAID, self::STATUS_CREDITED], true);
         $this->save();
     }
 

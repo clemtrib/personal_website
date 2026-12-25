@@ -1,6 +1,6 @@
 # Plan de travail — Paiements partiels, historique et lien du solde
 
-> Statut : **implémenté** sur la branche `saas` (2026-12-22), non commité.
+> Statut : **implémenté et commité** sur la branche `saas` (2026-12-22).
 > Lié à : [relance-factures-impayees.md](relance-factures-impayees.md)
 
 ## Objectif

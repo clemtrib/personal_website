@@ -42,6 +42,9 @@ Protégé par le middleware `EnsureSubscribed` — redirige vers la page de tari
 - Gestion des clients : créer, modifier, supprimer (scopé par utilisateur)
 - Création de factures : export PDF ou envoi par email au client
   - À l'envoi, un **Stripe Payment Link** est automatiquement généré et inclus dans le mail
+- Notes de crédit (`credit_notes`, `App\Models\CreditNote::issue`, NC-0001 par utilisateur) : seule façon de corriger une facture envoyée (qui ne s'annule plus) ; lignes et taxes figées, plafond = montant encore créditable ; statut `credited` si tout est crédité, sinon le solde passe par le lien du solde ; PDF (`CreditNotePdfService`) et envoi au client
+- Radiations de créance (`CreditNote::writeOff`, `credit_notes.kind` = `write_off`, RAD-0001) : écriture interne sur le reste dû (entente, jugement), taxes au prorata de la facture, PDF interne, jamais envoyée au client (`creditNotes.send` refusé) ; colonne `radiations` dans les exports, « Ajustement convenu » dans le courriel du solde
+- Historique d'une facture (`bills.history`, `App\Services\BillHistory`) : émission, paiements, notes de crédit, radiations et relances avec solde courant, PDF ou CSV (`?format=csv`) ; document interne, jamais envoyé
 - Exports comptables CSV (`/dashboard/exports`, `App\Services\AccountingExports`) sur une période : factures, paiements reçus (date d'encaissement), récapitulatif TPS/TVQ mensuel (date de facture), clients ; UTF-8 avec BOM via `App\Support\Csv` ; liens annuels du tableau de bord conservés
 - Contrats de service (`/dashboard/contracts`) : document prérempli (prestataire depuis Paramètres › Facturation, client depuis sa fiche, NEQ inclus) et clauses glissées depuis une bibliothèque (vuedraggable)
   - Clauses génériques versionnées dans `App\Support\ContractClauses` (droit québécois) ; clauses personnelles dans `contract_clauses` (scopées)
@@ -73,6 +76,8 @@ Protégé par le middleware `EnsureSubscribed` — redirige vers la page de tari
 - Webhooks de déploiement `/deploy/*` : POST, jeton dans l'en-tête `X-Deploy-Token` (`hash_equals`), limités en débit.
 - Numéro de facture propre à chaque utilisateur (`bills.number`, unique par `user_id`), attribué sous verrou par `Bill::reserveNumber` (préfixe `users.invoice_prefix`, compteur `users.invoice_next_number`) ; afficher `$bill->displayNumber()`, jamais l'`id`.
 - Export complet du compte (`App\Services\AccountExporter`, ZIP) ; suppression douce (`User::closeAccount`, identifiants effacés), pièces conservées `User::RETENTION_YEARS` ans puis purgées par `accounts:purge-deleted` (planifiée).
+- Abonnement : `User::subscriptionAccess()` — `past_due` garde l'accès (bandeau + courriel sur `invoice.payment_failed`) ; abonnement suspendu/terminé ou essai expiré = lecture seule (requêtes GET sûres uniquement, `EnsureSubscribed`).
+- Sauvegardes : `backup:run` (`App\Services\BackupService`, export SQL PHP + storage/app, ZIP AES-256 avec `BACKUP_PASSWORD`), quotidienne et avant toute migration du webhook de déploiement.
 - Double authentification TOTP native (`App\Support\Totp`, `TwoFactorChallengeController`, `Settings\TwoFactorController`) ; obligatoire pour l'administration (`EnsureAdmin`).
 - Cookies : uniquement nécessaires, donc simple avis d'information (`components/CookieNotice.vue`, monté dans `app.ts`), sans consentement ; Sentry sans rejeu de session ; mention reCAPTCHA sous les formulaires protégés (`RecaptchaNotice.vue`). Tout ajout d'outil de mesure d'audience ou de traceur exige un vrai consentement désactivé par défaut (Loi 25).
 
@@ -131,6 +136,10 @@ php artisan migrate
 - Respecter la séparation frontoffice (public) / abonnement / backoffice (abonné).
 - Toute nouvelle ressource métier doit inclure `user_id` et être scopée dans les controllers.
 - Migrations versionnées via Laravel ; ne pas modifier le schéma directement en base.
+
+## Feuille de route
+
+État d'avancement, reste à faire et priorités : `plans/commercialisation.md`, **§ 0** (à tenir à jour en fin de session). Multilingue : `plans/multilingue.md`.
 
 ## Liens
 

@@ -62,7 +62,7 @@ class ExportTest extends TestCase
         $this->assertSame('numero', $rows[0][0]);
         $this->assertSame(['F-7', '2025-03-31'], array_slice($rows[1], 0, 2));
         $this->assertSame('Société Élan', $rows[1][4]);
-        $this->assertSame(['50.00', '64.98', 'Payée partiellement'], array_slice($rows[1], 10, 3));
+        $this->assertSame(['0.00', '0.00', '50.00', '64.98', 'Payée partiellement'], array_slice($rows[1], 10, 5)); // notes_credit, radiations, reçu, solde, statut
     }
 
     public function test_payments_csv_uses_payment_date(): void
@@ -89,10 +89,10 @@ class ExportTest extends TestCase
 
         $rows = $this->rows($this->actingAs($user)->get('/dashboard/exports/taxes?from=2025-01-01&to=2025-03-31')->getContent());
 
-        $this->assertSame(['mois', 'factures', 'sous_total', 'tps', 'tvq', 'total'], $rows[0]);
-        $this->assertSame(['2025-01', '2', '200.00', '10.00', '19.96', '229.96'], $rows[1]);
-        $this->assertSame(['2025-02', '1', '100.00', '5.00', '9.98', '114.98'], $rows[2]);
-        $this->assertSame(['Total', '3', '300.00', '15.00', '29.94', '344.94'], $rows[3]);
+        $this->assertSame(['mois', 'factures', 'notes_credit', 'radiations', 'sous_total', 'tps', 'tvq', 'total'], $rows[0]);
+        $this->assertSame(['2025-01', '2', '0', '0', '200.00', '10.00', '19.96', '229.96'], $rows[1]);
+        $this->assertSame(['2025-02', '1', '0', '0', '100.00', '5.00', '9.98', '114.98'], $rows[2]);
+        $this->assertSame(['Total', '3', '0', '0', '300.00', '15.00', '29.94', '344.94'], $rows[3]);
     }
 
     public function test_customers_csv_is_scoped(): void

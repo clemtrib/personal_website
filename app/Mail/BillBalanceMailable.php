@@ -3,12 +3,13 @@
 namespace App\Mail;
 
 use App\Models\Bill;
+use App\Models\CreditNote;
 use App\Services\Locales;
 use Illuminate\Mail\Mailable;
 
 /**
  * Envoie au client le lien Stripe pour régler le solde restant d'une facture
- * partiellement payée. La facture d'origine (inchangée) est jointe pour référence.
+ * partiellement réglée (paiement partiel ou note de crédit). La facture d'origine (inchangée) est jointe pour référence.
  */
 class BillBalanceMailable extends Mailable
 {
@@ -31,6 +32,10 @@ class BillBalanceMailable extends Mailable
                 'billId'       => $this->bill->displayNumber(),
                 'total'        => Locales::money($this->bill->total),
                 'paidAmount'   => Locales::money($this->amountPaid),
+                'hasPayment'   => $this->amountPaid > 0,
+                // Notes de crédit d'un côté ; une radiation (document interne) n'apparaît que comme « ajustement convenu »
+                'credited'     => ($credited = $this->sumOf(CreditNote::KIND_CREDIT_NOTE)) > 0 ? Locales::money($credited) : null,
+                'adjusted'     => ($adjusted = $this->sumOf(CreditNote::KIND_WRITE_OFF)) > 0 ? Locales::money($adjusted) : null,
                 'balance'      => Locales::money($this->bill->stripe_balance_amount),
                 'paymentLink'  => $this->bill->stripe_balance_payment_link,
                 'providerName' => $this->bill->provider_name,
@@ -39,6 +44,11 @@ class BillBalanceMailable extends Mailable
                 'as'   => $this->buildFilename() . '.pdf',
                 'mime' => 'application/pdf',
             ]);
+    }
+
+    private function sumOf(string $kind): float
+    {
+        return round((float) $this->bill->creditNotes()->where('kind', $kind)->sum('total'), 2);
     }
 
     private function buildFilename(): string

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Bill;
 use App\Models\BillPayment;
 use App\Models\Contract;
+use App\Models\CreditNote;
 use App\Models\Customer;
 use App\Models\User;
 use App\Support\Csv;
@@ -15,13 +16,14 @@ use ZipArchive;
 
 /**
  * Export complet d'un compte (portabilité, Loi 25 ; conservation des pièces avant suppression).
- * Archive ZIP : factures PDF, documents juridiques PDF, CSV (factures, paiements, clients) et profil JSON.
+ * Archive ZIP : factures et notes de crédit PDF, documents juridiques PDF, CSV (factures, notes de crédit, paiements, clients) et profil JSON.
  */
 class AccountExporter
 {
     public function __construct(
         private BillPdfService $billPdf,
         private ContractSigning $signing,
+        private CreditNotePdfService $creditNotePdf,
     ) {}
 
     /** Construit l'archive et retourne son chemin absolu (fichier temporaire, à supprimer après envoi). */
@@ -41,6 +43,7 @@ class AccountExporter
         $payments = BillPayment::where('user_id', $user->id)->orderBy('paid_at')->get();
         $customers = Customer::where('user_id', $user->id)->orderBy('id')->get();
         $contracts = Contract::where('user_id', $user->id)->orderBy('id')->get();
+        $creditNotes = CreditNote::where('user_id', $user->id)->with('bill')->orderBy('kind')->orderBy('sequence')->get();
 
         $zip->addFromString('profil.json', json_encode($this->profile($user), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         $zip->addFromString('clients.csv', $this->csv(
@@ -66,6 +69,13 @@ class AccountExporter
                 $numbers[$p->bill_id] ?? $p->bill_id, $this->date($p->paid_at), $p->amount, $p->method, $p->type, $p->stripe_payment_intent_id, $p->note,
             ])->all(),
         ));
+        $zip->addFromString('notes_credit.csv', $this->csv(
+            ['numero', 'type', 'date', 'facture', 'client', 'sous_total', 'tps', 'tvq', 'total', 'motif', 'envoyee_le'],
+            $creditNotes->map(fn (CreditNote $n) => [
+                $n->number, $n->kind, $this->date($n->issued_at), $numbers[$n->bill_id] ?? $n->bill_id, $n->bill?->customer_name,
+                $n->subtotal, $n->tps, $n->tvq, $n->total, $n->reason, $n->sent_at?->toDateTimeString(),
+            ])->all(),
+        ));
         $zip->addFromString('documents.csv', $this->csv(
             ['numero', 'type', 'titre', 'client', 'statut', 'finalise_le', 'signe_le', 'empreinte_sha256'],
             $contracts->map(fn (Contract $c) => [
@@ -75,6 +85,10 @@ class AccountExporter
 
         foreach ($bills as $bill) {
             $zip->addFile($this->billPdf->generate($bill), 'factures/'.$this->fileName('facture-'.$bill->displayNumber()).'.pdf');
+        }
+
+        foreach ($creditNotes as $note) {
+            $zip->addFile($this->creditNotePdf->generate($note), 'notes_credit/'.$this->fileName($note->number).'.pdf');
         }
 
         foreach ($contracts as $contract) {

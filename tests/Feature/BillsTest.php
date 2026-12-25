@@ -106,6 +106,29 @@ class BillsTest extends TestCase
         $this->assertDatabaseCount('bill_payments', 2);
     }
 
+    public function test_full_payment_records_exactly_the_balance_and_partial_cannot_exceed_it(): void
+    {
+        $user     = User::factory()->onboarded()->create();
+        $customer = Customer::factory()->create(['user_id' => $user->id]);
+        $bill     = Bill::factory()->create(['user_id' => $user->id, 'customer_id' => $customer->id, 'total' => 1000]);
+
+        $this->actingAs($user)->post("/dashboard/bills/{$bill->id}/payments", [
+            'type' => 'partial', 'amount' => 1200, 'paid_at' => '2026-12-01', 'method' => 'interac',
+        ])->assertSessionHasErrors('amount');
+
+        $this->actingAs($user)->post("/dashboard/bills/{$bill->id}/payments", [
+            'type' => 'partial', 'amount' => 400, 'paid_at' => '2026-12-01', 'method' => 'interac',
+        ])->assertSessionHasNoErrors();
+
+        // Montant saisi ignoré pour un paiement complet : c'est le reste à payer qui est enregistré
+        $this->actingAs($user)->post("/dashboard/bills/{$bill->id}/payments", [
+            'type' => 'full', 'amount' => 50, 'paid_at' => '2026-12-05', 'method' => 'interac',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('bill_payments', ['bill_id' => $bill->id, 'type' => 'full', 'amount' => 600]);
+        $this->assertDatabaseHas('bills', ['id' => $bill->id, 'payment_status' => 'paid']);
+    }
+
     public function test_payment_validation(): void
     {
         $user     = User::factory()->onboarded()->create();

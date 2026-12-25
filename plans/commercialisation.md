@@ -1,6 +1,6 @@
 # Plan de travail — Commercialisation du SaaS
 
-Créé le 2026-12-23.
+Créé le 2026-12-23. Mis à jour le 2026-12-24 : voir **§ 0** pour l'état d'avancement et la liste de ce qu'il reste à faire.
 
 ## Objectif
 
@@ -11,6 +11,57 @@ Rendre l'application exploitable commercialement auprès de travailleurs autonom
 - compléter les fonctionnalités qui font payer.
 
 Les points juridiques et fiscaux sont des pistes de travail. Ils doivent être validés par un juriste (Loi 25, CGU) et par un comptable (taxes, conservation des pièces).
+
+---
+
+## 0. État d'avancement et reste à faire (mis à jour le 2026-12-24)
+
+### Fait
+- **Phase 1 complète** (C1 à C6) : clés Stripe chiffrées, prix d'abonnement déduits côté serveur, webhooks de déploiement durcis, numérotation des factures par utilisateur, export complet du compte et suppression douce (purge après 6 ans), double authentification TOTP avec **QR code** (lib npm `qrcode`, générée dans le navigateur), obligatoire pour l'admin.
+- **Cookies (Loi 25)** : avis d'information à la place du bandeau accepter / refuser, qui n'avait aucun effet ; Sentry sans rejeu de session ; mention reCAPTCHA sous les formulaires protégés.
+- **Exports comptables** (`/dashboard/exports`) : factures, paiements reçus, récapitulatif TPS/TVQ mensuel, clients, sur une période ; CSV UTF-8 avec BOM.
+- **Soumissions** (phase 4, point 1) : envoi, signature électronique, conversion en facture.
+- Projets : numéro de contrat en saisie libre ou repris d'un contrat de l'application.
+- Paramètres › Profil en onglets (informations, export, suppression).
+- Dépendances PHP et JS à jour (versions mineures) ; Node 22 au déploiement.
+- **Notes de crédit** (C9, 2026-12-24) : `credit_notes` (NC-0001 par utilisateur), émises sur une facture envoyée, lignes et taxes figées, plafonnées au montant encore créditable, PDF et envoi au client. Statut de facture `credited` ; une note partielle passe par le lien du solde. Une facture envoyée ne s'annule plus (note de crédit obligatoire). Prises en compte dans les mises en demeure, les exports (CSV dédié, TPS/TVQ nettes) et l'export du compte. Plafond = reste dû (impossible sur une facture réglée).
+- **Radiations de créance** (2026-12-24) : écriture interne (RAD-0001) pour la part non recouvrable d'une facture (entente, jugement), saisie en pourcentage payé par le client ou en montant ; taxes au prorata de la facture, PDF interne, jamais envoyée au client. Exports : colonne `radiations`, type dans le CSV des notes. **À valider avec le comptable** : ajustement de TPS/TVQ pour créance irrécouvrable (période de la radiation).
+- **Échecs de paiement de l'abonnement** (2026-12-24) : `past_due` garde l'accès (Cashier `keepPastDueSubscriptionsActive`), bandeau et courriel à chaque tentative échouée (`invoice.payment_failed`). Abonnement suspendu ou terminé, essai expiré : **lecture seule** (consultation, PDF, exports) au lieu du blocage.
+- **Sauvegardes** (C10, 2026-12-24) : `backup:run` sans dépendance (export SQL PHP + storage/app, ZIP AES-256), quotidienne à 2 h 30, rotation 30 jours, et **avant chaque migration** lancée par le déploiement (pas de migration si la sauvegarde échoue). Restauration testée.
+
+### À faire hors code (Clément)
+- [ ] Changer `MIGRATION_WEBHOOK_TOKEN` dans les secrets GitHub et sur le serveur.
+- [ ] Sauvegarder `APP_KEY` à part.
+- [ ] Activer la double authentification sur le compte admin en production.
+- [ ] Lancer les migrations au déploiement (numérotation, suppression douce, 2FA, `task_projects.contract_id`).
+- [ ] Vérifier la version de PHP chez OVH (si ≥ 8.3, retirer `config.platform.php` de `composer.json`).
+- [ ] Mettre à jour la politique de confidentialité dans l'admin : cookies, sous-traitants (Bunny Fonts, OpenStreetMap, Nominatim), conservation 6 ans, export, double authentification.
+- [ ] Faire relire CGU et politique de confidentialité par un juriste (conservation 6 ans, entente de traitement des données).
+- [ ] Consulter un comptable : seuil de 30 000 $, taxes sur l'abonnement (D3), taxes par province.
+- [ ] Définir `BACKUP_PASSWORD` en production (et le conserver hors du serveur) ; sans lui, la sauvegarde refuse de tourner et **les migrations du déploiement sont bloquées**.
+- [ ] Vérifier que la tâche planifiée (`schedule:run`) tourne chez OVH, et la durée maximale d'exécution PHP (archive de ~65 Mo en local).
+- [ ] Choisir une copie hors serveur des sauvegardes (`BACKUP_DISK` : S3, SFTP… — demande l'adaptateur Flysystem correspondant) ; à défaut, télécharger régulièrement une archive.
+- [ ] Stripe : activer les Smart Retries et choisir l'issue après échec (abonnement « impayé » ou annulé) ; ajouter `invoice.payment_failed` aux événements du webhook Cashier.
+- [ ] Tester une restauration chaque mois (procédure dans `App\Services\BackupService`).
+
+### Prochaines étapes de code, par priorité
+1. [x] ~~Notes de crédit~~ — fait.
+2. [x] ~~Sauvegarde avant migration et quotidienne~~ — fait (copie hors serveur à configurer).
+3. [x] ~~Échecs de paiement de l'abonnement~~ — fait.
+4. [ ] **Taxes selon la province du client** (C8, § 2.3) : requis pour vendre hors Québec.
+5. [ ] **Taxes sur l'abonnement** (C7, § 2.2) : selon la décision D3 et l'avis du comptable.
+6. [ ] **Loi 25** (§ 2.1) : registre des incidents, inventaire des transferts hors Québec.
+7. [ ] **Surveillance** (tâches planifiées, disponibilité), **emails** (SPF, DKIM, DMARC), **journal d'audit**, `composer audit` / `npm audit` dans la CI.
+8. [ ] Phase 4 : factures récurrentes → suivi du temps → dépenses et reçus → formats QuickBooks / Sage / Wave → version anglaise ([multilingue.md](multilingue.md), phases 4 et 5).
+9. [ ] Phase 5 : paliers Starter / Pro (D6), tableau de bord admin (MRR, désabonnements), parcours de résiliation, nom et domaine propres.
+
+### Dette technique
+- [ ] `vue-tsc` ne fonctionne pas (configuration `vue/tsx`) : aucune vérification de types côté front.
+- [ ] Versions majeures à migrer une par une : Laravel 13, Inertia 3, Vite 8, Tailwind 4, lucide 1.0, TypeScript 7, ESLint 10, stripe-php 21.
+- [ ] Quill 2.0.3 : faille XSS de faible gravité dans l'export HTML, sans correctif publié.
+
+### Version commercialisable minimale (MVP)
+Indispensable avant de faire payer des inconnus : les actions hors code ci-dessus et la relecture juridique. Le code de la version minimale (notes de crédit, sauvegardes, échecs de paiement) est **fait** depuis le 2026-12-24. Une vente limitée au **Québec** permet de reporter les taxes par province ; sous le seuil de 30 000 $, les taxes sur l'abonnement peuvent attendre (à confirmer avec le comptable).
 
 ---
 
@@ -26,17 +77,17 @@ Les points juridiques et fiscaux sont des pistes de travail. Ils doivent être v
 | C6 ✅ | Pas de double authentification, alors que les comptes contiennent des factures, des données clients et des clés Stripe. | — | Élevée |
 | C7 | Le prix de l'abonnement est encaissé sans TPS/TVQ (pas de Stripe Tax ni de `tax_rates`). | `SubscriptionController::checkout` | Selon le revenu (seuil de 30 000 $) |
 | C8 | Seules la TPS et la TVQ sont calculées sur les factures des utilisateurs. Pas de TVH, pas de TPS seule hors Québec, pas de détaxation hors Canada. | `bills.tps`, `bills.tvq` | Élevée hors Québec |
-| C9 | Pas de note de crédit : une facture émise ne se modifie pas, mais on ne peut pas non plus l'annuler ou la corriger proprement. | — | Élevée |
-| C10 | Les migrations sont lancées en production à chaque déploiement, sans préproduction ni sauvegarde préalable. | `deploy.yml` → `/deploy/run-migrations` | Moyenne |
+| C9 ✅ | Pas de note de crédit : une facture émise ne se modifie pas, mais on ne peut pas non plus l'annuler ou la corriger proprement. | — | Élevée |
+| C10 ✅ | Les migrations sont lancées en production à chaque déploiement, sans préproduction ni sauvegarde préalable. | `deploy.yml` → `/deploy/run-migrations` | Moyenne |
 
 Points déjà en place :
 - isolation des données par utilisateur ;
 - essai gratuit de 14 jours avec rappels (`trial:reminders`) ;
 - relances de factures impayées ;
 - paiements partiels ;
-- export CSV ;
+- exports comptables CSV par période (factures, paiements, TPS/TVQ, clients) ;
 - Sentry ;
-- bandeau cookies, CGU et pages légales ;
+- avis d'information sur les cookies (cookies nécessaires uniquement), CGU et pages légales ;
 - architecture multilingue (phases 1 à 3) ;
 - support et signalements dans l'admin.
 
@@ -49,7 +100,7 @@ Points déjà en place :
 > - sauvegarder `APP_KEY` à part : sans elle, les clés Stripe chiffrées sont illisibles ;
 > - activer la double authentification sur le compte admin (l'administration la réclame désormais) ;
 > - faire valider par un juriste la conservation de 6 ans après suppression (D5).
-> Choix retenus : D1 = TOTP natif (`App\Support\Totp`, sans QR code : clé à saisir et lien `otpauth://`) ;
+> Choix retenus : D1 = TOTP natif (`App\Support\Totp`) ; QR code ajouté ensuite avec la lib npm `qrcode` (clé et lien `otpauth://` toujours proposés) ;
 > D4 = préfixe libre + compteur réglables dans Paramètres › Facturation › Factures ; D5 = conservation par le SaaS
 > (suppression douce, purge planifiée `accounts:purge-deleted`).
 
@@ -142,7 +193,7 @@ Points déjà en place :
   - surveillance des tâches planifiées (`bills:send-reminders`, `trial:reminders`) et des files d'attente (`QUEUE_CONNECTION=database`), avec une alerte si une tâche ne s'exécute pas.
 - **Délivrabilité des emails** : SPF, DKIM et DMARC sur le domaine d'envoi. Traiter les rebonds et les plaintes, et adopter un fournisseur transactionnel (Postmark, SES…).
 - **Journal d'audit** : connexions, changements de mot de passe et de clés Stripe, envoi et suppression de factures, actions des admins.
-- **Dépendances** : `composer audit` et `npm audit` dans la CI, avec des mises à jour régulières.
+- **Dépendances** : `composer audit` et `npm audit` dans la CI, avec des mises à jour régulières. Mise à jour mineure faite le 2026-12-24.
 
 ---
 
@@ -150,14 +201,14 @@ Points déjà en place :
 
 Par ordre de valeur perçue pour un freelance :
 
-1. **Soumissions (devis)** :
+1. ✅ **Soumissions (devis)** — fait (envoi, signature électronique, conversion en facture) :
    - création et envoi par email ;
    - acceptation en ligne par le client (lien signé, nom et date d'acceptation) ;
    - conversion en facture en un clic.
 2. **Factures récurrentes** : modèle avec périodicité (mensuelle…), génération et envoi automatiques par une commande planifiée.
 3. **Suivi du temps** : minuterie ou saisie sur les tâches existantes, puis transformation des heures non facturées en lignes de facture. On peut s'appuyer sur « Tâches à effectuer » et « Tâches facturées ».
 4. **Dépenses et reçus** : téléversement des reçus et catégories. Rapport de taxes payées (crédits de taxe sur intrants) et perçues, pour préparer la déclaration TPS/TVQ.
-5. **Export comptable** : formats QuickBooks, Sage ou Wave, en plus du CSV actuel.
+5. **Export comptable** : formats QuickBooks, Sage ou Wave. L'écran d'exports CSV par période est fait (`/dashboard/exports`).
 6. **Version anglaise** : phases 4 et 5 de [multilingue.md](multilingue.md). Elle ouvre le reste du Canada.
 
 ---
@@ -200,9 +251,9 @@ Ordre conseillé dans la phase 1 :
 
 ## 8. Décisions à prendre
 
-- **D1** — Double authentification : TOTP natif sans dépendance, ou bibliothèque dédiée ?
+- ✅ **D1** — Double authentification : TOTP natif, QR code via `qrcode` (npm).
 - **D2** — Hébergement : rester chez l'hébergeur actuel ou migrer au Canada (Loi 25, latence) ?
 - **D3** — Taxes de l'abonnement : Stripe Tax (payant, automatique) ou `tax_rates` manuels ?
-- **D4** — Numérotation : un préfixe par année avec remise à zéro (`2027-0001`) ou une suite continue ?
+- ✅ **D4** — Numérotation : préfixe libre et compteur réglables par l'utilisateur.
 - **D5** — Factures des comptes supprimés : conservation par le SaaS pendant 6 ans, ou export obligatoire et responsabilité transférée à l'utilisateur ? À valider avec un juriste.
 - **D6** — Paliers d'abonnement : quelles limites pour Starter, quel prix pour Pro ?

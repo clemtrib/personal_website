@@ -212,6 +212,37 @@ class User extends Authenticatable implements MustVerifyEmail, HasLocalePreferen
         return (bool) $this->is_admin;
     }
 
+    public const ACCESS_FULL = 'full';
+    /** Paiement de l'abonnement en échec : accès complet pendant les nouvelles tentatives de Stripe */
+    public const ACCESS_PAST_DUE = 'past_due';
+    /** Abonnement suspendu ou terminé, essai expiré : données consultables et exportables, aucune création */
+    public const ACCESS_READ_ONLY = 'read_only';
+    /** Jamais abonné ni en essai : page de tarification */
+    public const ACCESS_NONE = 'none';
+
+    /** Niveau d'accès au backoffice selon l'essai et l'abonnement */
+    public function subscriptionAccess(): string
+    {
+        if ($this->isAdmin() || $this->onGenericTrial()) {
+            return self::ACCESS_FULL;
+        }
+
+        $subscription = $this->subscription('default');
+        if ($subscription && $subscription->valid()) {
+            return $subscription->pastDue() ? self::ACCESS_PAST_DUE : self::ACCESS_FULL;
+        }
+
+        return $subscription || $this->trial_ends_at ? self::ACCESS_READ_ONLY : self::ACCESS_NONE;
+    }
+
+    /** Un abonnement existe encore chez Stripe (impayé, en retard) : le régler passe par le portail de facturation */
+    public function hasPendingSubscription(): bool
+    {
+        $subscription = $this->subscription('default');
+
+        return $subscription !== null && ! $subscription->ended() && $subscription->stripe_status !== 'incomplete_expired';
+    }
+
     public function sendEmailVerificationNotification(): void
     {
         $url = URL::temporarySignedRoute(

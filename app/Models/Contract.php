@@ -241,7 +241,8 @@ class Contract extends Model
     }
 
     /**
-     * Factures impayées d'un client : envoyées, non annulées, pas entièrement payées, avec un solde positif.
+     * Factures impayées d'un client : envoyées, non annulées, pas entièrement payées, avec un solde positif
+     * (notes de crédit et paiements partiels déduits).
      *
      * @return Collection<int, array{id: int, number: string, date: string, sent_at: ?string, total: float, paid: float, balance: float}>
      */
@@ -255,6 +256,7 @@ class Contract extends Model
             ->where('is_paid', false)
             ->when($onlyIds !== null, fn ($q) => $q->whereIn('id', $onlyIds))
             ->withSum('payments', 'amount')
+            ->withSum('creditNotes', 'total')
             ->orderBy('created_at')
             ->get()
             ->map(fn (Bill $bill) => [
@@ -262,9 +264,10 @@ class Contract extends Model
                 'number'  => '#'.$bill->displayNumber(),
                 'date'    => $bill->created_at->toDateString(),
                 'sent_at' => $bill->sent_at?->toDateString(),
-                'total'   => round((float) $bill->total, 2),
+                // Total net des notes de crédit : la mise en demeure ne réclame que ce qui est réellement dû
+                'total'   => round((float) $bill->total - (float) $bill->credit_notes_sum_total, 2),
                 'paid'    => round((float) $bill->payments_sum_amount, 2),
-                'balance' => round((float) $bill->total - (float) $bill->payments_sum_amount, 2),
+                'balance' => round((float) $bill->total - (float) $bill->credit_notes_sum_total - (float) $bill->payments_sum_amount, 2),
             ])
             ->filter(fn ($b) => $b['balance'] > 0.004)
             ->values();

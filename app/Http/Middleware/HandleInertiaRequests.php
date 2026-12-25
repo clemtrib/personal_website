@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
+
 use App\Models\Alert;
 use App\Services\Locales;
 use Illuminate\Foundation\Inspiring;
@@ -58,10 +60,14 @@ class HandleInertiaRequests extends Middleware
                     $subscribed   = $user?->subscribed('default') ?? false;
                     $onTrial      = $user?->onGenericTrial() ?? false;
                     $trialEndsAt  = $user?->trial_ends_at?->toDateString();
+                    $access       = $user?->subscriptionAccess();
+                    $pending      = $user && $access === User::ACCESS_READ_ONLY && $user->hasPendingSubscription();
                 } catch (\Exception $e) {
                     $subscribed  = false;
                     $onTrial     = false;
                     $trialEndsAt = null;
+                    $access      = null;
+                    $pending     = false;
                 }
                 return [
                     'user'          => $user,
@@ -69,6 +75,9 @@ class HandleInertiaRequests extends Middleware
                     'subscribed'    => $subscribed,
                     'on_trial'      => $onTrial,
                     'trial_ends_at' => $trialEndsAt,
+                    // full | past_due | read_only | none (bandeau d'abonnement)
+                    'subscription_access'  => $access,
+                    'subscription_pending' => $pending,
                 ];
             })(),
             'alerts' => (function () {

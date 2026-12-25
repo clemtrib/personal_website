@@ -15,9 +15,19 @@
     <div class="container">
         <p>{{ __('Bonjour :name,', ['name' => $name]) }}</p>
 
+        @if($hasPayment ?? true)
         <p>
             {!! __('Merci pour votre paiement de <strong>:paid</strong> sur la facture <strong>#:id</strong> (total : :total).', ['paid' => e($paidAmount), 'id' => e($billId), 'total' => e($total)]) !!}
         </p>
+        @else
+        <p>{!! __('Facture <strong>#:id</strong> (total : :total).', ['id' => e($billId), 'total' => e($total)]) !!}</p>
+        @endif
+        @if(!empty($credited))
+        <p>{!! __('Note(s) de crédit appliquée(s) : <strong>:amount</strong>.', ['amount' => e($credited)]) !!}</p>
+        @endif
+        @if(!empty($adjusted))
+        <p>{!! __('Ajustement convenu : <strong>:amount</strong>.', ['amount' => e($adjusted)]) !!}</p>
+        @endif
         <div class="message-block">
             {!! __('Solde restant à régler : <strong>:balance</strong>', ['balance' => e($balance)]) !!}
         </div>

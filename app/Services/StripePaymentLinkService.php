@@ -94,13 +94,13 @@ class StripePaymentLinkService
 
     /**
      * Lien « solde restant » :
-     * - payée partiellement : un lien actif pour le reste dû (recréé si le montant a changé) ;
+     * - partiellement réglée (paiement ou note de crédit) : un lien actif pour le reste dû (recréé si le montant a changé) ;
      * - non payée ou payée : aucun lien de solde.
      */
     private function syncBalanceLink(Bill $bill): void
     {
         $due = $bill->payment_status === Bill::STATUS_PARTIAL && !$bill->is_cancelled
-            ? max(0, round((float) $bill->total - $bill->amountPaid(), 2))
+            ? $bill->balanceDue()
             : 0.0;
 
         $current = $bill->stripe_balance_amount !== null ? round((float) $bill->stripe_balance_amount, 2) : null;

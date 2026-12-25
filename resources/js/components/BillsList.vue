@@ -12,17 +12,22 @@ import {
     Copy,
     Download,
     Eraser,
+    FileMinus,
     FileSignature,
     Gavel,
     HandCoins,
+    History,
     Link,
     Mail,
     Paperclip,
+    Scale,
     Trash2,
 } from 'lucide-vue-next';
 import { ref } from 'vue';
+import CreditNoteDialog from '../components/CreditNoteDialog.vue';
 import Pager from '../components/Pager.vue';
 import RecordPaymentDialog from '../components/RecordPaymentDialog.vue';
+import WriteOffDialog from '../components/WriteOffDialog.vue';
 
 import { formatDate as formatLocalDate, formatMoney } from '@/composables/useFormat';
 import { trans as t } from '@/composables/useTrans';
@@ -42,9 +47,22 @@ const props = defineProps<{
             is_send: boolean;
             is_paid: boolean;
             is_cancelled?: boolean;
-            payment_status: 'unpaid' | 'partial' | 'paid';
+            payment_status: 'unpaid' | 'partial' | 'paid' | 'credited';
             amount_paid: number;
             amount_due: number;
+            amount_credited: number;
+            creditable: number;
+            taxed: boolean;
+            details?: Array<{ product: string; price: string | number; quantity: string | number }>;
+            credit_notes: Array<{
+                id: number;
+                kind: 'credit_note' | 'write_off';
+                number: string;
+                total: number;
+                issued_at: string;
+                sent_at: string | null;
+                reason: string;
+            }>;
             payments: Array<{
                 id: number;
                 amount: string;
@@ -193,10 +211,42 @@ const openPaymentDialog = (bill: BillItem) => {
     paymentDialogOpen.value = true;
 };
 
+// Notes de crédit
+const creditDialogOpen = ref(false);
+const creditBill = ref<BillItem | null>(null);
+const openCreditDialog = (bill: BillItem) => {
+    creditBill.value = bill;
+    creditDialogOpen.value = true;
+};
+// Radiations de créance (écritures internes, jamais envoyées au client)
+const writeOffDialogOpen = ref(false);
+const writeOffBill = ref<BillItem | null>(null);
+const openWriteOffDialog = (bill: BillItem) => {
+    writeOffBill.value = bill;
+    writeOffDialogOpen.value = true;
+};
+const hasWriteOff = (bill: BillItem) => bill.credit_notes?.some((n) => n.kind === 'write_off');
+// Soldée uniquement par des radiations : « Radiée » plutôt que « Créditée »
+const statusOf = (bill: BillItem) =>
+    bill.payment_status === 'credited' && bill.credit_notes?.length && bill.credit_notes.every((n) => n.kind === 'write_off')
+        ? 'written_off'
+        : bill.payment_status;
+
+const sendingCreditNote = ref<number | null>(null);
+const sendCreditNote = (note: BillItem['credit_notes'][0]) => {
+    const message = note.sent_at
+        ? t('La note de crédit :number a déjà été envoyée le :date. La renvoyer ?', { number: note.number, date: formatDate(note.sent_at) })
+        : t('Envoyer la note de crédit :number au client ?', { number: note.number });
+    if (!confirm(message)) return;
+    sendingCreditNote.value = note.id;
+    router.post(route('creditNotes.send', note.id), {}, { preserveScroll: true, onFinish: () => (sendingCreditNote.value = null) });
+};
+
 const expandedHistory = ref<Set<number>>(new Set());
 const toggleHistory = (billId: number) => {
     const s = new Set(expandedHistory.value);
-    s.has(billId) ? s.delete(billId) : s.add(billId);
+    if (s.has(billId)) s.delete(billId);
+    else s.add(billId);
     expandedHistory.value = s;
 };
 
@@ -224,11 +274,19 @@ const sendBalance = (bill: BillItem) => {
     );
 };
 
-const statusLabels = { unpaid: t('Non payée'), partial: t('Payée partiellement'), paid: t('Payée') } as const;
+const statusLabels = {
+    unpaid: t('Non payée'),
+    partial: t('Payée partiellement'),
+    paid: t('Payée'),
+    credited: t('Créditée'),
+    written_off: t('Radiée'),
+} as const;
 const statusClasses = {
     unpaid: 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200',
     partial: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200',
     paid: 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200',
+    credited: 'bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-200',
+    written_off: 'bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100',
 } as const;
 const methodLabels = { stripe: 'Stripe', interac: 'Interac', other: 'Autre' } as const;
 
@@ -356,6 +414,13 @@ function formatPaymentDate(date: string): string {
                             </h3>
                             <p class="mb-3">
                                 {{ $t('Total : :total $', { total: bill.total }) }}
+                                <span v-if="bill.amount_credited > 0" class="text-sm text-violet-700 dark:text-violet-300">
+                                    {{
+                                        hasWriteOff(bill)
+                                            ? $t('· Crédité ou radié : :amount $', { amount: bill.amount_credited.toFixed(2) })
+                                            : $t('· Crédité : :amount $', { amount: bill.amount_credited.toFixed(2) })
+                                    }}
+                                </span>
                                 <span v-if="bill.payment_status === 'partial'" class="text-sm text-muted-foreground">
                                     {{
                                         $t('· Reçu : :amount_paid $ · Reste dû : :amount_due $', {
@@ -369,11 +434,11 @@ function formatPaymentDate(date: string): string {
 
                         <!-- Statut de paiement -->
                         <div class="flex flex-col items-end gap-2">
-                            <span class="rounded-full px-3 py-1 text-sm font-medium" :class="statusClasses[bill.payment_status]">
-                                {{ statusLabels[bill.payment_status] }}
+                            <span class="rounded-full px-3 py-1 text-sm font-medium" :class="statusClasses[statusOf(bill)]">
+                                {{ statusLabels[statusOf(bill)] }}
                             </span>
                             <button
-                                v-if="bill.payment_status !== 'paid'"
+                                v-if="bill.payment_status !== 'paid' && bill.payment_status !== 'credited'"
                                 @click="openPaymentDialog(bill)"
                                 class="flex items-center gap-2 rounded-lg bg-green-600 px-3 py-2 text-sm text-white transition hover:bg-green-700"
                             >
@@ -390,6 +455,25 @@ function formatPaymentDate(date: string): string {
                         >
                             <Download class="h-4 w-4" /> {{ $t('Télécharger') }}
                         </a>
+                        <!-- Historique interne : paiements, notes de crédit, radiations et relances (PDF ou CSV) -->
+                        <span
+                            v-if="bill.is_send"
+                            class="flex items-center overflow-hidden rounded-lg bg-slate-100 text-sm dark:bg-slate-800"
+                            :title="$t('Historique des paiements, notes de crédit et radiations (document interne)')"
+                        >
+                            <a
+                                :href="route('bills.history', bill.id)"
+                                target="_blank"
+                                class="flex items-center gap-2 px-3 py-2 transition hover:bg-slate-200 dark:hover:bg-slate-700"
+                            >
+                                <History class="h-4 w-4" /> {{ $t('Historique') }}
+                            </a>
+                            <a
+                                :href="route('bills.history', { bill: bill.id, format: 'csv' })"
+                                class="border-l border-slate-300 px-2 py-2 text-xs transition hover:bg-slate-200 dark:border-slate-600 dark:hover:bg-slate-700"
+                                >CSV</a
+                            >
+                        </span>
                         <a
                             v-if="!bill.is_send"
                             :href="route('bills.sendByMail', bill.id)"
@@ -525,7 +609,7 @@ function formatPaymentDate(date: string): string {
 
                         <!-- Facture en retard : préparer une mise en demeure (client et factures impayées préremplis) -->
                         <button
-                            v-if="bill.is_overdue && bill.is_send && bill.payment_status !== 'paid' && !bill.is_cancelled"
+                            v-if="bill.is_overdue && bill.is_send && !bill.is_paid && !bill.is_cancelled"
                             @click="router.post(route('demand-letters.fromBill', bill.id))"
                             class="flex items-center gap-2 rounded-lg bg-neutral-200 px-3 py-2 text-sm transition hover:bg-neutral-300 dark:bg-neutral-700 dark:hover:bg-neutral-600"
                             :title="$t('Préparer une lettre de mise en demeure pour les factures impayées de ce client')"
@@ -533,13 +617,72 @@ function formatPaymentDate(date: string): string {
                             <Gavel class="h-4 w-4" />
                             {{ $t('Mise en demeure') }}
                         </button>
+                        <!-- Note de crédit : corrige une facture envoyée sans la modifier -->
                         <button
+                            v-if="bill.is_send && !bill.is_cancelled && bill.creditable > 0"
+                            @click="openCreditDialog(bill)"
+                            class="flex items-center gap-2 rounded-lg bg-violet-100 px-3 py-2 text-sm transition hover:bg-violet-200 dark:bg-violet-900/30 dark:hover:bg-violet-900/50"
+                            :title="$t('Corriger ou annuler tout ou partie de la facture par une note de crédit')"
+                        >
+                            <FileMinus class="h-4 w-4" />
+                            {{ $t('Note de crédit') }}
+                        </button>
+                        <!-- Radiation : écriture interne pour la part qui ne sera pas payée (entente, jugement) -->
+                        <button
+                            v-if="bill.is_send && !bill.is_cancelled && bill.creditable > 0"
+                            @click="openWriteOffDialog(bill)"
+                            class="flex items-center gap-2 rounded-lg bg-amber-100 px-3 py-2 text-sm transition hover:bg-amber-200 dark:bg-amber-900/30 dark:hover:bg-amber-900/50"
+                            :title="
+                                $t('Retirer du reste dû la part qui ne sera pas payée (entente, jugement) — écriture interne, non envoyée au client')
+                            "
+                        >
+                            <Scale class="h-4 w-4" />
+                            {{ $t('Radier') }}
+                        </button>
+                        <button
+                            v-if="!bill.is_send"
                             @click="openDeleteModal(bill.id)"
                             class="flex items-center gap-2 rounded-lg bg-red-100 px-3 py-2 text-sm transition hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50"
                         >
                             <Eraser class="h-4 w-4" />
                             {{ $t('Annuler') }}
                         </button>
+                    </div>
+
+                    <!-- Notes de crédit émises -->
+                    <div v-if="bill.credit_notes?.length" class="mt-4 space-y-1 border-t border-gray-200 pt-3 text-sm dark:border-gray-700">
+                        <p class="font-medium text-muted-foreground">
+                            {{ hasWriteOff(bill) ? $t('Notes de crédit et radiations') : $t('Notes de crédit') }}
+                        </p>
+                        <div v-for="note in bill.credit_notes" :key="note.id" class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <span class="font-mono">{{ note.number }}</span>
+                            <span
+                                v-if="note.kind === 'write_off'"
+                                class="rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-900 dark:bg-amber-900/40 dark:text-amber-100"
+                                :title="$t('Écriture interne, non envoyée au client')"
+                                >{{ $t('Radiation · interne') }}</span
+                            >
+                            <span>{{ formatPaymentDate(note.issued_at) }}</span>
+                            <span class="font-medium text-violet-700 dark:text-violet-300">−{{ formatMoney(note.total) }}</span>
+                            <span class="max-w-xs truncate text-muted-foreground" :title="note.reason">{{ note.reason }}</span>
+                            <a
+                                :href="route('creditNotes.download', note.id)"
+                                target="_blank"
+                                class="inline-flex items-center gap-1 text-blue-600 hover:underline"
+                            >
+                                <Download class="h-3.5 w-3.5" /> {{ $t('PDF') }}
+                            </a>
+                            <button
+                                v-if="note.kind !== 'write_off'"
+                                type="button"
+                                class="inline-flex items-center gap-1 text-blue-600 hover:underline disabled:opacity-50"
+                                :disabled="sendingCreditNote === note.id"
+                                @click="sendCreditNote(note)"
+                            >
+                                <Mail class="h-3.5 w-3.5" />
+                                {{ note.sent_at ? $t('Envoyée le :date', { date: formatDate(note.sent_at) }) : $t('Envoyer au client') }}
+                            </button>
+                        </div>
                     </div>
 
                     <!-- Historique des paiements -->
@@ -588,6 +731,8 @@ function formatPaymentDate(date: string): string {
             </ul>
 
             <RecordPaymentDialog v-model:open="paymentDialogOpen" :bill="paymentBill" />
+            <CreditNoteDialog v-model:open="creditDialogOpen" :bill="creditBill" />
+            <WriteOffDialog v-model:open="writeOffDialogOpen" :bill="writeOffBill" />
 
             <Pager :links="bills.links" />
         </div>

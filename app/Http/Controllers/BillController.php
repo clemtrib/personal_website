@@ -46,7 +46,7 @@ class BillController extends Controller
         $bills = Bill::query()
             ->where('user_id', auth()->id())
             ->where('is_cancelled', 0)
-            ->with(['customer:id,auto_reminder,communication_language', 'payments', 'contracts' => fn ($q) => $q->select('contracts.id', 'contracts.type', 'contracts.number')])
+            ->with(['customer:id,auto_reminder,communication_language', 'payments', 'details:id,bill_id,product,price,quantity', 'creditNotes', 'contracts' => fn ($q) => $q->select('contracts.id', 'contracts.type', 'contracts.number')])
             ->when($request->customer, function ($query, $customer) {
                 $query->where('customer_id', $customer);
             })
@@ -64,7 +64,11 @@ class BillController extends Controller
 
         $bills->getCollection()->transform(fn($b) => array_merge($b->toArray(), [
             'amount_paid'            => round((float) $b->payments->sum('amount'), 2),
-            'amount_due'             => max(0, round((float) $b->total - (float) $b->payments->sum('amount'), 2)),
+            'amount_credited'        => $credited = round((float) $b->creditNotes->sum('total'), 2),
+            'amount_due'             => max(0, round((float) $b->total - $credited - (float) $b->payments->sum('amount'), 2)),
+            'creditable'             => $b->creditableAmount(), // reste dû ; 0 si la facture est réglée
+            'taxed'                  => $b->tps !== null && $b->tvq !== null,
+            'credit_notes'           => $b->creditNotes->map(fn ($n) => ['id' => $n->id, 'kind' => $n->kind, 'number' => $n->number, 'total' => (float) $n->total, 'issued_at' => $n->issued_at->toDateString(), 'sent_at' => $n->sent_at?->toIso8601String(), 'reason' => $n->reason])->values(),
             'stripe_payment_link'    => $b->stripe_payment_link,
             'stripe_balance_payment_link' => $b->stripe_balance_payment_link,
             'stripe_balance_amount'  => $b->stripe_balance_amount !== null ? (float) $b->stripe_balance_amount : null,
@@ -289,8 +293,8 @@ class BillController extends Controller
         if ($bill->is_cancelled) {
             return back()->with('error', __('Impossible d\'enregistrer un paiement sur une facture annulée'));
         }
-        if ($bill->payment_status === Bill::STATUS_PAID) {
-            return back()->with('error', __('Cette facture est déjà entièrement payée'));
+        if (in_array($bill->payment_status, [Bill::STATUS_PAID, Bill::STATUS_CREDITED], true)) {
+            return back()->with('error', __('Cette facture est déjà entièrement réglée'));
         }
 
         $validated = $request->validate([
@@ -300,6 +304,14 @@ class BillController extends Controller
             'method'  => ['required', Rule::in(BillPayment::METHODS)],
             'note'    => ['nullable', 'string', 'max:255'],
         ]);
+
+        // Paiement complet = exactement le reste à payer (le montant saisi est ignoré) ; un paiement partiel ne peut pas le dépasser
+        $due = $bill->balanceDue();
+        if ($validated['type'] === BillPayment::TYPE_FULL) {
+            $validated['amount'] = $due;
+        } elseif ((float) $validated['amount'] > $due + 0.005) {
+            return back()->withErrors(['amount' => __('La somme reçue ne peut pas dépasser le reste à payer (:amount).', ['amount' => number_format($due, 2, ',', ' ').' $'])]);
+        }
 
         try {
             $bill->recordPayment($validated);
@@ -376,6 +388,10 @@ class BillController extends Controller
     public function destroy(Bill $bill, StripePaymentLinkService $linkService)
     {
         abort_if($bill->user_id !== auth()->id(), 403);
+        // Une facture envoyée au client se corrige par une note de crédit, pas par une annulation
+        if ($bill->is_send) {
+            return back()->with('error', __('Cette facture a été envoyée au client : émettez une note de crédit pour l\'annuler ou la corriger.'));
+        }
         $bill->is_cancelled = true;
         try {
             $bill->save();

@@ -1,6 +1,6 @@
 # Plan de travail — Section « Offre de service » du portfolio
 
-> Statut : **implémenté** sur la branche `saas` (2026-12-23), non commité.
+> Statut : **implémenté et commité** sur la branche `saas` (2026-12-23).
 >
 > Décisions retenues : titre **paramétrable** · section **après le Hero** · prix = **TJM** (pas de prix par offre) · offres suggérées modifiables · **TJM éditable** (`config('site.tjm')` en valeur par défaut) · offres **ouvertes aux abonnés** sur leur profil public.
 

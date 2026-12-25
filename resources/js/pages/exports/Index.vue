@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { Download, FileSpreadsheet, Landmark, Receipt, Users, Wallet } from 'lucide-vue-next';
+import { Download, FileMinus, FileSpreadsheet, Landmark, Receipt, Users, Wallet } from 'lucide-vue-next';
 import { computed, ref, watch, type Component } from 'vue';
 
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,7 @@ const props = defineProps<{
     years: number[];
     summary: {
         bills: { count: number; amount: number };
+        credit_notes: { count: number; amount: number };
         payments: { count: number; amount: number };
         taxes: { tps: number; tvq: number };
         customers: { count: number };
@@ -87,6 +88,14 @@ const cards = computed<ExportCard[]>(() => [
         periodic: true,
     },
     {
+        type: 'credit_notes',
+        title: t('Notes de crédit et radiations'),
+        description: t('Notes de crédit et radiations de créance de la période : type, facture d’origine, montants, taxes et motif.'),
+        icon: FileMinus,
+        stat: t(':count note(s) · :amount', { count: props.summary.credit_notes.count, amount: formatMoney(props.summary.credit_notes.amount) }),
+        periodic: true,
+    },
+    {
         type: 'payments',
         title: t('Paiements reçus'),
         description: t('Encaissements à leur date de paiement : facture, client, montant, mode (Stripe, Interac…).'),
@@ -97,7 +106,9 @@ const cards = computed<ExportCard[]>(() => [
     {
         type: 'taxes',
         title: t('Récapitulatif TPS/TVQ'),
-        description: t('Taxes facturées par mois, selon la date de facture, avec le total de la période : pour préparer vos déclarations.'),
+        description: t(
+            'Taxes nettes par mois : factures (date de facture) moins notes de crédit et radiations (date d’émission), avec le total de la période.',
+        ),
         icon: Landmark,
         stat: t('TPS :tps · TVQ :tvq', { tps: formatMoney(props.summary.taxes.tps), tvq: formatMoney(props.summary.taxes.tvq) }),
         periodic: true,
