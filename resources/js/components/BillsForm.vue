@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { Button } from '@/components/ui/button';
+import InputError from '@/components/InputError.vue';
+import FormActions from '@/components/form/FormActions.vue';
+import FormSection from '@/components/form/FormSection.vue';
 import { DateRangeInput } from '@/components/ui/date-range-input';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NativeSelect } from '@/components/ui/native-select';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
-import { LoaderCircle, Plus, Trash2 } from 'lucide-vue-next';
+import { GripVertical, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, watch } from 'vue';
+import draggable from 'vuedraggable';
 import Toast from '../components/Toast.vue';
 
 interface Customer {
@@ -51,6 +55,11 @@ watch(
 
 const selectedCustomer = computed(() => props.customers.find((c) => c.id === form.customer_id));
 
+// Clé stable par ligne pour le glisser-déposer (les lignes n'ont pas d'identifiant)
+const keys = new WeakMap<Line, number>();
+let nextKey = 0;
+const keyOf = (line: Line) => keys.get(line) ?? (keys.set(line, ++nextKey), nextKey);
+
 function addLine() {
     form.lines.push({ label: '', quantity: null, rate: null });
 }
@@ -83,145 +92,134 @@ const page = usePage();
     <Toast :flash="page.props.flash" />
     <Head :title="$t('Nouvelle facture')" />
 
-    <div class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
-        <form @submit.prevent="onSubmit">
-            <!-- Période de facturation -->
-            <div class="mb-4">
-                <Label for="date_range" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Période de facturation') }}</Label>
-                <DateRangeInput
-                    id="date_range"
-                    type="text"
-                    required
-                    autofocus
-                    tabindex="1"
-                    v-model="form.date_range"
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                />
-                <p v-if="form.errors.date_range" class="mt-1 text-sm text-red-600">{{ form.errors.date_range }}</p>
-            </div>
+    <div class="mx-auto flex w-full max-w-4xl flex-col gap-4 p-4">
+        <div>
+            <h1 class="text-xl font-bold">{{ $t('Nouvelle facture') }}</h1>
+            <p class="text-sm text-muted-foreground">
+                {{ $t('Une facture envoyée ne se modifie plus : toute correction passe ensuite par une note de crédit.') }}
+            </p>
+        </div>
 
-            <!-- Client -->
-            <div class="mb-6">
-                <Label for="customer_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Client') }}</Label>
-                <select
-                    id="customer_id"
-                    required
-                    v-model="form.customer_id"
-                    class="mt-1 block h-[42px] w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+        <p v-if="prefill" class="rounded-md bg-sky-50 p-3 text-sm text-sky-900 dark:bg-sky-950/40 dark:text-sky-200">
+            {{
+                $t(
+                    'Facture préremplie à partir de la soumission :reference : choisissez la période de facturation, vérifiez les lignes, puis créez la facture.',
+                    { reference: prefill.quote_reference },
+                )
+            }}
+        </p>
+
+        <form class="flex flex-col gap-4" @submit.prevent="onSubmit">
+            <FormSection :title="$t('Facture')">
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="grid content-start gap-2">
+                        <Label for="customer_id">{{ $t('Client') }} *</Label>
+                        <NativeSelect id="customer_id" v-model="form.customer_id" required>
+                            <option :value="null" disabled>{{ $t('Sélectionner un client') }}</option>
+                            <option v-for="customer in customers" :key="customer.id" :value="customer.id">{{ customer.name }}</option>
+                        </NativeSelect>
+                        <InputError :message="form.errors.customer_id" />
+                    </div>
+                    <div class="grid content-start gap-2">
+                        <Label for="date_range">{{ $t('Période de facturation') }} *</Label>
+                        <DateRangeInput id="date_range" v-model="form.date_range" type="text" required />
+                        <InputError :message="form.errors.date_range" />
+                    </div>
+                </div>
+            </FormSection>
+
+            <FormSection :title="$t('Lignes de facturation')">
+                <div class="hidden grid-cols-[20px_1fr_100px_120px_90px_32px] gap-2 text-xs font-medium uppercase text-muted-foreground sm:grid">
+                    <span></span>
+                    <span>{{ $t('Libellé') }}</span>
+                    <span>{{ $t('Quantité') }}</span>
+                    <span>{{ $t('Taux ($/unité)') }}</span>
+                    <span class="text-right">{{ $t('Sous-total') }}</span>
+                    <span></span>
+                </div>
+
+                <draggable
+                    v-model="form.lines"
+                    :item-key="keyOf"
+                    handle=".line-handle"
+                    ghost-class="line-ghost"
+                    :animation="150"
+                    class="flex flex-col gap-2"
                 >
-                    <option :value="null" disabled>{{ $t('Sélectionner un client') }}</option>
-                    <option v-for="customer in customers" :key="customer.id" :value="customer.id">{{ customer.name }}</option>
-                </select>
-            </div>
+                    <template #item="{ element: line, index }">
+                        <div class="grid grid-cols-1 gap-2 sm:grid-cols-[20px_1fr_100px_120px_90px_32px] sm:items-start">
+                            <span
+                                class="line-handle hidden h-10 cursor-grab items-center text-muted-foreground hover:text-foreground sm:flex"
+                                :title="$t('Déplacer la ligne')"
+                            >
+                                <GripVertical class="h-4 w-4" />
+                            </span>
+                            <div>
+                                <Input
+                                    v-model="line.label"
+                                    required
+                                    :aria-label="$t('Libellé')"
+                                    :placeholder="
+                                        index === 0 ? default_label || $t('Libellé du produit / service') : $t('Libellé du produit / service')
+                                    "
+                                />
+                                <InputError :message="(form.errors as any)[`lines.${index}.label`]" />
+                            </div>
+                            <div>
+                                <Input
+                                    v-model.number="line.quantity"
+                                    type="number"
+                                    min="0"
+                                    step="0.5"
+                                    required
+                                    :aria-label="$t('Quantité')"
+                                    :placeholder="$t('ex. 8')"
+                                />
+                                <InputError :message="(form.errors as any)[`lines.${index}.quantity`]" />
+                            </div>
+                            <div>
+                                <Input
+                                    v-model.number="line.rate"
+                                    type="number"
+                                    min="0"
+                                    step="0.25"
+                                    required
+                                    :aria-label="$t('Taux ($/unité)')"
+                                    :placeholder="selectedCustomer?.tjm ? `${selectedCustomer.tjm} $` : $t('ex. 95')"
+                                />
+                                <InputError :message="(form.errors as any)[`lines.${index}.rate`]" />
+                            </div>
+                            <div class="flex h-10 items-center justify-end text-sm font-medium">
+                                <span v-if="lineTotal(line)">{{ lineTotal(line)!.toFixed(2) }} $</span>
+                                <span v-else class="text-muted-foreground">—</span>
+                            </div>
+                            <button
+                                type="button"
+                                :disabled="form.lines.length === 1"
+                                class="flex h-10 items-center justify-center rounded-md text-muted-foreground hover:text-red-600 disabled:opacity-30"
+                                :title="$t('Supprimer cette ligne')"
+                                @click="removeLine(index)"
+                            >
+                                <Trash2 class="h-4 w-4" />
+                            </button>
+                        </div>
+                    </template>
+                </draggable>
 
-            <!-- Lignes de facturation -->
-            <div class="mb-2">
-                <Label class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Lignes de facturation') }}</Label>
-            </div>
-
-            <!-- En-tête colonnes -->
-            <div class="mb-1 hidden grid-cols-[1fr_100px_120px_90px_32px] gap-2 text-xs font-medium text-gray-500 dark:text-gray-400 sm:grid">
-                <span>{{ $t('Libellé') }}</span>
-                <span>{{ $t('Quantité') }}</span>
-                <span>{{ $t('Taux ($/unité)') }}</span>
-                <span class="text-right">{{ $t('Sous-total') }}</span>
-                <span></span>
-            </div>
-
-            <div
-                v-for="(line, index) in form.lines"
-                :key="index"
-                class="mb-2 grid grid-cols-1 gap-2 sm:grid-cols-[1fr_100px_120px_90px_32px] sm:items-center"
-            >
-                <!-- Libellé -->
-                <div>
-                    <Input
-                        :placeholder="index === 0 ? default_label || $t('Libellé du produit / service') : $t('Libellé du produit / service')"
-                        v-model="line.label"
-                        required
-                        class="w-full text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                    />
-                    <p v-if="(form.errors as any)[`lines.${index}.label`]" class="mt-0.5 text-xs text-red-600">
-                        {{ (form.errors as any)[`lines.${index}.label`] }}
-                    </p>
-                </div>
-
-                <!-- Quantité -->
-                <div>
-                    <Input
-                        type="number"
-                        min="0"
-                        step="0.5"
-                        :placeholder="$t('ex. 8')"
-                        v-model.number="line.quantity"
-                        required
-                        class="w-full text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                    />
-                    <p v-if="(form.errors as any)[`lines.${index}.quantity`]" class="mt-0.5 text-xs text-red-600">
-                        {{ (form.errors as any)[`lines.${index}.quantity`] }}
-                    </p>
-                </div>
-
-                <!-- Taux -->
-                <div>
-                    <Input
-                        type="number"
-                        min="0"
-                        step="0.25"
-                        :placeholder="selectedCustomer?.tjm ? `${selectedCustomer.tjm} $` : $t('ex. 95')"
-                        v-model.number="line.rate"
-                        required
-                        class="w-full text-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                    />
-                    <p v-if="(form.errors as any)[`lines.${index}.rate`]" class="mt-0.5 text-xs text-red-600">
-                        {{ (form.errors as any)[`lines.${index}.rate`] }}
-                    </p>
-                </div>
-
-                <!-- Sous-total ligne -->
-                <div class="text-right text-sm font-medium text-gray-700 dark:text-gray-300">
-                    <span v-if="lineTotal(line)">{{ lineTotal(line)!.toFixed(2) }} $</span>
-                    <span v-else class="text-gray-400">—</span>
-                </div>
-
-                <!-- Supprimer -->
-                <button
-                    type="button"
-                    :disabled="form.lines.length === 1"
-                    class="flex items-center justify-center rounded-md p-1 text-gray-400 hover:text-red-500 disabled:opacity-30"
-                    @click="removeLine(index)"
-                    :title="$t('Supprimer cette ligne')"
-                >
-                    <Trash2 class="h-4 w-4" />
+                <button type="button" class="flex w-fit items-center gap-1 text-sm text-primary hover:underline" @click="addLine">
+                    <Plus class="h-4 w-4" /> {{ $t('Ajouter une ligne') }}
                 </button>
-            </div>
 
-            <!-- Ajouter une ligne -->
-            <button
-                type="button"
-                class="mb-5 mt-1 flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-800 dark:text-indigo-400"
-                @click="addLine"
-            >
-                <Plus class="h-4 w-4" />
-                {{ $t('Ajouter une ligne') }}
-            </button>
+                <div v-if="subtotal" class="flex flex-wrap items-baseline justify-end gap-2 border-t pt-3 text-sm">
+                    <span class="text-muted-foreground">{{ $t('Sous-total estimé :') }}</span>
+                    <strong class="text-base">{{ subtotal }} $</strong>
+                    <span v-if="selectedCustomer?.tjm" class="text-xs text-muted-foreground">
+                        {{ $t('— taux client : :tjm $/h', { tjm: selectedCustomer.tjm }) }}
+                    </span>
+                </div>
+            </FormSection>
 
-            <!-- Sous-total estimé -->
-            <div v-if="subtotal" class="mb-6 rounded-lg border border-blue-100 bg-blue-50 px-4 py-3 text-sm dark:border-blue-800 dark:bg-blue-900/20">
-                <span class="text-gray-600 dark:text-gray-300">{{ $t('Sous-total estimé :') }} </span>
-                <strong class="text-gray-900 dark:text-white">{{ subtotal }} $</strong>
-                <span v-if="selectedCustomer?.tjm" class="ml-2 text-xs text-gray-400">
-                    {{ $t('— taux client : :tjm $/h', { tjm: selectedCustomer.tjm }) }}
-                </span>
-            </div>
-
-            <!-- Bouton -->
-            <div class="mt-2">
-                <Button type="submit" class="w-full" :disabled="form.processing">
-                    <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
-                    {{ $t('Créer la facture') }}
-                </Button>
-            </div>
+            <FormActions :label="$t('Créer la facture')" :processing="form.processing" :cancel-href="route('bills')" />
         </form>
     </div>
 </template>

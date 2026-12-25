@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useIsDark } from '@/composables/useIsDark';
 import { cn } from '@/lib/utils';
 import { useVModel } from '@vueuse/core';
 import type { HTMLAttributes } from 'vue';
@@ -27,6 +28,9 @@ const handleUpdate = (date: unknown) => {
     console.warn('Date invalide reçue :', date);
   }
 };
+
+// Thème du calendrier : suit le mode clair / sombre de l'application
+const isDark = useIsDark();
 </script>
 
 <template>
@@ -39,6 +43,6 @@ const handleUpdate = (date: unknown) => {
     :model-type="'yyyy-MM-dd'"
     auto-apply
     :enable-time-picker="false"
-    :dark="true"
+    :dark="isDark"
   />
 </template>

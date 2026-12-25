@@ -25,7 +25,7 @@ const props = defineProps<{
     };
 }>();
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: t('Exports comptables'), href: route('exports') }];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'CRM' }, { title: t('Exports comptables'), href: route('exports') }];
 
 const from = ref(props.from);
 const to = ref(props.to);

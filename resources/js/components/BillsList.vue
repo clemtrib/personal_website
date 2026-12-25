@@ -20,6 +20,7 @@ import {
     Link,
     Mail,
     Paperclip,
+    Receipt,
     Scale,
     Trash2,
 } from 'lucide-vue-next';
@@ -298,16 +299,14 @@ function formatPaymentDate(date: string): string {
 </script>
 
 <template>
-    <div class="relative h-full w-full">
-        <div class="relative z-10 p-4">
-            <h2 class="mb-4 text-2xl font-bold">{{ $t('Facturation') }}</h2>
-
+    <div class="w-full">
+        <div>
             <!-- Filtres -->
             <div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <select
                     v-model="customerFilter"
                     @change="applyFilters"
-                    class="rounded-lg border border-gray-300 p-2 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    class="h-10 rounded-md border border-input bg-background px-3 text-sm shadow-sm"
                 >
                     <option value="">{{ $t('Tous les clients') }}</option>
                     <option v-for="customer in props.customers" :value="customer.id" :key="customer.id">
@@ -320,30 +319,39 @@ function formatPaymentDate(date: string): string {
                     v-model="idFilter"
                     @input="debouncedApply"
                     :placeholder="$t('N° de facture')"
-                    class="rounded-lg border border-gray-300 p-2 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    class="h-10 rounded-md border border-input bg-background px-3 text-sm shadow-sm"
                 />
 
                 <input
                     type="date"
                     v-model="startDate"
                     @change="applyFilters"
-                    class="rounded-lg border border-gray-300 p-2 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    class="h-10 rounded-md border border-input bg-background px-3 text-sm shadow-sm"
                 />
 
                 <input
                     type="date"
                     v-model="endDate"
                     @change="applyFilters"
-                    class="rounded-lg border border-gray-300 p-2 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                    class="h-10 rounded-md border border-input bg-background px-3 text-sm shadow-sm"
                 />
             </div>
 
+            <!-- Aucune facture (ou aucun résultat pour les filtres) -->
+            <div
+                v-if="!props.bills.data.length"
+                class="flex flex-col items-center gap-3 rounded-xl border border-dashed p-10 text-center text-muted-foreground"
+            >
+                <Receipt class="h-10 w-10" />
+                <p>{{ $t('Aucune facture à afficher.') }}</p>
+            </div>
+
             <!-- Liste des factures -->
-            <ul class="space-y-4">
+            <ul v-else class="space-y-4">
                 <li
                     v-for="bill in props.bills.data"
                     :key="bill.id"
-                    class="rounded-lg bg-white p-4 shadow dark:bg-gray-800"
+                    class="rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border"
                     :class="{ 'border-l-4 border-red-500': bill.is_overdue && !bill.is_paid }"
                 >
                     <div class="flex items-start justify-between">
@@ -409,7 +417,7 @@ function formatPaymentDate(date: string): string {
                                     </Tooltip>
                                 </TooltipProvider>
                             </div>
-                            <h3 class="mb-2 text-2xl">
+                            <h3 class="mb-1 text-lg font-semibold">
                                 {{ $t('Facture #:id - :customer_name', { id: bill.number ?? bill.id, customer_name: bill.customer_name }) }}
                             </h3>
                             <p class="mb-3">
@@ -440,7 +448,7 @@ function formatPaymentDate(date: string): string {
                             <button
                                 v-if="bill.payment_status !== 'paid' && bill.payment_status !== 'credited'"
                                 @click="openPaymentDialog(bill)"
-                                class="flex items-center gap-2 rounded-lg bg-green-600 px-3 py-2 text-sm text-white transition hover:bg-green-700"
+                                class="flex items-center gap-2 rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground shadow transition hover:bg-primary/90"
                             >
                                 <HandCoins class="h-4 w-4" /> {{ $t('Enregistrer un paiement') }}
                             </button>
@@ -450,7 +458,7 @@ function formatPaymentDate(date: string): string {
                     <div class="mt-4 flex flex-wrap gap-2">
                         <a
                             :href="route('bills.download', bill.id)"
-                            class="flex items-center gap-2 rounded-lg bg-blue-100 px-3 py-2 text-sm transition hover:bg-blue-200 dark:bg-blue-900/30 dark:hover:bg-blue-900/50"
+                            class="flex items-center gap-2 rounded-md border border-input bg-background px-3 py-1.5 text-sm transition hover:bg-accent disabled:opacity-50"
                             target="_blank"
                         >
                             <Download class="h-4 w-4" /> {{ $t('Télécharger') }}
@@ -458,33 +466,33 @@ function formatPaymentDate(date: string): string {
                         <!-- Historique interne : paiements, notes de crédit, radiations et relances (PDF ou CSV) -->
                         <span
                             v-if="bill.is_send"
-                            class="flex items-center overflow-hidden rounded-lg bg-slate-100 text-sm dark:bg-slate-800"
+                            class="flex items-center overflow-hidden rounded-md border border-input bg-background text-sm"
                             :title="$t('Historique des paiements, notes de crédit et radiations (document interne)')"
                         >
                             <a
                                 :href="route('bills.history', bill.id)"
                                 target="_blank"
-                                class="flex items-center gap-2 px-3 py-2 transition hover:bg-slate-200 dark:hover:bg-slate-700"
+                                class="flex items-center gap-2 px-3 py-1.5 transition hover:bg-accent"
                             >
                                 <History class="h-4 w-4" /> {{ $t('Historique') }}
                             </a>
                             <a
                                 :href="route('bills.history', { bill: bill.id, format: 'csv' })"
-                                class="border-l border-slate-300 px-2 py-2 text-xs transition hover:bg-slate-200 dark:border-slate-600 dark:hover:bg-slate-700"
+                                class="border-l border-input px-2 py-1.5 text-xs transition hover:bg-accent"
                                 >CSV</a
                             >
                         </span>
                         <a
                             v-if="!bill.is_send"
                             :href="route('bills.sendByMail', bill.id)"
-                            class="flex items-center gap-2 rounded-lg bg-blue-100 px-3 py-2 text-sm transition hover:bg-blue-200 dark:bg-blue-900/30 dark:hover:bg-blue-900/50"
+                            class="flex items-center gap-2 rounded-md border border-input bg-background px-3 py-1.5 text-sm transition hover:bg-accent disabled:opacity-50"
                         >
                             <Paperclip class="h-4 w-4" />{{ $t('Envoyer par email') }}
                         </a>
                         <button
                             v-if="bill.stripe_payment_link && bill.payment_status === 'unpaid'"
                             @click="copyPaymentLink(bill.id, bill.stripe_payment_link)"
-                            class="flex items-center gap-2 rounded-lg bg-green-100 px-3 py-2 text-sm transition hover:bg-green-200 dark:bg-green-900/30 dark:hover:bg-green-900/50"
+                            class="flex items-center gap-2 rounded-md border border-input bg-background px-3 py-1.5 text-sm transition hover:bg-accent disabled:opacity-50"
                             :title="bill.stripe_payment_link"
                         >
                             <Check v-if="copiedId === bill.id" class="h-4 w-4 text-green-600" />
@@ -495,7 +503,7 @@ function formatPaymentDate(date: string): string {
                             v-if="bill.stripe_payment_link && bill.payment_status === 'unpaid'"
                             :href="bill.stripe_payment_link"
                             target="_blank"
-                            class="flex items-center gap-2 rounded-lg bg-green-100 px-3 py-2 text-sm transition hover:bg-green-200 dark:bg-green-900/30 dark:hover:bg-green-900/50"
+                            class="flex items-center gap-2 rounded-md border border-input bg-background px-3 py-1.5 text-sm transition hover:bg-accent disabled:opacity-50"
                         >
                             <Link class="h-4 w-4" /> {{ $t('Payer') }}
                         </a>
@@ -503,7 +511,7 @@ function formatPaymentDate(date: string): string {
                         <template v-if="bill.payment_status === 'partial' && bill.stripe_balance_payment_link">
                             <button
                                 @click="copyPaymentLink(`balance-${bill.id}`, bill.stripe_balance_payment_link)"
-                                class="flex items-center gap-2 rounded-lg bg-amber-100 px-3 py-2 text-sm transition hover:bg-amber-200 dark:bg-amber-900/30 dark:hover:bg-amber-900/50"
+                                class="flex items-center gap-2 rounded-md border border-input bg-background px-3 py-1.5 text-sm transition hover:bg-accent disabled:opacity-50"
                                 :title="bill.stripe_balance_payment_link"
                             >
                                 <Check v-if="copiedId === `balance-${bill.id}`" class="h-4 w-4 text-green-600" />
@@ -517,14 +525,14 @@ function formatPaymentDate(date: string): string {
                             <a
                                 :href="bill.stripe_balance_payment_link"
                                 target="_blank"
-                                class="flex items-center gap-2 rounded-lg bg-amber-100 px-3 py-2 text-sm transition hover:bg-amber-200 dark:bg-amber-900/30 dark:hover:bg-amber-900/50"
+                                class="flex items-center gap-2 rounded-md border border-input bg-background px-3 py-1.5 text-sm transition hover:bg-accent disabled:opacity-50"
                             >
                                 <Link class="h-4 w-4" /> {{ $t('Payer le solde') }}
                             </a>
                             <button
                                 @click="sendBalance(bill)"
                                 :disabled="sendingBalance === bill.id"
-                                class="flex items-center gap-2 rounded-lg bg-amber-100 px-3 py-2 text-sm transition hover:bg-amber-200 disabled:opacity-50 dark:bg-amber-900/30 dark:hover:bg-amber-900/50"
+                                class="flex items-center gap-2 rounded-md border border-input bg-background px-3 py-1.5 text-sm transition hover:bg-accent disabled:opacity-50"
                             >
                                 <Mail class="h-4 w-4" />
                                 {{
@@ -611,7 +619,7 @@ function formatPaymentDate(date: string): string {
                         <button
                             v-if="bill.is_overdue && bill.is_send && !bill.is_paid && !bill.is_cancelled"
                             @click="router.post(route('demand-letters.fromBill', bill.id))"
-                            class="flex items-center gap-2 rounded-lg bg-neutral-200 px-3 py-2 text-sm transition hover:bg-neutral-300 dark:bg-neutral-700 dark:hover:bg-neutral-600"
+                            class="flex items-center gap-2 rounded-md border border-input bg-background px-3 py-1.5 text-sm transition hover:bg-accent disabled:opacity-50"
                             :title="$t('Préparer une lettre de mise en demeure pour les factures impayées de ce client')"
                         >
                             <Gavel class="h-4 w-4" />
@@ -621,7 +629,7 @@ function formatPaymentDate(date: string): string {
                         <button
                             v-if="bill.is_send && !bill.is_cancelled && bill.creditable > 0"
                             @click="openCreditDialog(bill)"
-                            class="flex items-center gap-2 rounded-lg bg-violet-100 px-3 py-2 text-sm transition hover:bg-violet-200 dark:bg-violet-900/30 dark:hover:bg-violet-900/50"
+                            class="flex items-center gap-2 rounded-md border border-input bg-background px-3 py-1.5 text-sm transition hover:bg-accent disabled:opacity-50"
                             :title="$t('Corriger ou annuler tout ou partie de la facture par une note de crédit')"
                         >
                             <FileMinus class="h-4 w-4" />
@@ -631,7 +639,7 @@ function formatPaymentDate(date: string): string {
                         <button
                             v-if="bill.is_send && !bill.is_cancelled && bill.creditable > 0"
                             @click="openWriteOffDialog(bill)"
-                            class="flex items-center gap-2 rounded-lg bg-amber-100 px-3 py-2 text-sm transition hover:bg-amber-200 dark:bg-amber-900/30 dark:hover:bg-amber-900/50"
+                            class="flex items-center gap-2 rounded-md border border-input bg-background px-3 py-1.5 text-sm transition hover:bg-accent disabled:opacity-50"
                             :title="
                                 $t('Retirer du reste dû la part qui ne sera pas payée (entente, jugement) — écriture interne, non envoyée au client')
                             "
@@ -642,7 +650,7 @@ function formatPaymentDate(date: string): string {
                         <button
                             v-if="!bill.is_send"
                             @click="openDeleteModal(bill.id)"
-                            class="flex items-center gap-2 rounded-lg bg-red-100 px-3 py-2 text-sm transition hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50"
+                            class="flex items-center gap-2 rounded-md border border-input bg-background px-3 py-1.5 text-sm text-red-600 transition hover:bg-red-50 dark:hover:bg-red-950"
                         >
                             <Eraser class="h-4 w-4" />
                             {{ $t('Annuler') }}

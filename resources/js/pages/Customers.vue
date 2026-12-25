@@ -1,25 +1,20 @@
 <script setup lang="ts">
-import api from '@/api';
+import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { Head, usePage } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
+import { CirclePlus } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 import CustomersList from '../components/CustomersList.vue';
 import DeleteModale from '../components/DeleteModale.vue';
 import Toast from '../components/Toast.vue';
-import { onMounted, ref, computed } from 'vue';
-import { CirclePlus } from 'lucide-vue-next';
 
 import { trans as t } from '@/composables/useTrans';
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: t('Clients'),
-        href: '/dashboard/customers/list',
-    },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'CRM' }, { title: t('Clients'), href: '/dashboard/customers/list' }];
 
 // État de la modale
 const showDeleteModal = ref(false);
-const objectIdToDelete = ref < number | null > (null);
+const objectIdToDelete = ref<number | null>(null);
 
 const openDeleteModal = (id: number) => {
     objectIdToDelete.value = id;
@@ -32,8 +27,8 @@ const closeDeleteModal = () => {
 };
 
 const page = usePage();
-const customers = computed(() => page.props.customers);
-
+const customers = computed(() => page.props.customers as any);
+const filters = computed(() => (page.props.filters ?? {}) as { search?: string });
 </script>
 
 <template>
@@ -41,21 +36,20 @@ const customers = computed(() => page.props.customers);
     <Head :title="$t('Clients')" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <!-- Contenu principal -->
-        <div class="flex h-auto min-h-[50px] flex-col gap-4 rounded-xl p-4">
-            <div class="relative h-full rounded-xl border border-sidebar-border/70 dark:border-sidebar-border overflow-hidden">
-                <a :href="route('customers.create')" class="flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent">
-                    <component :is="CirclePlus" />
-                    <span>{{ $t('Ajouter') }}</span>
-                </a>
+        <div class="flex flex-col gap-4 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 class="text-xl font-bold">{{ $t('Clients') }}</h1>
+                    <p class="text-sm text-muted-foreground">
+                        {{ $t('Coordonnées reprises sur vos factures, soumissions et contrats.') }}
+                    </p>
+                </div>
+                <Button as-child>
+                    <Link :href="route('customers.create')"><CirclePlus class="h-4 w-4" /> {{ $t('Nouveau client') }}</Link>
+                </Button>
             </div>
-        </div>
 
-        <!-- Liste des clients -->
-        <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
-            <div class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 dark:border-sidebar-border md:min-h-min">
-                <CustomersList :customers="customers" @open-delete-modal="openDeleteModal" />
-            </div>
+            <CustomersList :customers="customers" :filters="filters" @open-delete-modal="openDeleteModal" />
         </div>
 
         <!-- Modale de suppression -->

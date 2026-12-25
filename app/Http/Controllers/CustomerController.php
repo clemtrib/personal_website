@@ -41,7 +41,10 @@ class CustomerController extends Controller
         $customers = Customer::query()
             ->where('user_id', auth()->id())
             ->when($request->search, function ($query, $search) {
-                $query->where('name', 'LIKE', "%{$search}%");
+                // Groupé : sans parenthèses, le OR annulerait le filtre user_id
+                $query->where(fn ($q) => $q->where('name', 'LIKE', "%{$search}%")
+                    ->orWhere('company', 'LIKE', "%{$search}%")
+                    ->orWhere('email', 'LIKE', "%{$search}%"));
             })
             ->orderBy('name', 'ASC')
             ->paginate(10);

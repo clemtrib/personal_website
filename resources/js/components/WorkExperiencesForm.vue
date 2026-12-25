@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { Head, useForm, usePage } from '@inertiajs/vue3';
-import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Button } from '@/components/ui/button';
-import AuthBase from '@/layouts/AuthLayout.vue';
-import { LoaderCircle } from 'lucide-vue-next';
+import InputError from '@/components/InputError.vue';
+import FormActions from '@/components/form/FormActions.vue';
+import FormSection from '@/components/form/FormSection.vue';
 import { DateInput } from '@/components/ui/date-input';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { QuillEditor } from '@vueup/vue-quill';
 import '@vueup/vue-quill/dist/vue-quill.snow.css';
 import { computed } from 'vue';
@@ -16,8 +15,8 @@ import { trans as t } from '@/composables/useTrans';
 const props = defineProps({
     experience: {
         type: Object,
-        default: () => null // Modifier ici
-    }
+        default: () => null, // Modifier ici
+    },
 });
 
 // Initialisation conditionnelle du formulaire
@@ -27,7 +26,7 @@ const form = useForm({
     job: props.experience?.job || '',
     description: props.experience?.description || '<p></p>',
     begin_at: props.experience?.begin_at || '',
-    end_at: props.experience?.end_at || ''
+    end_at: props.experience?.end_at || '',
 });
 
 // Mode édition seulement si l'expérience existe
@@ -40,108 +39,67 @@ const onSubmit = () => {
     }
 
     // Utiliser form directement pour PUT/POST
-    isEditMode.value
-        ? form.put(route('experiences.update', props.experience.id))
-        : form.post(route('experiences.store'), {
+    if (isEditMode.value) form.put(route('experiences.update', props.experience.id));
+    else
+        form.post(route('experiences.store'), {
             preserveScroll: true,
-            onSuccess: () => form.reset()
+            onSuccess: () => form.reset(),
         });
 };
 
 const page = usePage();
-
 </script>
 
 <template>
-<Toast :flash="page.props.flash" />
-<Head :title="isEditMode ? $t('Modifier une expérience') : $t('Ajouter une expérience')" />
+    <Toast :flash="page.props.flash" />
+    <Head :title="isEditMode ? $t('Modifier une expérience') : $t('Ajouter une expérience')" />
 
-<div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-    <form @submit.prevent="onSubmit">
-        <!-- Début -->
-        <div class="mb-4">
-            <Label for="begin_at" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Début') }}</Label>
-            <DateInput id="begin_at" type="text" required autofocus tabindex="1" v-model="form.begin_at" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
+    <div class="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
+        <div>
+            <h1 class="text-xl font-bold">{{ isEditMode ? $t('Modifier une expérience') : $t('Ajouter une expérience') }}</h1>
+            <p class="text-sm text-muted-foreground">{{ $t('Affichée dans la section Expériences de votre page publique.') }}</p>
         </div>
 
-        <!-- Fin -->
-        <div class="mb-4">
-            <Label for="end_at" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Fin') }}</Label>
-            <DateInput id="end_at" type="text" tabindex="1" v-model="form.end_at" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
-        </div>
+        <form class="flex flex-col gap-4" @submit.prevent="onSubmit">
+            <FormSection>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="grid content-start gap-2">
+                        <Label for="begin_at">{{ $t('Début') }} *</Label>
+                        <DateInput id="begin_at" v-model="form.begin_at" type="text" required autofocus />
+                        <InputError :message="form.errors.begin_at" />
+                    </div>
+                    <div class="grid content-start gap-2">
+                        <Label for="end_at">{{ $t('Fin') }}</Label>
+                        <DateInput id="end_at" v-model="form.end_at" type="text" />
+                        <p class="text-xs text-muted-foreground">{{ $t('Laisser vide pour un poste en cours.') }}</p>
+                        <InputError :message="form.errors.end_at" />
+                    </div>
+                </div>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="grid content-start gap-2">
+                        <Label for="job">{{ $t('Emploi') }} *</Label>
+                        <Input id="job" v-model="form.job" required autocomplete="off" />
+                        <InputError :message="form.errors.job" />
+                    </div>
+                    <div class="grid content-start gap-2">
+                        <Label for="company">{{ $t('Entreprise') }}</Label>
+                        <Input id="company" v-model="form.company" autocomplete="off" />
+                        <InputError :message="form.errors.company" />
+                    </div>
+                </div>
+                <div class="grid content-start gap-2 sm:max-w-sm">
+                    <Label for="location">{{ $t('Ville') }} *</Label>
+                    <Input id="location" v-model="form.location" required autocomplete="off" />
+                    <InputError :message="form.errors.location" />
+                </div>
+                <div class="grid content-start gap-2">
+                    <Label for="description">{{ $t('Missions') }} *</Label>
+                    <QuillEditor id="description" v-model:content="form.description" theme="snow" contentType="html" class="custom-quill-style" />
+                    <InputError :message="form.errors.description" />
+                </div>
+            </FormSection>
 
-        <!-- Entreprise -->
-        <div class="mb-4">
-            <Label for="company" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Entreprise') }}</Label>
-            <Input id="company" type="text" tabindex="1" autocomplete="company" v-model="form.company" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
-        </div>
-
-        <!-- Ville -->
-        <div class="mb-4">
-            <Label for="location" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Ville') }}</Label>
-            <Input id="location" type="text" required tabindex="1" autocomplete="location" v-model="form.location" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
-        </div>
-
-        <!-- Emploi -->
-        <div class="mb-4">
-            <Label for="job" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Emploi') }}</Label>
-            <Input id="job" type="text" required tabindex="1" autocomplete="job" v-model="form.job" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:bg-gray-700 dark:border-gray-600 dark:text-white" />
-        </div>
-
-        <!-- Missions -->
-        <div class="mb-4">
-            <Label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Missions') }}</Label>
-            <QuillEditor
-                theme="snow"
-                id="description"
-                required
-                tabindex="4"
-                v-model:content="form.description"
-                contentType="html"
-                class="custom-quill-style"
-            />
-            <!-- Affichage des erreurs -->
-            <p v-if="form.errors.description" class="mt-1 text-sm text-red-600">{{ form.errors.description }}</p>
-        </div>
-
-        <!-- Bouton -->
-        <div class="mt-6">
-            <Button type="submit" class="mt-2 w-full" tabindex="5" :disabled="form.processing">
-                <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
-                {{ $t('Envoyer') }}
-              </Button>
-        </div>
-    </form>
-</div>
+            <FormActions :label="isEditMode ? $t('Enregistrer') : $t('Ajouter')" :processing="form.processing" :cancel-href="route('experiences')" />
+        </form>
+    </div>
 </template>
-
-<style>
-/* Styles personnalisés pour Quill */
-.custom-quill-style {
-    background: white;
-    border-radius: 0.375rem;
-    border: 1px solid #d1d5db;
-    min-height: 200px;
-    color: black; /* Couleur de texte par défaut */
-}
-
-/* Style pour le mode sombre */
-.dark .custom-quill-style {
-    background: #374151;
-    border-color: #4b5563;
-    color: white;
-}
-
-.dark .ql-editor {
-    color: white;
-}
-
-/* Style du placeholder */
-.ql-editor.ql-blank::before {
-    color: #9ca3af;
-}
-
-.dark .ql-editor.ql-blank::before {
-    color: #6b7280;
-}
-</style>

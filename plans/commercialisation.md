@@ -30,6 +30,8 @@ Les points juridiques et fiscaux sont des pistes de travail. Ils doivent être v
 - **Sauvegardes** (C10, 2026-12-24) : `backup:run` sans dépendance (export SQL PHP + storage/app, ZIP AES-256), quotidienne à 2 h 30, rotation 30 jours, et **avant chaque migration** lancée par le déploiement (pas de migration si la sauvegarde échoue). Restauration testée.
 
 ### À faire hors code (Clément)
+Déroulé complet de la mise en production (bloquants du workflow, Stripe, OVH, recette, retour arrière) : [mise-en-production.md](mise-en-production.md).
+
 - [ ] Changer `MIGRATION_WEBHOOK_TOKEN` dans les secrets GitHub et sur le serveur.
 - [ ] Sauvegarder `APP_KEY` à part.
 - [ ] Activer la double authentification sur le compte admin en production.

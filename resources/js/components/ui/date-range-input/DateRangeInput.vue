@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useIsDark } from '@/composables/useIsDark';
 import { type PropType } from 'vue';
 import { useVModel } from '@vueuse/core';
 import VueDatePicker from '@vuepic/vue-datepicker';
@@ -15,6 +16,9 @@ const emit = defineEmits<{
 
 // Two-way binding
 const modelValue = useVModel(props, 'modelValue', emit);
+
+// Thème du calendrier : suit le mode clair / sombre de l'application
+const isDark = useIsDark();
 </script>
 
 <template>
@@ -24,6 +28,6 @@ const modelValue = useVModel(props, 'modelValue', emit);
     :enable-time-picker="false"
     :format="'yyyy-MM-dd'"
     :model-type="'format'"
-    :dark="true"
+    :dark="isDark"
   />
 </template>

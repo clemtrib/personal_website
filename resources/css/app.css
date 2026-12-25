@@ -143,3 +143,57 @@ html, body {
     color: #64748b;
     font-size: 0.75rem;
 }
+
+/* Éditeur Quill (formulaires) : mêmes couleurs, bordure et rayon que les champs Input */
+.custom-quill-style {
+    min-height: 200px;
+    border-radius: 0 0 calc(var(--radius) - 2px) calc(var(--radius) - 2px);
+    background: hsl(var(--background));
+    color: hsl(var(--foreground));
+}
+.ql-toolbar.ql-snow {
+    border-radius: calc(var(--radius) - 2px) calc(var(--radius) - 2px) 0 0;
+    background: hsl(var(--muted) / 0.5);
+}
+.ql-toolbar.ql-snow,
+.ql-container.ql-snow.custom-quill-style {
+    border-color: hsl(var(--input));
+}
+.ql-editor.ql-blank::before {
+    color: hsl(var(--muted-foreground));
+}
+.dark .ql-snow .ql-stroke {
+    stroke: hsl(var(--foreground));
+}
+.dark .ql-snow .ql-fill {
+    fill: hsl(var(--foreground));
+}
+.dark .ql-snow .ql-picker {
+    color: hsl(var(--foreground));
+}
+
+/* Sélecteurs de date (vue-datepicker) : couleurs, bordure et hauteur des champs Input */
+.dp__theme_light,
+.dp__theme_dark {
+    --dp-background-color: hsl(var(--background));
+    --dp-text-color: hsl(var(--foreground));
+    --dp-hover-color: hsl(var(--accent));
+    --dp-hover-text-color: hsl(var(--accent-foreground));
+    --dp-primary-color: hsl(var(--primary));
+    --dp-primary-text-color: hsl(var(--primary-foreground));
+    --dp-border-color: hsl(var(--input));
+    --dp-menu-border-color: hsl(var(--border));
+    --dp-border-color-hover: hsl(var(--ring));
+    --dp-icon-color: hsl(var(--muted-foreground));
+    --dp-border-radius: calc(var(--radius) - 2px);
+    --dp-font-size: 0.875rem;
+}
+.dp__input {
+    height: 2.5rem;
+}
+
+/* Ligne en cours de déplacement (soumissions, factures) */
+.line-ghost {
+    opacity: 0.5;
+    background: hsl(var(--accent));
+}

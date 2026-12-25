@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { Head, usePage } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { CirclePlus } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 import BillsList from '../components/BillsList.vue';
@@ -9,14 +10,7 @@ import DeleteModale from '../components/DeleteModale.vue';
 import Toast from '../components/Toast.vue';
 
 import { trans as t } from '@/composables/useTrans';
-const breadcrumbs: BreadcrumbItem[] = [
-    {
-        title: 'CRM',
-    },
-    {
-        title: t('Facturation'),
-    },
-];
+const breadcrumbs: BreadcrumbItem[] = [{ title: 'CRM' }, { title: t('Facturation'), href: route('bills') }];
 
 // État de la modale
 const showDeleteModal = ref(false);
@@ -57,21 +51,27 @@ onMounted(async () => {
     <Head :title="$t('Facturation')" />
 
     <AppLayout :breadcrumbs="breadcrumbs">
-        <!-- Contenu principal -->
-        <div class="flex h-auto min-h-[50px] flex-col gap-4 rounded-xl p-4">
-            <div class="relative h-full overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                <a :href="route('bills.create')" class="flex items-center gap-x-3 rounded-lg px-3 py-2 text-sm font-medium hover:bg-accent">
-                    <component :is="CirclePlus" />
-                    <span>{{ $t('Ajouter') }}</span>
-                </a>
+        <div class="flex flex-col gap-4 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 class="text-xl font-bold">{{ $t('Facturation') }}</h1>
+                    <p class="text-sm text-muted-foreground">
+                        {{ $t('Factures, paiements, notes de crédit et relances de vos clients.') }}
+                    </p>
+                </div>
+                <Button as-child>
+                    <Link :href="route('bills.create')"><CirclePlus class="h-4 w-4" /> {{ $t('Nouvelle facture') }}</Link>
+                </Button>
             </div>
-        </div>
 
-        <!-- Liste des clients -->
-        <div class="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
-            <div class="relative min-h-[100vh] flex-1 rounded-xl border border-sidebar-border/70 dark:border-sidebar-border md:min-h-min">
-                <BillsList :bills="bills" :customers="customers" :filters="filters" :reminder_delay_1="reminderDelay1" :reminder_delay_2="reminderDelay2" @open-delete-modal="openDeleteModal" />
-            </div>
+            <BillsList
+                :bills="bills"
+                :customers="customers"
+                :filters="filters"
+                :reminder_delay_1="reminderDelay1"
+                :reminder_delay_2="reminderDelay2"
+                @open-delete-modal="openDeleteModal"
+            />
         </div>
 
         <!-- Modale de suppression -->

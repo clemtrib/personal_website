@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { Button } from '@/components/ui/button';
+import InputError from '@/components/InputError.vue';
+import FormActions from '@/components/form/FormActions.vue';
+import FormSection from '@/components/form/FormSection.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NativeSelect } from '@/components/ui/native-select';
 import { Head, useForm, usePage } from '@inertiajs/vue3';
-import { LoaderCircle } from 'lucide-vue-next';
 import { computed } from 'vue';
 import Toast from '../components/Toast.vue';
 
@@ -60,9 +62,8 @@ const form = useForm({
 const isEditMode = computed(() => !!props.customer?.id);
 
 const onSubmit = () => {
-    isEditMode.value
-        ? form.put(route('customers.update', props.customer!.id))
-        : form.post(route('customers.store'), { preserveScroll: true, onSuccess: () => form.reset() });
+    if (isEditMode.value) form.put(route('customers.update', props.customer!.id));
+    else form.post(route('customers.store'), { preserveScroll: true, onSuccess: () => form.reset() });
 };
 
 const page = usePage();
@@ -76,158 +77,146 @@ function formatDate(d: string) {
     <Toast :flash="page.props.flash" />
     <Head :title="isEditMode ? $t('Modifier un client') : $t('Ajouter un client')" />
 
-    <div class="rounded-lg bg-white p-6 shadow dark:bg-gray-800">
-        <form @submit.prevent="onSubmit">
-            <!-- Email -->
-            <div class="mb-4">
-                <Label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Adresse courriel principale') }}</Label>
-                <Input id="email" type="email" required tabindex="1" v-model="form.email"
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-                <p v-if="form.errors.email" class="mt-1 text-sm text-red-600">{{ form.errors.email }}</p>
-            </div>
+    <div class="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
+        <div>
+            <h1 class="text-xl font-bold">{{ isEditMode ? $t('Modifier un client') : $t('Ajouter un client') }}</h1>
+            <p class="text-sm text-muted-foreground">{{ $t('Coordonnées reprises sur vos factures, soumissions et contrats.') }}</p>
+        </div>
 
-            <!-- Emails CC -->
-            <div class="mb-4">
-                <Label for="emails_cc" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Adresses courriel secondaires') }} <span class="text-xs text-gray-400">{{ $t('(séparées par ;)') }}</span></Label>
-                <Input id="emails_cc" type="text" tabindex="2" v-model="form.emails_cc"
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-                <p v-if="form.errors.emails_cc" class="mt-1 text-sm text-red-600">{{ form.errors.emails_cc }}</p>
-            </div>
-
-            <!-- Nom -->
-            <div class="mb-4">
-                <Label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Nom ou société') }}</Label>
-                <Input id="name" type="text" required tabindex="3" v-model="form.name"
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-                <p v-if="form.errors.name" class="mt-1 text-sm text-red-600">{{ form.errors.name }}</p>
-            </div>
-
-            <!-- Société -->
-            <div class="mb-4">
-                <Label for="company" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Société') }}</Label>
-                <Input id="company" type="text" tabindex="4" v-model="form.company"
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-                <p v-if="form.errors.company" class="mt-1 text-sm text-red-600">{{ form.errors.company }}</p>
-            </div>
-            <div>
-                <Label for="neq" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('NEQ (numéro d\'entreprise du Québec)') }}</Label>
-                <Input id="neq" type="text" inputmode="numeric" maxlength="10" v-model="form.neq" placeholder="1234567890"
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-                <p class="mt-1 text-xs text-muted-foreground">{{ $t('Facultatif ; prérempli dans vos contrats.') }}</p>
-                <p v-if="form.errors.neq" class="mt-1 text-sm text-red-600">{{ form.errors.neq }}</p>
-            </div>
-
-            <!-- Adresse -->
-            <div class="mb-4">
-                <Label for="address_line_1" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Adresse (ligne 1)') }}</Label>
-                <Input id="address_line_1" type="text" tabindex="5" v-model="form.address_line_1"
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-            </div>
-
-            <div class="mb-4">
-                <Label for="address_line_2" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Adresse (ligne 2)') }}</Label>
-                <Input id="address_line_2" type="text" tabindex="6" v-model="form.address_line_2"
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-            </div>
-
-            <!-- Ville / Province / Code postal -->
-            <div class="mb-4 flex flex-col gap-4 md:flex-row">
-                <div class="w-full">
-                    <Label for="city" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Ville') }}</Label>
-                    <Input id="city" type="text" tabindex="7" v-model="form.city"
-                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+        <form class="flex flex-col gap-4" @submit.prevent="onSubmit">
+            <FormSection :title="$t('Identité')">
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="grid content-start gap-2">
+                        <Label for="name">{{ $t('Nom ou société') }} *</Label>
+                        <Input id="name" v-model="form.name" required autofocus />
+                        <InputError :message="form.errors.name" />
+                    </div>
+                    <div class="grid content-start gap-2">
+                        <Label for="company">{{ $t('Société') }}</Label>
+                        <Input id="company" v-model="form.company" />
+                        <InputError :message="form.errors.company" />
+                    </div>
                 </div>
-                <div class="w-full">
-                    <Label for="province" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Province') }}</Label>
-                    <select id="province" v-model="form.province"
-                        class="mt-1 block h-[42px] w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
-                        <option value="QC">{{ $t('Québec') }}</option>
-                    </select>
+                <div class="grid content-start gap-2 sm:max-w-xs">
+                    <Label for="neq">{{ $t("NEQ (numéro d'entreprise du Québec)") }}</Label>
+                    <Input id="neq" v-model="form.neq" inputmode="numeric" maxlength="10" placeholder="1234567890" />
+                    <p class="text-xs text-muted-foreground">{{ $t('Facultatif ; prérempli dans vos contrats.') }}</p>
+                    <InputError :message="form.errors.neq" />
                 </div>
-                <div class="w-full">
-                    <Label for="zip_code" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Code postal') }}</Label>
-                    <Input id="zip_code" type="text" tabindex="8" v-model="form.zip_code"
-                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
+            </FormSection>
+
+            <FormSection :title="$t('Courriels')" :description="$t('Les factures, notes de crédit et relances sont envoyées à ces adresses.')">
+                <div class="grid content-start gap-2">
+                    <Label for="email">{{ $t('Adresse courriel principale') }} *</Label>
+                    <Input id="email" v-model="form.email" type="email" required />
+                    <InputError :message="form.errors.email" />
                 </div>
-            </div>
+                <div class="grid content-start gap-2">
+                    <Label for="emails_cc">{{ $t('Adresses courriel secondaires') }}</Label>
+                    <Input id="emails_cc" v-model="form.emails_cc" />
+                    <p class="text-xs text-muted-foreground">{{ $t('(séparées par ;)') }}</p>
+                    <InputError :message="form.errors.emails_cc" />
+                </div>
+            </FormSection>
 
-            <!-- Pays -->
-            <div class="mb-4">
-                <Label for="country" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Pays') }}</Label>
-                <select id="country" v-model="form.country"
-                    class="mt-1 block h-[42px] w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white">
-                    <option value="CA">{{ $t('Canada') }}</option>
-                </select>
-            </div>
+            <FormSection :title="$t('Adresse')">
+                <div class="grid content-start gap-2">
+                    <Label for="address_line_1">{{ $t('Adresse (ligne 1)') }}</Label>
+                    <Input id="address_line_1" v-model="form.address_line_1" />
+                    <InputError :message="form.errors.address_line_1" />
+                </div>
+                <div class="grid content-start gap-2">
+                    <Label for="address_line_2">{{ $t('Adresse (ligne 2)') }}</Label>
+                    <Input id="address_line_2" v-model="form.address_line_2" />
+                    <InputError :message="form.errors.address_line_2" />
+                </div>
+                <div class="grid gap-4 sm:grid-cols-3">
+                    <div class="grid content-start gap-2">
+                        <Label for="city">{{ $t('Ville') }}</Label>
+                        <Input id="city" v-model="form.city" />
+                        <InputError :message="form.errors.city" />
+                    </div>
+                    <div class="grid content-start gap-2">
+                        <Label for="province">{{ $t('Province') }}</Label>
+                        <NativeSelect id="province" v-model="form.province">
+                            <option value="QC">{{ $t('Québec') }}</option>
+                        </NativeSelect>
+                        <InputError :message="form.errors.province" />
+                    </div>
+                    <div class="grid content-start gap-2">
+                        <Label for="zip_code">{{ $t('Code postal') }}</Label>
+                        <Input id="zip_code" v-model="form.zip_code" />
+                        <InputError :message="form.errors.zip_code" />
+                    </div>
+                </div>
+                <div class="grid content-start gap-2 sm:max-w-xs">
+                    <Label for="country">{{ $t('Pays') }}</Label>
+                    <NativeSelect id="country" v-model="form.country">
+                        <option value="CA">{{ $t('Canada') }}</option>
+                    </NativeSelect>
+                    <InputError :message="form.errors.country" />
+                </div>
+            </FormSection>
 
-            <!-- Relances -->
-            <div class="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-600 dark:bg-gray-700">
-                <p class="mb-3 text-sm font-medium text-gray-700 dark:text-gray-200">{{ $t('Relances automatiques') }}</p>
-                <div class="mb-3 flex items-center gap-3">
+            <FormSection :title="$t('Facturation et relances')">
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="grid content-start gap-2">
+                        <Label for="tjm">{{ $t('Taux horaire actuel ($/h)') }}</Label>
+                        <Input id="tjm" v-model="form.tjm" type="number" min="0" step=".25" />
+                        <p class="text-xs text-muted-foreground">{{ $t("Toute modification crée une nouvelle entrée dans l'historique.") }}</p>
+                        <InputError :message="form.errors.tjm" />
+                    </div>
+                    <div class="grid content-start gap-2">
+                        <Label for="communication_language">{{ $t('Langue des communications') }}</Label>
+                        <NativeSelect id="communication_language" v-model="form.communication_language">
+                            <option v-for="language in communicationLanguages" :key="language.code" :value="language.code">
+                                {{ language.name }}
+                            </option>
+                        </NativeSelect>
+                        <InputError :message="form.errors.communication_language" />
+                    </div>
+                </div>
+
+                <label class="flex items-center gap-3 text-sm">
                     <button
                         type="button"
-                        @click="form.auto_reminder = !form.auto_reminder"
+                        role="switch"
+                        :aria-checked="form.auto_reminder"
                         class="relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors"
-                        :class="form.auto_reminder ? 'bg-indigo-600' : 'bg-gray-300 dark:bg-gray-600'"
+                        :class="form.auto_reminder ? 'bg-primary' : 'bg-input'"
+                        @click="form.auto_reminder = !form.auto_reminder"
                     >
                         <span
-                            class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
+                            class="inline-block h-4 w-4 transform rounded-full bg-background shadow transition-transform"
                             :class="form.auto_reminder ? 'translate-x-6' : 'translate-x-1'"
                         ></span>
                     </button>
-                    <span class="text-sm text-gray-700 dark:text-gray-300">
-                        {{ form.auto_reminder ? $t('Relance automatique activée') : $t('Relance automatique désactivée') }}
-                    </span>
+                    {{ form.auto_reminder ? $t('Relance automatique activée') : $t('Relance automatique désactivée') }}
+                </label>
+
+                <div v-if="rate_history && rate_history.length > 0" class="overflow-hidden rounded-lg border">
+                    <table class="w-full text-sm">
+                        <thead class="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
+                            <tr>
+                                <th class="px-3 py-2">{{ $t("Date d'entrée en vigueur") }}</th>
+                                <th class="px-3 py-2 text-right">{{ $t('Taux ($/h)') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(r, i) in rate_history" :key="i" class="border-t">
+                                <td class="px-3 py-2 text-muted-foreground">{{ formatDate(r.effective_date) }}</td>
+                                <td class="px-3 py-2 text-right font-medium">{{ Number(r.rate).toFixed(2) }} $</td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
-                <div class="grid gap-2">
-                    <Label for="communication_language" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                        {{ $t('Langue des communications') }}
-                    </Label>
-                    <select
-                        id="communication_language"
-                        v-model="form.communication_language"
-                        class="mt-1 block h-[42px] w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                    >
-                        <option v-for="language in communicationLanguages" :key="language.code" :value="language.code">{{ language.name }}</option>
-                    </select>
-                    <p v-if="form.errors.communication_language" class="mt-1 text-sm text-red-600">{{ form.errors.communication_language }}</p>
-                </div>
-            </div>
+            </FormSection>
 
-            <!-- Taux horaire -->
-            <div class="mb-4">
-                <Label for="tjm" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $t('Taux horaire actuel ($/h)') }}</Label>
-                <Input id="tjm" type="number" min="0" step=".25" tabindex="9" v-model="form.tjm"
-                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
-                <p class="mt-1 text-xs text-gray-400">{{ $t('Toute modification crée une nouvelle entrée dans l\'historique.') }}</p>
-                <p v-if="form.errors.tjm" class="mt-1 text-sm text-red-600">{{ form.errors.tjm }}</p>
-            </div>
-
-            <!-- Historique des taux -->
-            <div v-if="rate_history && rate_history.length > 0" class="mb-6 rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-600 dark:bg-gray-700">
-                <p class="mb-2 text-sm font-medium text-gray-700 dark:text-gray-200">{{ $t('Historique des taux') }}</p>
-                <table class="w-full text-sm">
-                    <thead>
-                        <tr class="text-left text-xs text-gray-500 dark:text-gray-400">
-                            <th class="pb-1">{{ $t('Date d\'entrée en vigueur') }}</th>
-                            <th class="pb-1 text-right">{{ $t('Taux ($/h)') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="(r, i) in rate_history" :key="i" class="border-t border-gray-100 dark:border-gray-600">
-                            <td class="py-1 text-gray-600 dark:text-gray-300">{{ formatDate(r.effective_date) }}</td>
-                            <td class="py-1 text-right font-medium">{{ Number(r.rate).toFixed(2) }} $</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="mt-6">
-                <Button type="submit" class="mt-2 w-full" tabindex="10" :disabled="form.processing">
-                    <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
-                    {{ $t('Enregistrer') }}
-                </Button>
-            </div>
+            <FormActions
+                :label="isEditMode ? $t('Enregistrer') : $t('Créer le client')"
+                :processing="form.processing"
+                :cancel-href="route('customers')"
+            />
         </form>
     </div>
 </template>
